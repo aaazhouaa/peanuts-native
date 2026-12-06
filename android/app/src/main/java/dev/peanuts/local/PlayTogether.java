@@ -20,6 +20,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
+import dev.nxnative.android.TrDialog;
 import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.Icons;
 import dev.peanuts.ui.PUi;
@@ -241,7 +244,7 @@ public final class PlayTogether {
 
         LinearLayout code = PUi.card(a);   // P4: the code or the address
         code.addView(LocalPage.label(a, LocalText.CODE_FIELD));
-        EditText field = new EditText(a);
+        EditText field = new TrEdit(a);
         field.setSingleLine(true);
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         field.setImeOptions(EditorInfo.IME_ACTION_GO);
@@ -382,7 +385,7 @@ public final class PlayTogether {
                 if (a.isFinishing() || !p.d.isShowing()) return;
                 p.busy(false);
                 if (reached) { room(a, g, list, RoomsView.find(list, to.host(), to.port), to, closeJoin); return; }
-                AlertDialog q = new AlertDialog.Builder(a).setTitle("Couldn't reach the room").setMessage(LocalText.REACH)
+                AlertDialog q = new TrDialog(a).setTitle("Couldn't reach the room").setMessage(LocalText.REACH)
                         .setPositiveButton(LocalText.TRY_AGAIN, Feel.confirm((x, w) -> probe(a, p, g, to, list, closeJoin)))
                         .setNeutralButton("Start anyway", (x, w) -> start(a, p, g, to, closeJoin))
                         .setNegativeButton(LocalText.BACK, null).create();
@@ -451,7 +454,7 @@ public final class PlayTogether {
                 if (a.isFinishing()) return;
                 p.busy(false);
                 if (!LocalStart.arm(a, g.titleId, join)) {
-                    AlertDialog d = new AlertDialog.Builder(a).setTitle("The game was not started")
+                    AlertDialog d = new TrDialog(a).setTitle("The game was not started")
                             .setMessage(LocalStart.NOT_ARMED.substring(LocalStart.NOT_ARMED.indexOf(". ") + 2)).setNegativeButton("OK", null).create();
                     LocalPage.keys(d);
                     d.show();
@@ -474,7 +477,7 @@ public final class PlayTogether {
         r.setFocusable(true);
         r.setClickable(true);
         r.setOnClickListener(Feel.row(l));
-        ImageView i = new ImageView(a);
+        ImageView i = new TrImage(a);
         i.setImageDrawable(Icons.get(a, icon, Icons.Ink.NORMAL));
         i.setScaleType(ImageView.ScaleType.CENTER);
         i.setBackground(PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 14), 0, 0));
@@ -491,7 +494,7 @@ public final class PlayTogether {
         col.addView(sub);
         r.setTag(sub);
         r.addView(col, PUi.weight());
-        ImageView ch = new ImageView(a);
+        ImageView ch = new TrImage(a);
         ch.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.bn_text_2));
         ch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(ch, new LinearLayout.LayoutParams(PUi.dp(a, 20), PUi.dp(a, 20)));

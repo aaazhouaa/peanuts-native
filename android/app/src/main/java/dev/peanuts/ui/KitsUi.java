@@ -1,5 +1,8 @@
 package dev.peanuts.ui;
 
+import dev.nxnative.android.TrRadio;
+import dev.nxnative.android.TrSwitch;
+
 import android.app.Activity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -154,7 +157,7 @@ final class KitsUi {
         wrap.setOrientation(LinearLayout.VERTICAL);
         PUi.add(wrap, PUi.body(a, "A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded "
                 + "only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats."), 0);
-        android.widget.Switch allow = new android.widget.Switch(a);
+        android.widget.Switch allow = new TrSwitch(a);
         allow.setText(PUi.joined("Download mod kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded"));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
@@ -199,7 +202,7 @@ final class KitsUi {
         wrap.setOrientation(LinearLayout.VERTICAL);
         PUi.add(wrap, PUi.body(a, "A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. "
                 + "Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them."), 0);
-        android.widget.Switch allow = new android.widget.Switch(a);
+        android.widget.Switch allow = new TrSwitch(a);
         allow.setText(PUi.joined("Download build kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file"));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
@@ -209,7 +212,7 @@ final class KitsUi {
         android.widget.RadioGroup g = new android.widget.RadioGroup(a);
         String cur = PeanutsPrefs.kitsAhead(a);
         for (int i = 0; i < MODES.length; i++) {
-            android.widget.RadioButton rb = new android.widget.RadioButton(a);
+            android.widget.RadioButton rb = new TrRadio(a);
             rb.setId(View.generateViewId());
             rb.setText(PUi.joined(LABELS[i], hints[i]));
             rb.setMinHeight(PUi.dp(a, 48));
@@ -218,7 +221,7 @@ final class KitsUi {
             if (MODES[i].equals(cur)) rb.setChecked(true);
         }
         PUi.add(wrap, g, 8);
-        android.widget.Switch mobile = new android.widget.Switch(a);
+        android.widget.Switch mobile = new TrSwitch(a);
         mobile.setText("Use mobile data");
         mobile.setChecked(PeanutsPrefs.kitsMobile(a));
         mobile.setMinHeight(PUi.dp(a, 48));

@@ -376,7 +376,7 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
                     return;
                 }
                 SaveStore.Restored x = (SaveStore.Restored) r;
-                Toast.makeText(a, "Copied to " + dst.name + ": " + x.now.files + " files (" + SaveStore.size(x.now.bytes) + ")"
+                TrToast.makeText(a, "Copied to " + dst.name + ": " + x.now.files + " files (" + SaveStore.size(x.now.bytes) + ")"
                         + (x.before != null ? "; their old save is in Restore saves" : ""), Toast.LENGTH_LONG).show();
             });
         });

@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrImage;
 import dev.peanuts.mii.MiiEditor;
 import dev.peanuts.mii.MiiStore;
 import dev.peanuts.ui.Feel;
@@ -160,7 +162,7 @@ public final class PictureActivity extends Activity {
         c.setBackground(PUi.ripple(this, d));
         c.setFocusable(true);
         c.setClickable(true);
-        ImageView plus = new ImageView(this);
+        ImageView plus = new TrImage(this);
         plus.setImageDrawable(PUi.icon(this, R.drawable.ic_add, R.color.bn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(this, 26), PUi.dp(this, 26)));
         TextView t = PUi.text(this, "New Mii", 13, R.color.bn_text_2, 600);
@@ -248,7 +250,7 @@ public final class PictureActivity extends Activity {
 
     private void use() {
         try { UserPictures.set(getFilesDir(), uid, pick); }
-        catch (IOException e) { Toast.makeText(this, "The picture was not saved: the app could not write its files. Try again.", Toast.LENGTH_LONG).show(); return; }
+        catch (IOException e) { TrToast.makeText(this, "The picture was not saved: the app could not write its files. Try again.", Toast.LENGTH_LONG).show(); return; }
         UserImages.write(this, uid, pick);   // the picture a game asks the console for
         Feel.done(this);
         setResult(RESULT_OK);

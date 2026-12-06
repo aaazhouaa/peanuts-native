@@ -1,7 +1,8 @@
 package dev.peanuts.ui;
 
+import dev.nxnative.android.TrDialog;
+
 import android.app.Activity;
-import android.app.AlertDialog;
 
 import dev.peanuts.PeanutsPrefs;
 import dev.peanuts.build.GameEnv;
@@ -33,7 +34,7 @@ final class FontGate {
     static void check(Activity a, String titleId, String name, Runnable go) {
         String why = refusal(a, titleId, name);
         if (why == null) { go.run(); return; }
-        new AlertDialog.Builder(a).setTitle("Firmware needed")
+        new TrDialog(a).setTitle("Firmware needed")
                 .setMessage(why)
                 .setPositiveButton("Choose firmware…", (d, w) -> LibrarySettings.pickFirmwareSource(a))
                 .setNeutralButton("Play anyway", (d, w) -> go.run())

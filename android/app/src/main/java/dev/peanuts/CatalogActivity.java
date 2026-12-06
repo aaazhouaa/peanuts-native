@@ -1,7 +1,9 @@
 package dev.peanuts;
 
+import dev.nxnative.android.TrDialog;
+import dev.nxnative.android.TrToast;
+
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -68,7 +70,7 @@ public final class CatalogActivity extends Activity {
         android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
                 .setType("*/*").putExtra(android.content.Intent.EXTRA_MIME_TYPES, ZIP_TYPES);
         try { startActivityForResult(i, REQ_FILE); }
-        catch (android.content.ActivityNotFoundException e) { Toast.makeText(this, "This device has no file picker.", Toast.LENGTH_LONG).show(); if (forTitle != null) finish(); }
+        catch (android.content.ActivityNotFoundException e) { TrToast.makeText(this, "This device has no file picker.", Toast.LENGTH_LONG).show(); if (forTitle != null) finish(); }
     }
 
     @Override protected void onActivityResult(int request, int code, android.content.Intent data) {
@@ -105,7 +107,7 @@ public final class CatalogActivity extends Activity {
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) { zip.delete(); return; }
                 if (folder != null) {
-                    new AlertDialog.Builder(this).setTitle("Install an older version?").setMessage(folder + " Install it anyway? The installed version stays on this device, and Versions can switch back to it.")
+                    new TrDialog(this).setTitle("Install an older version?").setMessage(folder + " Install it anyway? The installed version stays on this device, and Versions can switch back to it.")
                             .setPositiveButton("Install older", (d, w) -> installFile(zip, name, true))
                             .setNegativeButton("Cancel", (d, w) -> { zip.delete(); fileDone(null, null, false); })
                             .setOnCancelListener(d -> { zip.delete(); fileDone(null, null, false); }).show();
@@ -122,7 +124,7 @@ public final class CatalogActivity extends Activity {
         status.setText("");
         if (title == null) { if (forTitle != null) finish(); else load(); return; }
         if (ok) dev.peanuts.ui.Feel.accepted(this); else dev.peanuts.ui.Feel.refused(this);
-        new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton("OK", null)
+        new TrDialog(this).setTitle(title).setMessage(message).setPositiveButton("OK", null)
                 .setOnDismissListener(d -> { if (forTitle != null) finish(); else load(); }).show();
     }
 
@@ -184,7 +186,7 @@ public final class CatalogActivity extends Activity {
                             final String ferr = err;
                             ui.post(() -> {
                                 if (isFinishing() || isDestroyed()) return;
-                                Toast.makeText(this, ferr == null ? "Removed" : "Remove failed: " + ferr, ferr == null ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
+                                TrToast.makeText(this, ferr == null ? "Removed" : "Remove failed: " + ferr, ferr == null ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
                                 render();
                             });
                         }, "peanuts-companion-remove").start();
@@ -210,8 +212,8 @@ public final class CatalogActivity extends Activity {
             final String ferr = err;
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;   // the screen closed during the download: no dialog on a gone window
-                if (ferr == null) { status.setText("Installed " + item.packageName + " " + item.version + " into " + root); Toast.makeText(this, "Start the game to use it", Toast.LENGTH_LONG).show(); }
-                else new AlertDialog.Builder(this).setTitle("Install failed").setMessage(ferr).setPositiveButton("OK", null).show();
+                if (ferr == null) { status.setText("Installed " + item.packageName + " " + item.version + " into " + root); TrToast.makeText(this, "Start the game to use it", Toast.LENGTH_LONG).show(); }
+                else new TrDialog(this).setTitle("Install failed").setMessage(ferr).setPositiveButton("OK", null).show();
                 render();
             });
         }, "peanuts-install").start();

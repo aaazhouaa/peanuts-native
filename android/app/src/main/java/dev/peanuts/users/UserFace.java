@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrImage;
 import dev.peanuts.mii.MiiGl;
 import dev.peanuts.mii.MiiStore;
 import dev.peanuts.ui.PUi;
@@ -41,7 +42,7 @@ public final class UserFace {
         letter.setIncludeFontPadding(false);
         letter.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         f.addView(letter, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        ImageView img = new ImageView(c);
+        ImageView img = new TrImage(c);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         f.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));

@@ -11,6 +11,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrImage;
 import dev.peanuts.PeanutsPrefs;
 
 /**
@@ -142,7 +143,7 @@ public final class LayoutChoice {
         c.setClickable(true);
         c.setDefaultFocusHighlightEnabled(false);
         c.setContentDescription(NAMES[i]);
-        ImageView pic = new ImageView(a);
+        ImageView pic = new TrImage(a);
         int id = a.getResources().getIdentifier(PICTURES[i], "drawable", a.getPackageName());
         if (id != 0) pic.setImageResource(id);
         pic.setScaleType(ImageView.ScaleType.FIT_CENTER);

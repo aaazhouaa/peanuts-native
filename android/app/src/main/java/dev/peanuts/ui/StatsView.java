@@ -42,6 +42,10 @@ import java.util.Map;
 import java.util.Set;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrRadio;
+import dev.nxnative.android.TrCheck;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrImage;
 import dev.peanuts.Bridge;
 import dev.peanuts.ingame.Look;
 import dev.peanuts.PeanutsPrefs;
@@ -282,7 +286,7 @@ public final class StatsView extends FrameLayout {
             LinearLayout paceRow = PUi.row(c);
             android.graphics.drawable.Drawable g = Icons.get(c, "gauge", Icons.Ink.MENU);
             if (g != null) {
-                paceIcon = new ImageView(c);
+                paceIcon = new TrImage(c);
                 paceIcon.setImageDrawable(g.mutate());
                 paceRow.addView(paceIcon, new LinearLayout.LayoutParams(PUi.dp(c, 18), PUi.dp(c, 18)));
             }
@@ -328,7 +332,7 @@ public final class StatsView extends FrameLayout {
             PUi.add(gbox, graphNote, 3, PUi.wrap());
             gbox.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.TICK); graph.toggle(); frameStats(); });
             gbox.setContentDescription("Frame-time graph. Tap to switch between Live and Last 30 s.");
-        } else graphNote = new TextView(c);   // not shown: the tick writes to a view that is not on the page
+        } else graphNote = new TrText(c);   // not shown: the tick writes to a view that is not on the page
 
         // the tiles: every one made, the shown ones (StatsConfig.tiles) laid out in rows of four at most, or two (Simple's 2 x 2)
         mGpu = new Meter(c); mCpu = new Meter(c); mSoc = new Meter(c); mBat = new Meter(c); mRam = new Meter(c);
@@ -942,7 +946,7 @@ public final class StatsView extends FrameLayout {
         android.widget.RadioGroup g = new android.widget.RadioGroup(c);
         for (int i = 0; i < labels.length; i++) {
             int k = i;
-            android.widget.RadioButton b = new android.widget.RadioButton(c);
+            android.widget.RadioButton b = new TrRadio(c);
             b.setId(View.generateViewId());
             b.setText(labels[i]);
             b.setTextSize(15);
@@ -985,7 +989,7 @@ public final class StatsView extends FrameLayout {
         String[] keys = {StatsConfig.SIMPLE, StatsConfig.FULL};
         for (int i = 0; i < keys.length; i++) {
             String k = keys[i];
-            android.widget.RadioButton b = new android.widget.RadioButton(c);
+            android.widget.RadioButton b = new TrRadio(c);
             b.setId(View.generateViewId());
             b.setText(names[i]);
             b.setTextSize(15);
@@ -1122,7 +1126,7 @@ public final class StatsView extends FrameLayout {
 
     /** A switch row, as the top screen panel's (PanelPolish draws the switch): its name at the left, the switch at the right */
     private android.widget.CheckBox toggle(Context c, String label, boolean on, View.OnClickListener l) {
-        android.widget.CheckBox b = new android.widget.CheckBox(c);
+        android.widget.CheckBox b = new TrCheck(c);
         b.setText(label);
         b.setTextSize(16);
         b.setTextColor(text);
@@ -1195,7 +1199,7 @@ public final class StatsView extends FrameLayout {
         View d;
         if (ic != null) {
             ic = ic.mutate();
-            ImageView iv = new ImageView(c);
+            ImageView iv = new TrImage(c);
             iv.setImageDrawable(ic);
             int s = PUi.dp(c, bigTiles ? 16 : 14);
             iv.setLayoutParams(new LinearLayout.LayoutParams(s, s));
@@ -1250,7 +1254,7 @@ public final class StatsView extends FrameLayout {
         LinearLayout head = PUi.row(c);
         android.graphics.drawable.Drawable d = Icons.get(c, icon, Icons.Ink.MENU);
         if (d != null) {
-            ImageView iv = new ImageView(c);
+            ImageView iv = new TrImage(c);
             d = d.mutate();
             iv.setImageDrawable(d);
             head.addView(iv, new LinearLayout.LayoutParams(PUi.dp(c, 26), PUi.dp(c, 26)));

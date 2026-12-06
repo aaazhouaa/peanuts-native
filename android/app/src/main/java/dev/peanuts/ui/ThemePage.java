@@ -24,6 +24,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import dev.nxnative.android.BananaBackgroundView;
+import dev.nxnative.android.TrToast;
 import dev.nxnative.android.R;
 
 import java.io.InputStream;
@@ -204,7 +205,7 @@ public final class ThemePage extends Activity {
 
     private void pick(Intent i, int request) {
         try { startActivityForResult(i, request); }
-        catch (android.content.ActivityNotFoundException e) { Toast.makeText(this, "No app on this device can pick a file.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { TrToast.makeText(this, "No app on this device can pick a file.", Toast.LENGTH_LONG).show(); }
     }
 
     /** Custom's settings under the cards (only while Custom is in use) */
@@ -373,7 +374,7 @@ public final class ThemePage extends Activity {
             boolean changed = ok && request != REQ_EXPORT;
             String say = done, now = unlocked != null ? unlocked : Themes.CUSTOM;
             runOnUiThread(() -> {
-                if (say != null) Toast.makeText(app, say, Toast.LENGTH_LONG).show();
+                if (say != null) TrToast.makeText(app, say, Toast.LENGTH_LONG).show();
                 if (changed && !isFinishing()) again(now);
             });
         }, "peanuts-custom").start();

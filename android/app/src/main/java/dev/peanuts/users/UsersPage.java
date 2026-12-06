@@ -21,6 +21,10 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
+import dev.nxnative.android.TrDialog;
 import dev.peanuts.mii.MiiStore;
 import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.PUi;
@@ -183,7 +187,7 @@ public final class UsersPage {
         c.setBackground(PUi.ripple(a, d));
         c.setFocusable(true);
         c.setClickable(true);
-        ImageView plus = new ImageView(a);
+        ImageView plus = new TrImage(a);
         plus.setImageDrawable(PUi.icon(a, R.drawable.ic_add, R.color.bn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(a, 26), PUi.dp(a, 26)));
         TextView t = PUi.text(a, "Add a user", 13, R.color.bn_text_2, 600);
@@ -191,7 +195,7 @@ public final class UsersPage {
         c.addView(t, PUi.wrap());
         c.setOnClickListener(Feel.button(v -> name("Add a user", "", n -> {
             UsersPort.User u = UsersPort.add(a, n);
-            if (u == null) { Toast.makeText(a, "There are already " + UsersPort.MAX + " users", Toast.LENGTH_SHORT).show(); return; }
+            if (u == null) { TrToast.makeText(a, "There are already " + UsersPort.MAX + " users", Toast.LENGTH_SHORT).show(); return; }
             focused = u.uid;
             refresh();
         })));
@@ -272,11 +276,11 @@ public final class UsersPage {
             for (int i = 0; i < items.length; i++) items[i] = mine.get(i).name + "\n" + dev.nxnative.android.UserSaves.size(dev.nxnative.android.UserSaves.bytes(mine.get(i).dir));
             a.runOnUiThread(() -> {
                 if (a.isFinishing() || a.isDestroyed()) return;
-                AlertDialog d = new AlertDialog.Builder(a).setTitle(u.name + "'s saves")
+                AlertDialog d = new TrDialog(a).setTitle(u.name + "'s saves")
                         .setItems(items, (x, w) -> {
                             Feel.picked(x);
                             if (!dev.nxnative.android.UserSaves.open(a, mine.get(w).titleId, u.uid))
-                                Toast.makeText(a, mine.get(w).name + " is not in the library", Toast.LENGTH_SHORT).show();
+                                TrToast.makeText(a, mine.get(w).name + " is not in the library", Toast.LENGTH_SHORT).show();
                         })
                         .setNegativeButton("Cancel", null).create();
                 Feel.dialog(d);
@@ -320,7 +324,7 @@ public final class UsersPage {
      * question at the first host or join while the user is still called "Player" (P6, "Your name in rooms", Save; dev.peanuts.local.PlayTogether)
      */
     public static AlertDialog nameDialog(Activity a, String title, String initial, String line, String ok, java.util.function.Consumer<String> done) {
-        EditText f = new EditText(a);
+        EditText f = new TrEdit(a);
         f.setSingleLine(true);
         f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         f.setText(initial);
@@ -353,7 +357,7 @@ public final class UsersPage {
         }
         AlertDialog d = PUi.sheet(a, title, box).setPositiveButton(ok, Feel.confirm((x, w) -> {
             String n = UsersPort.clean(f.getText().toString());
-            if (n.isEmpty()) { Feel.refused(a); Toast.makeText(a, "A user needs a name", Toast.LENGTH_SHORT).show(); return; }
+            if (n.isEmpty()) { Feel.refused(a); TrToast.makeText(a, "A user needs a name", Toast.LENGTH_SHORT).show(); return; }
             done.accept(n);
         })).setNegativeButton("Cancel", null).create();
         Feel.dialog(d);
@@ -369,7 +373,7 @@ public final class UsersPage {
 
     private void whoPlays() {
         String[] items = {"Ask when the app opens and before games from shortcuts or frontends", "Don't ask"};   // one setting for both questions (WhoPlays)
-        AlertDialog d = new AlertDialog.Builder(a).setTitle("Who's playing?")
+        AlertDialog d = new TrDialog(a).setTitle("Who's playing?")
                 .setSingleChoiceItems(items, UsersPrefs.whoMode(a), (x, w) -> { UsersPrefs.whoMode(a, w); Feel.picked(x); x.dismiss(); refresh(); })
                 .setNegativeButton("Cancel", null).create();
         Feel.dialog(d);

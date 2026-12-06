@@ -35,6 +35,11 @@ import java.util.Map;
 import java.util.Set;
 
 import dev.nxnative.android.CheatsBridge;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrButton;
+import dev.nxnative.android.TrSwitch;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrDialog;
 import dev.nxnative.android.R;
 import dev.peanuts.PeanutsPrefs;
 
@@ -224,7 +229,7 @@ public final class ModsTab {
             if (first != null) first.requestFocus();
         };
         if (cheats >= SEARCH_FROM) {
-            search = new EditText(a);
+            search = new TrEdit(a);
             search.setHint("Search " + cheats + " cheats");
             search.setSingleLine(true);
             search.setTextSize(14);
@@ -310,7 +315,7 @@ public final class ModsTab {
         LinearLayout line = new LinearLayout(c);
         line.setOrientation(LinearLayout.HORIZONTAL);
         line.setGravity(Gravity.CENTER_VERTICAL);
-        TextView name = new TextView(c);
+        TextView name = new TrText(c);
         name.setText(b.cheat.name);
         name.setTextSize(14);
         name.setTextColor(TEXT);
@@ -323,7 +328,7 @@ public final class ModsTab {
         cl.leftMargin = Math.round(6 * dp);
         line.addView(b.chip, cl);
         col.addView(line);
-        b.desc = new TextView(c);
+        b.desc = new TrText(c);
         b.desc.setTextSize(12);
         b.desc.setTextColor(Color.LTGRAY);
         b.desc.setVisibility(View.GONE);
@@ -331,7 +336,7 @@ public final class ModsTab {
         if (b.key != null && CheatValues.plain(b.cheat)) col.addView(valueBar(s, b));
         r.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        b.sw = new Switch(c);
+        b.sw = new TrSwitch(c);
         b.sw.setFocusable(false);
         b.sw.setChecked(on);
         b.sw.setContentDescription(b.cheat.name);
@@ -531,7 +536,7 @@ public final class ModsTab {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.addView(bar);
-        b.mark = new TextView(c);   // the marker of a set number: the file's own beside it (Reset in the details brings it back)
+        b.mark = new TrText(c);   // the marker of a set number: the file's own beside it (Reset in the details brings it back)
         b.mark.setTextSize(11);
         b.mark.setTextColor(QUIET);
         b.mark.setMaxLines(1);
@@ -554,7 +559,7 @@ public final class ModsTab {
     /** A round − or + for touch (not focusable: the controller's left and right step the field) */
     private static TextView stepper(Context c, String sign, View.OnClickListener click) {
         float dp = c.getResources().getDisplayMetrics().density;
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(sign);
         t.setTextSize(18);
         t.setTextColor(TEXT);
@@ -644,7 +649,7 @@ public final class ModsTab {
         long max = CheatValues.max(b.cheat.valueWidth);
         android.widget.FrameLayout box = new android.widget.FrameLayout(c);   // as upstream's text dialog (TextInput): the field in the sheet's margins
         box.setPadding(Math.round(20 * dp), 0, Math.round(20 * dp), 0);
-        EditText e = new EditText(c);
+        EditText e = new TrEdit(c);
         e.setHint("0 to " + max);   // no message line: in landscape the keyboard leaves room for the title, the field and the buttons only
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
@@ -687,7 +692,7 @@ public final class ModsTab {
     // ---- Details ----
 
     /** The app's dialog sheet (Theme.Banana.Dialog: its card and yellow text buttons) also in the game's process, whose own theme is the system's */
-    private static AlertDialog.Builder dialog(Activity a) { return new AlertDialog.Builder(a, R.style.Theme_Banana_Dialog); }
+    private static AlertDialog.Builder dialog(Activity a) { return new TrDialog(a, R.style.Theme_Banana_Dialog); }
 
     /** Y or a long press: what the cheat does, why it is not possible when it is not, its source and its code */
     static void details(Shown s, Bind b) {
@@ -700,16 +705,16 @@ public final class ModsTab {
         int p = c.getTheme().resolveAttribute(android.R.attr.dialogPreferredPadding, tv, true)
                 ? android.util.TypedValue.complexToDimensionPixelSize(tv.data, c.getResources().getDisplayMetrics()) : Math.round(24 * c.getResources().getDisplayMetrics().density);
         box.setPadding(p, Math.round(8 * c.getResources().getDisplayMetrics().density), p, 0);
-        TextView what = new TextView(c);
+        TextView what = new TrText(c);
         what.setText(line(b));
         what.setTextSize(15);
         box.addView(what);
-        TextView from = new TextView(c);
+        TextView from = new TrText(c);
         from.setText("From " + b.source + "." + (b.group.isEmpty() ? "" : " In " + b.group + "."));
         from.setTextSize(13);
         from.setPadding(0, Math.round(8 * c.getResources().getDisplayMetrics().density), 0, 0);
         box.addView(from);
-        TextView code = new TextView(c);
+        TextView code = new TrText(c);
         code.setText(String.join("\n", changed(b) ? CheatValues.lines(b.cheat, b.number) : b.cheat.lines));   // with the number set in the tab
         code.setTypeface(Typeface.MONOSPACE);
         code.setTextSize(12);
@@ -767,7 +772,7 @@ public final class ModsTab {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = Math.round(5 * dp);
         r.setLayoutParams(lp);
-        TextView name = new TextView(c);
+        TextView name = new TrText(c);
         name.setText(m.name);
         name.setTextSize(14);
         name.setTextColor(TEXT);
@@ -777,7 +782,7 @@ public final class ModsTab {
         TextView chip = chip(c, m.hasCode() ? "Needs a build" : "Next start");
         if (m.hasCode()) { chip.setTextColor(0xFF2A1D0C); ((GradientDrawable) chip.getBackground()).setColor(YELLOW); }
         r.addView(chip);
-        Switch sw = new Switch(c);
+        Switch sw = new TrSwitch(c);
         sw.setFocusable(false);
         sw.setChecked(m.enabled);
         sw.setThumbTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {YELLOW, 0xFFBDC1C6}));
@@ -818,19 +823,19 @@ public final class ModsTab {
         bar.setBackground(bg);
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText("Restart the game to apply");
         t.setTextSize(13);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setTextColor(0xFF2A1D0C);
         col.addView(t);
-        TextView n = new TextView(c);
+        TextView n = new TrText(c);
         n.setText("Save in the game first");
         n.setTextSize(12);
         n.setTextColor(0xFF2A1D0C);
         col.addView(n);
         bar.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        Button go = new Button(c);
+        Button go = new TrButton(c);
         go.setText("Restart");
         go.setAllCaps(false);
         go.setTextColor(YELLOW);
@@ -864,7 +869,7 @@ public final class ModsTab {
 
     private static TextView chip(Context c, String s) {
         float dp = c.getResources().getDisplayMetrics().density;
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextSize(11);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -880,7 +885,7 @@ public final class ModsTab {
 
     /** A heading as SidePanel.head makes it (PanelPolish gives it the panel's heading look) */
     private static TextView head(Context c, String s) {
-        TextView h = new TextView(c);
+        TextView h = new TrText(c);
         h.setText(s);
         h.setTypeface(Typeface.DEFAULT_BOLD);
         h.setTextSize(15);
@@ -890,7 +895,7 @@ public final class ModsTab {
 
     /** A note as SidePanel.note makes it */
     private static TextView note(Context c, String s) {
-        TextView n = new TextView(c);
+        TextView n = new TrText(c);
         n.setText(s);
         n.setTextSize(12);
         n.setTextColor(Color.LTGRAY);
@@ -911,7 +916,7 @@ public final class ModsTab {
             TextView g = chip(c, x[0]);
             g.setTextColor(TEXT);
             l.addView(g);
-            TextView t = new TextView(c);
+            TextView t = new TrText(c);
             t.setText(x[1]);
             t.setTextSize(11);
             t.setTextColor(QUIET);

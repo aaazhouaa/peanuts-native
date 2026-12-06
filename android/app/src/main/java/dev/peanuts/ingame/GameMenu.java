@@ -1,5 +1,8 @@
 package dev.peanuts.ingame;
 
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrImage;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Outline;
@@ -109,7 +112,7 @@ public final class GameMenu extends FrameLayout {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(Look.dp(c, 4), Look.dp(c, 2), Look.dp(c, 4), Look.dp(c, 10));
-        cover = new ImageView(c);
+        cover = new TrImage(c);
         cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
         cover.setBackground(Look.round(Look.CHIP, Look.dp(c, 12)));
         cover.setOutlineProvider(new ViewOutlineProvider() {
@@ -176,7 +179,7 @@ public final class GameMenu extends FrameLayout {
     }
 
     TextView label(Context c, float sp, int color, int style) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * text);
         t.setTextColor(color);
         t.setTypeface(style == Typeface.BOLD ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
@@ -222,7 +225,7 @@ public final class GameMenu extends FrameLayout {
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setMinimumHeight(rowPx);
         r.setPadding(Look.dp(c, 8), 0, Look.dp(c, 8), 0);
-        ImageView ic = new ImageView(c);
+        ImageView ic = new TrImage(c);
         Drawable d = Look.icon(c, it.icon, Look.Ink.MENU);
         if (d != null) ic.setImageDrawable(d);
         ic.setScaleType(ImageView.ScaleType.CENTER);
@@ -240,7 +243,7 @@ public final class GameMenu extends FrameLayout {
         r.addView(value);
         it.bind(value);
         if (it.chevron) {
-            ImageView ch = new ImageView(c);
+            ImageView ch = new TrImage(c);
             Drawable cd = c.getDrawable(dev.nxnative.android.R.drawable.ic_chevron);   // the launcher's own (PUi.Setting.chevron)
             if (cd != null) { cd = cd.mutate(); cd.setTint(Look.QUIET); ch.setImageDrawable(cd); }
             int chs = Look.dp(c, 18);

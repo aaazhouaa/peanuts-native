@@ -46,6 +46,7 @@ Which games recommend what is on each game's page in [Games](Games).
 | Updates | **Player wiki** | opens this wiki in the browser; the same button is in Home's header, left of Settings |
 | Display | **Overlay** | the text over the game: [Settings: Performance](Settings-Performance#overlay) |
 | Display | **Screen rotation** | [Settings: Controls](Settings-Controls) |
+| Display | **Language** | the words the app shows: the phone's language (default), English or Chinese; every page is drawn again in it |
 | Controls | **On-screen controls**, **Show / hide button**, **Controller: in-game panel**, **Rumble**, **Xbox button label swap**, **Button mapping** | [Settings: Controls](Settings-Controls) |
 | Performance and picture | **Resolution**, **Frame rate cap**, **Upscaler**, **FSR sharpness**, **CRT filter** <!-- PEANUTS: CRT filter -->, **Dynamic resolution**, **Frame generation**, **Use fast cores** | [Settings: Performance](Settings-Performance) |
 | System | **GPU driver** | [GPU drivers](GPU-Drivers) |

@@ -19,6 +19,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrImage;
 
 /**
  * A cover's state as a mark (Home's covers in every view, Round 5 of the Home design): one round mark top right, 24 dp on a cover of 150 dp, smaller on a
@@ -47,7 +49,7 @@ final class CoverMarks {
      * state's mark keeping the top right. Its height is the mark's; an edge in the letter's colour on a letter cover, as the yellow marks have
      */
     static TextView newPill(Context c, int markDp, boolean edged) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText("New");
         t.setAllCaps(false);
         t.setTextColor(PUi.col(c, R.color.bn_on_banana));
@@ -78,7 +80,7 @@ final class CoverMarks {
 
     /** A round mark: a circle of fill (an outline of stroke when not 0) with the icon in its middle, a soft shadow so it reads on any art */
     static ImageView round(Context c, int markDp, int fill, int stroke, String iconName, int ink) {
-        ImageView v = new ImageView(c);
+        ImageView v = new TrImage(c);
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
         bg.setColor(fill);
@@ -109,7 +111,7 @@ final class CoverMarks {
         v.setMinimumWidth(h);
         v.setElevation(PUi.dp(c, 1.5f));
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        ImageView glass = new ImageView(c);
+        ImageView glass = new TrImage(c);
         glass.setImageDrawable(icon(c, "hourglass", PUi.col(c, R.color.bn_on_banana)));
         int g = Math.round(h * 0.62f);
         v.addView(glass, new LinearLayout.LayoutParams(g, g));

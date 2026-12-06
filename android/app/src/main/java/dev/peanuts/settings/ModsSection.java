@@ -1,5 +1,9 @@
 package dev.peanuts.settings;
 
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrDialog;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.net.Uri;
@@ -377,7 +381,7 @@ public final class ModsSection {
             r.addView(chip, Math.max(0, r.getChildCount() - 1), cp);
         }
         if (row instanceof LinearLayout) {
-            TextView bin = new TextView(a);
+            TextView bin = new TrText(a);
             bin.setText("🗑");
             bin.setTextSize(17);
             bin.setGravity(Gravity.CENTER);
@@ -426,8 +430,8 @@ public final class ModsSection {
             MAIN.post(() -> {
                 b.setEnabled(true);
                 if (ferr != null) dev.peanuts.ui.Feel.refused(a);
-                if (ferr != null) Toast.makeText(a, "Could not turn " + m.name + (on ? " on: " : " off: ") + ferr, Toast.LENGTH_LONG).show();
-                else if (!m.hasCode()) Toast.makeText(a, m.name + (on ? " is on" : " is off") + " from the game's next start.", Toast.LENGTH_SHORT).show();   // a code mod: the Build with mods row says what comes next
+                if (ferr != null) TrToast.makeText(a, "Could not turn " + m.name + (on ? " on: " : " off: ") + ferr, Toast.LENGTH_LONG).show();
+                else if (!m.hasCode()) TrToast.makeText(a, m.name + (on ? " is on" : " is off") + " from the game's next start.", Toast.LENGTH_SHORT).show();   // a code mod: the Build with mods row says what comes next
                 if (ferr == null && m.hasCode()) { forget(titleId); autoBuild(); }   // another set of code mods: its build starts by itself when it has none (renders)
                 else renderCurrent();   // from disk: the switch shows what was saved
             });
@@ -487,8 +491,8 @@ public final class ModsSection {
             final String ferr = err;
             MAIN.post(() -> {
                 if (ferr != null) dev.peanuts.ui.Feel.refused(a);
-                if (ferr != null) Toast.makeText(a, "Could not save the order: " + ferr, Toast.LENGTH_LONG).show();
-                else if (!code) Toast.makeText(a, "The new order applies from the game's next start.", Toast.LENGTH_SHORT).show();   // code mods: the Build with mods row says what comes next
+                if (ferr != null) TrToast.makeText(a, "Could not save the order: " + ferr, Toast.LENGTH_LONG).show();
+                else if (!code) TrToast.makeText(a, "The new order applies from the game's next start.", Toast.LENGTH_SHORT).show();   // code mods: the Build with mods row says what comes next
                 if (code) { forget(titleId); autoBuild(); }   // the code mods in another order are another variant: its build starts by itself when it has none (renders)
                 else renderCurrent();   // from disk: the list shows what was saved
             });
@@ -496,7 +500,7 @@ public final class ModsSection {
     }
 
     private void confirmDelete(ModStore.Mod m) {
-        new AlertDialog.Builder(a).setTitle("Delete this mod?").setMessage(m.name + " and its files are deleted from this device" + (m.hasCode() ? ", and the builds with mods made with it" : "")
+        new TrDialog(a).setTitle("Delete this mod?").setMessage(m.name + " and its files are deleted from this device" + (m.hasCode() ? ", and the builds with mods made with it" : "")
                         + ". The game and its saves are not changed.")
                 .setPositiveButton("Delete", dev.peanuts.ui.Feel.confirm((d, w) -> startDelete(m))).setNegativeButton("Cancel", null).show();
     }
@@ -607,7 +611,7 @@ public final class ModsSection {
         importTitle = null; importText = null;
         if (ok) dev.peanuts.ui.Feel.accepted(a); else dev.peanuts.ui.Feel.refused(a);   // installed, or refused (a mod for another game)
         // after OK, the shaders the mod's files bring are translated (dev.peanuts.build.ModShadersUi; a start catches up on any it did not finish)
-        if (!a.isFinishing() && !a.isDestroyed()) new AlertDialog.Builder(a).setTitle("Install mod").setMessage(message)
+        if (!a.isFinishing() && !a.isDestroyed()) new TrDialog(a).setTitle("Install mod").setMessage(message)
                 .setPositiveButton("OK", ok ? (d, w) -> dev.peanuts.build.ModShadersUi.before(a, s.titleId, s.pack, s.home, false, null) : null).show();
         if (ok) { forget(s.titleId); s.autoBuild(); } else renderCurrent();
         poll();   // a build that waited for this install
@@ -665,7 +669,7 @@ public final class ModsSection {
     }
 
     private void askConvert(ModStore.Mod m, dev.peanuts.build.ModKits.Mod of, Runnable withoutMods) {
-        AlertDialog.Builder d = new AlertDialog.Builder(a).setTitle("Convert " + of.name)
+        AlertDialog.Builder d = new TrDialog(a).setTitle("Convert " + of.name)
                 .setMessage(of.name + " was made for another version of " + gameName + ", so it cannot run as it is. Its mod kit converts it on this device in about a minute, and you do not add it again. "
                         + "Its files stay on this device. Its own code goes, it cannot run here.")
                 .setPositiveButton("Convert", dev.peanuts.ui.Feel.confirm((x, w) -> convert(m, of))).setNegativeButton("Not now", null);
@@ -701,7 +705,7 @@ public final class ModsSection {
 
     /** A mod a port added before mod kits: its download is needed once more, and the new one takes its place (ModImportUi) */
     private void askAgain(dev.peanuts.build.ModKits.Mod of) {
-        new AlertDialog.Builder(a).setTitle("Add " + of.name + " again")
+        new TrDialog(a).setTitle("Add " + of.name + " again")
                 .setMessage("This " + of.name + " was converted by an earlier Peanuts Native, or copied without its record, so its mod kit cannot update it. Add the download from the mod's own site once more, "
                         + "its zip or the folder it unpacks to, not a converted copy. The new one takes its place, with the same switch and place in the order.")
                 .setPositiveButton("Add again", dev.peanuts.ui.Feel.confirm((x, w) -> {
@@ -748,7 +752,7 @@ public final class ModsSection {
                 try { if (shown[0] != null) shown[0].dismiss(); } catch (RuntimeException e) { /* its page is gone */ }
                 Activity on = current != null ? current.a : wait ? a : null;
                 if (on != null) { if (ferr == null) dev.peanuts.ui.Feel.done(on); else dev.peanuts.ui.Feel.refused(on); }
-                if (on != null && !on.isFinishing() && !on.isDestroyed()) new AlertDialog.Builder(on).setTitle(ferr == null ? m.name : "Not changed").setMessage(ferr == null ? fok : ferr)
+                if (on != null && !on.isFinishing() && !on.isDestroyed()) new TrDialog(on).setTitle(ferr == null ? m.name : "Not changed").setMessage(ferr == null ? fok : ferr)
                         .setPositiveButton("OK", ferr == null ? (d, w) -> dev.peanuts.build.ModShadersUi.before(on, titleId, pack, home, false, null) : null).show();   // files it did not have installed before
                 if (ferr == null && m.hasCode()) { forget(titleId); autoBuild(); } else renderCurrent();   // other code mods: their build may start now (renders)
                 if (ferr == null && listChanged != null) listChanged.run();
@@ -822,7 +826,7 @@ public final class ModsSection {
         body.addView(ui.setting(emoji, title, text, v -> message(title, text)), SectionUi.lp(0, 0));
     }
 
-    private void message(String title, String text) { new AlertDialog.Builder(a).setTitle(title).setMessage(text).setPositiveButton("OK", null).show(); }
+    private void message(String title, String text) { new TrDialog(a).setTitle(title).setMessage(text).setPositiveButton("OK", null).show(); }
 
     /** The build, from the button or by itself (autoBuild, which has no haptic of a tap): the same rows, the same end. Renders the section on screen */
     private void startBuild(String variantId, File variantPack, ModBuild.Plan plan) {
@@ -846,7 +850,7 @@ public final class ModsSection {
                 String still = ok ? variantProblem(act, id, normal, variantPack) : null;   // ended well and cannot be played: said, and not built again and again
                 if (still != null) FAILED.put(variantId, "The build ended, but " + still + ".");
                 if (ok) dev.peanuts.ui.Feel.done(act); else if (!BuildListener.CANCELLED.equals(code)) dev.peanuts.ui.Feel.refused(act);   // felt only while the app shows; a stop the user asked for is quiet
-                Toast.makeText(act.getApplicationContext(), ok ? name + " with mods is ready." : "Build with mods failed: " + message, Toast.LENGTH_LONG).show();
+                TrToast.makeText(act.getApplicationContext(), ok ? name + " with mods is ready." : "Build with mods failed: " + message, Toast.LENGTH_LONG).show();
                 renderCurrent();
                 poll();   // a build that waited for this one (another game's, or this game's other set of code mods)
             }

@@ -97,7 +97,7 @@ final class StorageUi {
             Ui.add(box, Ui.section(a, k.title + " · " + StorageScan.bytes(StorageScan.total(e.getValue()))), 16);
             Ui.add(box, Ui.small(a, k.about), 2);
             for (StorageScan.Item it : e.getValue()) {
-                CheckBox cb = new CheckBox(a);
+                CheckBox cb = new TrCheck(a);
                 cb.setText(it.label + " · " + StorageScan.bytes(it.bytes));
                 cb.setChecked(k.preselected);
                 cb.setOnCheckedChangeListener((b, on) -> sum.run());

@@ -33,6 +33,10 @@ import java.util.Map;
 import java.util.Random;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
+import dev.nxnative.android.TrDialog;
 import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.UiPort;
@@ -354,7 +358,7 @@ public final class MiiEditor extends Activity {
             f.addView(n, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(this, 62)));
             return f;
         }
-        ImageView img = new ImageView(this);
+        ImageView img = new TrImage(this);
         img.setScaleType(ImageView.ScaleType.CENTER_CROP);
         f.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(this, 62)));
         MiiStore.Mii v = m.copy(m.name);
@@ -432,10 +436,10 @@ public final class MiiEditor extends Activity {
     private boolean changed() { return !java.util.Arrays.equals(original, MiiStore.charInfo(m)) || index < 0; }
 
     private void done() {
-        if (index < 0 && all.size() >= MiiStore.MAX_MIIS) { Toast.makeText(this, "There are already " + MiiStore.MAX_MIIS + " Miis. Delete one first.", Toast.LENGTH_LONG).show(); return; }
+        if (index < 0 && all.size() >= MiiStore.MAX_MIIS) { TrToast.makeText(this, "There are already " + MiiStore.MAX_MIIS + " Miis. Delete one first.", Toast.LENGTH_LONG).show(); return; }
         if (index >= 0) all.set(index, m); else all.add(m);
         try { MiiStore.save(getFilesDir(), all); }
-        catch (IOException e) { Toast.makeText(this, "The Mii was not saved: the app could not write its files. Try again.", Toast.LENGTH_LONG).show(); return; }
+        catch (IOException e) { TrToast.makeText(this, "The Mii was not saved: the app could not write its files. Try again.", Toast.LENGTH_LONG).show(); return; }
         Feel.done(this);
         if (index < 0) dev.peanuts.ui.Cracked.mii(this);   // Peanuts cracked: the first Mii of the player's own
         if (index >= 0) dev.peanuts.users.UserImages.miiChanged(this, MiiStore.hex(m.createId));   // a user whose picture it is gets the new face, in games too
@@ -445,7 +449,7 @@ public final class MiiEditor extends Activity {
 
     private void leave() {
         if (!changed() || index < 0 && undo.isEmpty()) { setResult(RESULT_CANCELED); finish(); return; }
-        AlertDialog d = new AlertDialog.Builder(this).setTitle("Leave without saving?").setMessage("The changes to this Mii are not kept.")
+        AlertDialog d = new TrDialog(this).setTitle("Leave without saving?").setMessage("The changes to this Mii are not kept.")
                 .setPositiveButton("Leave", (x, w) -> { setResult(RESULT_CANCELED); finish(); }).setNegativeButton("Keep editing", null).create();
         Feel.dialog(d);
         d.show();
@@ -669,7 +673,7 @@ public final class MiiEditor extends Activity {
     }
 
     private void rename() {
-        EditText e = new EditText(this);
+        EditText e = new TrEdit(this);
         e.setText(m.name);
         e.setSingleLine(true);
         e.setFilters(new InputFilter[] {new InputFilter.LengthFilter(MiiStore.NAME_MAX)});

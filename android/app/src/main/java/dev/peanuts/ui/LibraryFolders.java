@@ -14,6 +14,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrImage;
 import dev.peanuts.folders.FolderKind;
 import dev.peanuts.folders.FolderKinds;
 import dev.peanuts.folders.FolderList;
@@ -158,7 +160,7 @@ final class LibraryFolders {
                 ((TextView) ((LinearLayout) s.view.getChildAt(1)).getChildAt(0)).setSingleLine(false);   // the whole path: its end is what tells two folders apart
                 s.view.setClickable(false);
                 s.view.setFocusable(false);
-                ImageView ok = new ImageView(a);
+                ImageView ok = new TrImage(a);
                 ok.setImageDrawable(Icons.get(a, "check", Icons.Ink.NORMAL));
                 ok.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 s.view.addView(ok, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));
@@ -197,7 +199,7 @@ final class LibraryFolders {
     static void pick(Activity a, FolderKind k, boolean sheet) {
         sheetOpen = sheet;
         lastKind = k;
-        Toast.makeText(a, k.pick, Toast.LENGTH_LONG).show();
+        TrToast.makeText(a, k.pick, Toast.LENGTH_LONG).show();
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
         a.startActivityForResult(i, k.request);
@@ -224,7 +226,7 @@ final class LibraryFolders {
         FolderList.Added r = FolderList.add(now, path, k.max, next);
         if (r == FolderList.Added.ALREADY) {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT);
-            Toast.makeText(a, FolderList.clean(path) + " is already in the list", Toast.LENGTH_LONG).show();
+            TrToast.makeText(a, FolderList.clean(path) + " is already in the list", Toast.LENGTH_LONG).show();
             if (sheet) reopen(a);
             return;
         }

@@ -153,7 +153,7 @@ final class ReleasePage {
         float wdp = pic.width / density, hdp = pic.height / density;
         float room = a.getResources().getConfiguration().screenWidthDp - 2 * (20 + 18);   // the page's gutter and the card's padding
         float scale = Math.min(1f, Math.min(Math.min(MAX_W_DP, room) / wdp, MAX_H_DP / hdp));
-        ImageView v = new ImageView(a);
+        ImageView v = new TrImage(a);
         v.setImageBitmap(pic.bitmap);
         v.setScaleType(ImageView.ScaleType.FIT_CENTER);
         v.setContentDescription(alt != null ? alt : "Picture from the release notes");

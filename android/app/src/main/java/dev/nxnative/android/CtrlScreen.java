@@ -139,11 +139,11 @@ final class CtrlScreen {
     private static int num(String[] f, int i) { try { return i < f.length ? Integer.parseInt(f[i].trim()) : 0; } catch (NumberFormatException e) { return 0; } }
 
     private static TextView text(GameActivity a, String s, float sp, int color) {
-        TextView t = new TextView(a); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setGravity(Gravity.CENTER); return t;
+        TextView t = new TrText(a); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setGravity(Gravity.CENTER); return t;
     }
 
     private static Button button(GameActivity a, String s, View.OnClickListener l) {
-        Button b = new Button(a); b.setText(s); b.setAllCaps(false); b.setFocusable(false); b.setOnClickListener(l);
+        Button b = new TrButton(a); b.setText(s); b.setAllCaps(false); b.setFocusable(false); b.setOnClickListener(l);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         p.setMargins(Math.round(8 * dp), 0, Math.round(8 * dp), 0); b.setLayoutParams(p);
         return b;

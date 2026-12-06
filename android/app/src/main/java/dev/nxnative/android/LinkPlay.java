@@ -50,7 +50,7 @@ final class LinkPlay {
                     x.dismiss();
                     if (w == 0) {
                         if (p(a).edit().putString(k("mode", id), "off").commit()) done.run();
-                        else Toast.makeText(a, "Could not save Link Play settings.", Toast.LENGTH_LONG).show();
+                        else TrToast.makeText(a, "Could not save Link Play settings.", Toast.LENGTH_LONG).show();
                     } else visit(a, g, done);
                 }).setNegativeButton("Cancel", null).show();
     }
@@ -60,19 +60,19 @@ final class LinkPlay {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         box.addView(Ui.small(a, "Join a world hosted in Recompia on a PC. Enter the host's IPv4 address and, for Internet / Tailscale, its room code."));
-        EditText addr = new EditText(a);
+        EditText addr = new TrEdit(a);
         addr.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         addr.setSingleLine(true);
         addr.setHint("Host IPv4 address (optional :port)");
         addr.setText(get(a, "addr", id));
         Ui.add(box, addr, 8);
 
-        CheckBox inet = new CheckBox(a);
+        CheckBox inet = new TrCheck(a);
         inet.setText("Internet / Tailscale");
         inet.setChecked(internet(a, id));
         Ui.add(box, inet, 8);
         box.addView(Ui.small(a, "Use the same Internet setting as the PC host. A room code is required when this is on."));
-        EditText code = new EditText(a);
+        EditText code = new TrEdit(a);
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         code.setSingleLine(true);
         code.setTypeface(android.graphics.Typeface.MONOSPACE);
@@ -94,7 +94,7 @@ final class LinkPlay {
             boolean saved = p(a).edit().putString(k("addr", id), LinkPlayConfig.address(address))
                     .putString(k("room", id), normalizedCode != null ? normalizedCode : rawCode.trim())
                     .putBoolean(k("internet", id), inet.isChecked()).putString(k("mode", id), "visit").commit();
-            if (!saved) { Toast.makeText(a, "Could not save Link Play settings.", Toast.LENGTH_LONG).show(); return; }
+            if (!saved) { TrToast.makeText(a, "Could not save Link Play settings.", Toast.LENGTH_LONG).show(); return; }
             d.dismiss();
             done.run();
         }));

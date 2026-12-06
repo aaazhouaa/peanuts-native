@@ -1,5 +1,8 @@
 package dev.peanuts;
 
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrImage;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -84,7 +87,7 @@ final class CompanionPage {
         FrameLayout root = new FrameLayout(getContext());
         root.setBackgroundColor(Color.BLACK);
         if (beside) { surface = new PageSurface(getContext()); page = surface; }
-        else { image = new ImageView(getContext()); image.setScaleType(ImageView.ScaleType.FIT_CENTER); page = image; }
+        else { image = new TrImage(getContext()); image.setScaleType(ImageView.ScaleType.FIT_CENTER); page = image; }
         page.setVisibility(View.GONE);
         page.setOnTouchListener(this::onPageTouch);
         page.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { panelSet = false; tellPanel(); crtKey = null; });
@@ -317,7 +320,7 @@ final class CompanionPage {
     }
 
     private TextView text(String s, int sp, int color, Typeface face) {
-        TextView t = new TextView(getContext());
+        TextView t = new TrText(getContext());
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);

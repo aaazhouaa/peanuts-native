@@ -65,8 +65,8 @@ final class PadFocus {
         return l.isEmpty() ? null : l.get(0);
     }
 
-    /** An AlertDialog builder whose dialogs work with a controller: B cancels, the focus frame shows, a choice list shows its selection */
-    static class Builder extends AlertDialog.Builder {
+    /** An AlertDialog builder whose dialogs work with a controller: B cancels, the focus frame shows, a choice list shows its selection. Its texts are the app's words in the chosen language (TrDialog) */
+    static class Builder extends TrDialog {
         Builder(Context c) { super(c); }
         Builder(Context c, int theme) { super(c, theme); }
 

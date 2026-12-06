@@ -346,14 +346,14 @@ final class TouchControls extends View {
 
     /** The picture's position on this screen (the in-game panel's Picture rows): Top / Centre / Bottom of the free space */
     void positionRows(Context ctx, LinearLayout box) {
-        TextView t = new TextView(ctx);
+        TextView t = new TrText(ctx);
         t.setText("Position (this screen)");
         android.widget.RadioGroup rg = new android.widget.RadioGroup(ctx);
         rg.setOrientation(LinearLayout.HORIZONTAL);
         String[] names = {"Top", "Centre", "Bottom"};
         float[] at = {0, 0.5f, 1};
         for (int i = 0; i < 3; i++) {
-            android.widget.RadioButton b = new android.widget.RadioButton(ctx);
+            android.widget.RadioButton b = new TrRadio(ctx);
             b.setText(names[i]); b.setId(4100 + i);   // fixed: the panel is built again on each open and each look change (generateViewId would climb into the other rows' ids)
             rg.addView(b);
             if (Math.abs(placeY - at[i]) < 0.01f) b.setChecked(true);
@@ -622,13 +622,13 @@ final class TouchControls extends View {
     void controlRows(Context ctx, LinearLayout box) {
         RadioGroup mg = new RadioGroup(ctx);
         mg.setOrientation(RadioGroup.HORIZONTAL);
-        for (int i = 0; i < MODE_NAMES.length; i++) { RadioButton b = new RadioButton(ctx); b.setId(4000 + i); b.setText(MODE_NAMES[i]); mg.addView(b); }
+        for (int i = 0; i < MODE_NAMES.length; i++) { RadioButton b = new TrRadio(ctx); b.setId(4000 + i); b.setText(MODE_NAMES[i]); mg.addView(b); }
         mg.check(4000 + mode);
         mg.setOnCheckedChangeListener((g, id) -> { mode(ctx, id - 4000); setMode(id - 4000); });
         box.addView(mg);
-        TextView ol = new TextView(ctx), sl = new TextView(ctx);
+        TextView ol = new TrText(ctx), sl = new TrText(ctx);
         SeekBar os = new SeekBar(ctx), ss = new SeekBar(ctx);
-        CheckBox hb = new CheckBox(ctx), lb = new CheckBox(ctx), tb = new CheckBox(ctx);
+        CheckBox hb = new TrCheck(ctx), lb = new TrCheck(ctx), tb = new TrCheck(ctx);
         os.setMax(90); os.setProgress(Math.round(opacity * 100) - 10);   // 10..100 %
         ss.setMax(90); ss.setProgress(Math.round(scale * 100) - 60);     // 60..150 %
         os.setKeyProgressIncrement(5); ss.setKeyProgressIncrement(5);   // the D-pad's left / right: 5 % a press
@@ -654,11 +654,11 @@ final class TouchControls extends View {
         ss.setOnSeekBarChangeListener(live);
         hb.setOnCheckedChangeListener((b, v) -> { haptics = v; save(); });
         lb.setOnCheckedChangeListener((b, v) -> prefs().edit().putBoolean("log", v).commit());
-        android.widget.Button reset = new android.widget.Button(ctx);
+        android.widget.Button reset = new TrButton(ctx);
         reset.setText("Reset the controls");
         reset.setOnClickListener(v -> { os.setProgress(50); ss.setProgress(40); hb.setChecked(true); });   // 60 % opacity, 100 % size, the tick on
         box.addView(ol); box.addView(os); box.addView(sl); box.addView(ss); box.addView(hb); box.addView(lb); box.addView(tb); box.addView(reset);
-        android.widget.Button ed = new android.widget.Button(ctx);   // the layout editor (runs onEditStart); the picture's position is in the panel's Picture rows (positionRows)
+        android.widget.Button ed = new TrButton(ctx);   // the layout editor (runs onEditStart); the picture's position is in the panel's Picture rows (positionRows)
         ed.setText("Edit the controls layout…");
         ed.setOnClickListener(v -> startEditLayout());
         box.addView(ed);

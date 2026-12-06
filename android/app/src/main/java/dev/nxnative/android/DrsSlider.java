@@ -47,7 +47,7 @@ final class DrsSlider {
         LinearLayout slider = view(c, index, t -> { if (dlg[0] != null) dlg[0].setTitle(t + suffix); }, i -> cur[0] = i);
         CheckBox dflt = null;
         if (dfltLabel != null) {
-            dflt = new CheckBox(c);
+            dflt = new TrCheck(c);
             dflt.setText(dfltLabel);
             dflt.setChecked(!own);
             slider.setAlpha(own ? 1f : 0.4f);

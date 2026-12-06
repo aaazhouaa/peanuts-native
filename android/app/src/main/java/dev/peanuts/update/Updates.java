@@ -26,6 +26,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import dev.nxnative.android.BuildConfig;
+import dev.nxnative.android.TrToast;
 
 /**
  * The app's own update (peanuts/docs/UPDATES.md): the check at a start and on demand (upstream's Updater asks the sources and picks the release), the download
@@ -380,7 +381,7 @@ public final class Updates {
 
     private static void open(Activity a, Intent i) {
         try { a.startActivity(i); }
-        catch (RuntimeException e) { android.widget.Toast.makeText(a, "This device has no app for that.", android.widget.Toast.LENGTH_LONG).show(); }
+        catch (RuntimeException e) { android.widget.TrToast.makeText(a, "This device has no app for that.", android.widget.Toast.LENGTH_LONG).show(); }
     }
 
     // ---- What's new in the version in hand

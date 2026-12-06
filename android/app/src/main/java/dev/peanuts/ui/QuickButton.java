@@ -1,5 +1,8 @@
 package dev.peanuts.ui;
 
+import dev.nxnative.android.TrDialog;
+import dev.nxnative.android.TrToast;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -98,7 +101,7 @@ public final class QuickButton {
     public static void row(Activity a, Runnable done) {
         int k = key(a);
         if (k == 0) { setUp(a, done); return; }
-        new AlertDialog.Builder(a)
+        new TrDialog(a)
                 .setTitle("Quick menu button: " + name(k))
                 .setItems(new CharSequence[] {"Change the button", "Remove it"}, (d, w) -> {
                     if (w == 0) setUp(a, done);
@@ -110,7 +113,7 @@ public final class QuickButton {
 
     /** Waits for the button: the controller's next press is it (Back cancels); a button games use asks first */
     public static void setUp(Activity a, Runnable done) {
-        AlertDialog d = new AlertDialog.Builder(a)
+        AlertDialog d = new TrDialog(a)
                 .setTitle("Press a button")
                 .setMessage("Press the button on your controller that should open the quick menu in a game. Back cancels.")
                 .setNegativeButton("Cancel", null)
@@ -129,7 +132,7 @@ public final class QuickButton {
 
     /** A button games use: taken only when the player says so */
     private static void warn(Activity a, int k, Runnable done) {
-        new AlertDialog.Builder(a)
+        new TrDialog(a)
                 .setTitle(name(k) + " is a button games use")
                 .setMessage("While it opens the quick menu, the game no longer gets this button: whatever the game does with it stops working. "
                         + "A button games leave free, such as an extra button on the back of the controller, is better.")
@@ -140,7 +143,7 @@ public final class QuickButton {
 
     private static void take(Activity a, int k, Runnable done) {
         PeanutsPrefs.quickKey(a, k);
-        Toast.makeText(a, name(k) + " now opens the quick menu in a game", Toast.LENGTH_SHORT).show();
+        TrToast.makeText(a, name(k) + " now opens the quick menu in a game", Toast.LENGTH_SHORT).show();
         if (done != null) done.run();
     }
 }

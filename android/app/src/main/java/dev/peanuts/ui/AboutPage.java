@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrImage;
 
 /**
  * Settings › About: a Segmented at its top right, Overview, Games, Credits and Licenses.
@@ -402,7 +404,7 @@ final class AboutPage {
             pp.setMarginEnd(PUi.dp(a, 8));
             r.addView(t, pp);
         }
-        ImageView out = new ImageView(a);
+        ImageView out = new TrImage(a);
         out.setImageDrawable(Icons.get(a, "external", Icons.Ink.QUIET));
         out.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(out, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
@@ -416,7 +418,7 @@ final class AboutPage {
     /** A page in the browser */
     static void open(Activity a, String url) {
         try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-        catch (android.content.ActivityNotFoundException e) { Toast.makeText(a, "No browser to open " + url, Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { TrToast.makeText(a, "No browser to open " + url, Toast.LENGTH_LONG).show(); }
     }
 
     /** Views side by side, wrapping to the next line when one does not fit (AdvancedPage's chips do the same) */

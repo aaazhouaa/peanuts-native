@@ -1,7 +1,6 @@
 package dev.peanuts.ui;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -21,6 +20,9 @@ import android.widget.RadioButton;
 import android.widget.TextView;
 
 import dev.nxnative.android.BananaBackgroundView;
+import dev.nxnative.android.TrImage;
+import dev.nxnative.android.TrRadio;
+import dev.nxnative.android.TrDialog;
 import dev.nxnative.android.R;
 
 import org.json.JSONArray;
@@ -281,7 +283,7 @@ public final class DriverActivity extends Activity {
     /** A driver to pick: a radio, its name over its line, Remove beside a custom one */
     private LinearLayout choice(String title, CharSequence line, boolean on, DriverPort.Driver d, boolean useDefault) {
         LinearLayout r = row(title, line, v -> pick(d, useDefault));
-        RadioButton radio = new RadioButton(this);
+        RadioButton radio = new TrRadio(this);
         radio.setChecked(on);
         radio.setClickable(false);
         radio.setFocusable(false);
@@ -443,7 +445,7 @@ public final class DriverActivity extends Activity {
         top.addView(col, PUi.weight());
         Button b = PUi.button(this, installed ? "Install again" : "Install", other || installed ? PUi.Kind.TONAL : PUi.Kind.PRIMARY, v -> {
             if (!other) { download(a); return; }
-            new AlertDialog.Builder(this).setTitle("Install " + a.name + "?").setMessage("It is made for " + gpus + ". This phone's GPU is " + DriverPort.gpu()
+            new TrDialog(this).setTitle("Install " + a.name + "?").setMessage("It is made for " + gpus + ". This phone's GPU is " + DriverPort.gpu()
                     + ", so games may not start with it. You can pick System again at any time.").setPositiveButton("Install", (d, w) -> download(a)).setNegativeButton("Cancel", null).show();
         });
         b.setEnabled(!installing);
@@ -614,7 +616,7 @@ public final class DriverActivity extends Activity {
     }
 
     private View chevron() {
-        android.widget.ImageView ch = new android.widget.ImageView(this);
+        android.widget.ImageView ch = new TrImage(this);
         ch.setImageDrawable(PUi.icon(this, R.drawable.ic_chevron, R.color.bn_text_2));
         ch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         ch.setLayoutParams(new LinearLayout.LayoutParams(PUi.dp(this, 20), PUi.dp(this, 20)));

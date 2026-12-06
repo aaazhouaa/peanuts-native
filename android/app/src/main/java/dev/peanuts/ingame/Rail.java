@@ -1,5 +1,8 @@
 package dev.peanuts.ingame;
 
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrImage;
+
 import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -110,7 +113,7 @@ public final class Rail {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(Look.dp(c, 12), Look.dp(c, game != null ? 14 : 10), Look.dp(c, 12), Look.dp(c, 2));
-        ImageView b = new ImageView(c);
+        ImageView b = new TrImage(c);
         Drawable bd = Look.icon(c, "back", Look.Ink.MENU);
         if (bd != null) b.setImageDrawable(bd);
         b.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -123,7 +126,7 @@ public final class Rail {
         b.setContentDescription("Back");
         b.setOnClickListener(v -> back.run());
         head.addView(b, new LinearLayout.LayoutParams(Look.dp(c, 36), Look.dp(c, 32)));
-        title = new TextView(c);
+        title = new TrText(c);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         title.setTextColor(Look.TEXT);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -177,7 +180,7 @@ public final class Rail {
 
     private View item(String icon, String name) {
         FrameLayout item = new FrameLayout(c);
-        ImageView ic = new ImageView(c);
+        ImageView ic = new TrImage(c);
         ic.setScaleType(ImageView.ScaleType.CENTER);
         Drawable d = Look.icon(c, icon, Look.Ink.REST);
         if (d != null) ic.setImageDrawable(d);
@@ -212,7 +215,7 @@ public final class Rail {
         a.setGravity(Gravity.CENTER_VERTICAL);
         a.setPadding(Look.dp(c, 5), Look.dp(c, 4), Look.dp(c, 14), Look.dp(c, 4));
         a.setBackground(Look.round(Look.ROW, Look.dp(c, 999)));
-        TextView k = new TextView(c);
+        TextView k = new TrText(c);
         k.setText(key);
         k.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         k.setTypeface(Typeface.DEFAULT_BOLD);
@@ -224,7 +227,7 @@ public final class Rail {
         dot.setColor(Look.TEXT);
         k.setBackground(dot);
         a.addView(k, new LinearLayout.LayoutParams(Look.dp(c, 24), Look.dp(c, 24)));
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(label);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         t.setTextColor(Look.TEXT);

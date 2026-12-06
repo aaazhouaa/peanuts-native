@@ -44,14 +44,14 @@ final class UsersUi {
     }
 
     private static void name(Activity a, String title, String initial, java.util.function.Consumer<String> done) {
-        EditText f = new EditText(a);
+        EditText f = new TrEdit(a);
         f.setSingleLine(true); f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         f.setText(initial); f.setSelection(f.getText().length()); f.setHint("Name");
         FrameLayout box = new FrameLayout(a);
         int p = Ui.dp(a, 20); box.setPadding(p, Ui.dp(a, 8), p, 0); box.addView(f);
         new PadFocus.Builder(a).setTitle(title).setView(box).setPositiveButton("OK", (d, w) -> {
             String n = Users.clean(f.getText().toString());
-            if (n.isEmpty()) { Toast.makeText(a, "A user needs a name", Toast.LENGTH_SHORT).show(); return; }
+            if (n.isEmpty()) { TrToast.makeText(a, "A user needs a name", Toast.LENGTH_SHORT).show(); return; }
             done.accept(n);
         }).setNegativeButton("Cancel", null).show();
     }

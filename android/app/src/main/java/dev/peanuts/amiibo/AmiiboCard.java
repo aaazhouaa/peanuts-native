@@ -1,5 +1,8 @@
 package dev.peanuts.amiibo;
 
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrImage;
+
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.Outline;
@@ -144,7 +147,7 @@ final class AmiiboCard extends FrameLayout {
     private View eyebrow(String s) {
         LinearLayout l = new LinearLayout(a);
         l.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView ic = new ImageView(a);
+        ImageView ic = new TrImage(a);
         Drawable d = Look.icon(a, "amiibo", Look.Ink.MENU);
         if (d != null) ic.setImageDrawable(d);
         l.addView(ic, new LinearLayout.LayoutParams(Look.dp(a, 16), Look.dp(a, 16)));
@@ -203,7 +206,7 @@ final class AmiiboCard extends FrameLayout {
             @Override public void getOutline(View v, Outline ol) { ol.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Look.dp(a, small ? 12 : 14)); }
         });
         f.setClipToOutline(true);
-        ImageView img = new ImageView(a);
+        ImageView img = new TrImage(a);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int pad = Look.dp(a, small ? 5 : 8);
         img.setPadding(pad, pad, pad, pad);
@@ -224,7 +227,7 @@ final class AmiiboCard extends FrameLayout {
     }
 
     private TextView text(String s, float sp, int color, boolean bold) {
-        TextView t = new TextView(a);
+        TextView t = new TrText(a);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);

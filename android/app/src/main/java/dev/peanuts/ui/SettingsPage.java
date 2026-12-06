@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 
 /**
  * Settings in ten sections (SettingsSections) instead of one long page. Upstream's MainActivity.buildSettings builds its rows as before; its last line
@@ -257,7 +259,7 @@ public final class SettingsPage {
         int p = PUi.dp(a, 16);
         t.setPadding(p, p, p, p);
         t.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 20), PUi.col(a, R.color.bn_card_stroke), PUi.dp(a, 1))));
-        ImageView ic = new ImageView(a);
+        ImageView ic = new TrImage(a);
         ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         ic.setImageDrawable(Icons.get(a, icon(s), Icons.Ink.NORMAL));
         t.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 30), PUi.dp(a, 30)));
@@ -541,7 +543,7 @@ public final class SettingsPage {
         e.setMinimumHeight(PUi.dp(a, big ? 48 : 34));
         int pad = PUi.dp(a, big ? 14 : 10);
         e.setPadding(pad, 0, pad, 0);
-        ImageView ic = new ImageView(a);
+        ImageView ic = new TrImage(a);
         ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         int size = PUi.dp(a, big ? 22 : 20);
         e.addView(ic, new LinearLayout.LayoutParams(size, size));
@@ -925,7 +927,7 @@ public final class SettingsPage {
         if (search != null && search.isShowing()) return;
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        android.widget.EditText q = new android.widget.EditText(a);
+        android.widget.EditText q = new TrEdit(a);
         q.setHint("Search every setting");
         q.setTextSize(15);
         q.setSingleLine(true);

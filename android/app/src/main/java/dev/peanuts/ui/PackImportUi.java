@@ -1,5 +1,8 @@
 package dev.peanuts.ui;
 
+import dev.nxnative.android.TrDialog;
+import dev.nxnative.android.TrToast;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -87,7 +90,7 @@ final class PackImportUi {
         if (no != null) {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT);
             if (no[0].equals("no_access")) LibrarySettings.askAccess(a, "The app needs All files access to read the pack and write it where Build looks for it.");
-            else Toast.makeText(a, no[1], Toast.LENGTH_LONG).show();
+            else TrToast.makeText(a, no[1], Toast.LENGTH_LONG).show();
             return;
         }
         FirstImport.Game g = game(a, t, chosenUpdate);
@@ -98,7 +101,7 @@ final class PackImportUi {
     /** What to import: a .zip made by Export pack…, or a pack folder (upstream's own question), then the system picker. replaces: the pack folder whose pack
      *  the player agreed to replace, null when none was there */
     private static void choose(Activity a, FirstImport.Game g, File replaces) {
-        new AlertDialog.Builder(a).setTitle("Import " + g.name + "'s pack from…")
+        new TrDialog(a).setTitle("Import " + g.name + "'s pack from…")
                 .setItems(new String[] {"A .zip file (made by Export pack…)", "A pack folder (with pack.tsv and shaders/)"}, (d, w) -> {
                     pending = new FirstImport.Pick(g.titleId, replaces);
                     PeanutsPrefs.packImportPick(a, pending.text());

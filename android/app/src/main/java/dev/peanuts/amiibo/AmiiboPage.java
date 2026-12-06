@@ -31,6 +31,9 @@ import java.util.Locale;
 import java.util.Set;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.Icons;
 import dev.peanuts.ui.PUi;
@@ -161,7 +164,7 @@ public final class AmiiboPage {
     }
 
     private static EditText searchField(Activity a) {
-        EditText e = new EditText(a);
+        EditText e = new TrEdit(a);
         e.setSingleLine(true);
         e.setHint("Search all amiibo");
         e.setText(query);
@@ -242,7 +245,7 @@ public final class AmiiboPage {
 
     /** The picture of an amiibo into a card: Peanuts' own card (the stand icon) at once, the picture when it has come (none while the pictures are off) */
     static void picture(Context c, FrameLayout card, String id, int px) {
-        ImageView img = new ImageView(c);
+        ImageView img = new TrImage(c);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int pad = PUi.dp(c, 10);
         img.setPadding(pad, pad, pad, pad);
@@ -348,8 +351,8 @@ public final class AmiiboPage {
         AlertDialog d = PUi.sheet(a, "Reset game data?", PUi.body(a, game + " starts over with this amiibo, as the first time it is placed. Other games keep their data on it."))
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Reset", Feel.confirm((x, w) -> {
-                    try { AmiiboStore.reset(o, titleId); Toast.makeText(a, "Game data reset.", Toast.LENGTH_SHORT).show(); }
-                    catch (IOException e) { Toast.makeText(a, "The game data was not reset: the app's storage refused. Try again.", Toast.LENGTH_LONG).show(); }
+                    try { AmiiboStore.reset(o, titleId); TrToast.makeText(a, "Game data reset.", Toast.LENGTH_SHORT).show(); }
+                    catch (IOException e) { TrToast.makeText(a, "The game data was not reset: the app's storage refused. Try again.", Toast.LENGTH_LONG).show(); }
                     build();
                 })).create();
         Feel.dialog(d);
@@ -361,7 +364,7 @@ public final class AmiiboPage {
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Remove", Feel.confirm((y, w) -> {
                     try { AmiiboStore.remove(o); detail = null; }
-                    catch (IOException e) { Toast.makeText(a, "It was not removed: the app's storage refused. Try again.", Toast.LENGTH_LONG).show(); }
+                    catch (IOException e) { TrToast.makeText(a, "It was not removed: the app's storage refused. Try again.", Toast.LENGTH_LONG).show(); }
                     build();
                 })).create();
         Feel.dialog(d);
@@ -391,7 +394,7 @@ public final class AmiiboPage {
                 : new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));   // the storage, not Recent (a .bin is no media)
         try { waiting = true; a.startActivityForResult(i, folder ? REQ_FOLDER : REQ_FILES); }
-        catch (android.content.ActivityNotFoundException e) { waiting = false; Toast.makeText(a, "This device has no file picker.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { waiting = false; TrToast.makeText(a, "This device has no file picker.", Toast.LENGTH_LONG).show(); }
     }
 
     /** MainActivity.onActivityResult (through LibrarySettings.result): the files or the folder picked for Import; true when it was this page's */
@@ -417,7 +420,7 @@ public final class AmiiboPage {
             AmiiboImport.Result r = request == REQ_FOLDER ? AmiiboFiles.folder(a, uris.get(0)) : AmiiboFiles.files(a, uris);
             a.runOnUiThread(() -> {
                 if (wait.isShowing() && !a.isDestroyed()) wait.dismiss();
-                Toast.makeText(a, r.words(), Toast.LENGTH_LONG).show(); query = ""; detail = null; build();
+                TrToast.makeText(a, r.words(), Toast.LENGTH_LONG).show(); query = ""; detail = null; build();
             });
         }, "peanuts-amiibo-import").start();
         return true;

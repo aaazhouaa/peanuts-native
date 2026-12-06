@@ -74,7 +74,7 @@ final class Ui {
     // ---- Text ----
 
     static TextView text(Context c, CharSequence s, float sp, int colorRes, int weight) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(col(c, colorRes));
@@ -120,7 +120,7 @@ final class Ui {
     }
 
     static void status(TextView t, CharSequence s, int colorRes) {
-        t.setText("●  " + s);
+        t.setText("●  " + Tr.t(s));
         t.setContentDescription(s);   // the dot is decoration: a screen reader says the state only
         t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);   // the state changes while the screen shows (Checking… → Ready): said when it does
         t.setTextColor(col(t.getContext(), colorRes));
@@ -148,7 +148,7 @@ final class Ui {
             copy = button(c, "Copy details", Kind.QUIET, v -> {
                 android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
                 if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Peanuts Native details", text.getText()));   // PEANUTS: rebrand
-                android.widget.Toast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
+                android.widget.TrToast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
             });
             copy.setPadding(dp(c, 4), 0, dp(c, 4), 0);
             copy.setVisibility(GONE);
@@ -189,12 +189,12 @@ final class Ui {
 
     /** A small warning chip ("! Pack from other tools") whose tap shows the whole sentence in a small dialog */
     static TextView warnChip(Activity a, CharSequence s, CharSequence title, CharSequence message) {
-        TextView t = text(a, "!  " + s, 12, R.color.bn_text, 600);
+        TextView t = text(a, "!  " + Tr.t(s), 12, R.color.bn_text, 600);
         t.setBackground(ripple(a, round(col(a, R.color.bn_warn_tint), dp(a, 999), 0, 0)));
         t.setPadding(dp(a, 10), dp(a, 5), dp(a, 12), dp(a, 5));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setContentDescription(s + ": tap for details");
+        t.setContentDescription(Tr.t(s + ": tap for details"));
         t.setOnClickListener(v -> new PadFocus.Builder(a).setTitle(title).setMessage(message).setPositiveButton("OK", null).show());
         return t;
     }
@@ -412,7 +412,7 @@ final class Ui {
      * PRIMARY banana yellow, TONAL the soft tint, SOFT an outline, DANGER red-orange on its tint, QUIET text only in the accent. Disabled ones fade
      */
     static Button button(Context c, CharSequence s, Kind k, View.OnClickListener l) {
-        Button b = new Button(c) {
+        Button b = new TrButton(c) {
             @Override public void setEnabled(boolean on) { super.setEnabled(on); setAlpha(on ? 1f : 0.42f); }
         };
         b.setText(s);
@@ -453,7 +453,7 @@ final class Ui {
             style(c, this, k, 16);
             setClickable(true);
             setFocusable(true);
-            icon = new ImageView(c);
+            icon = new TrImage(c);
             icon.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             addView(icon, new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
             label = text(c, s, 17, textColor(k), 700);
@@ -482,7 +482,7 @@ final class Ui {
 
     /** A square icon button, 44 dp, 14 dp corners (a page's back and settings buttons, a card's ⋯) */
     static ImageView iconButton(Context c, int drawable, String description, Kind k, View.OnClickListener l) {
-        ImageView v = new ImageView(c);
+        ImageView v = new TrImage(c);
         v.setImageDrawable(icon(c, drawable, R.color.bn_text));
         v.setScaleType(ImageView.ScaleType.CENTER);
         style(c, v, k, 14);
@@ -511,7 +511,7 @@ final class Ui {
 
     /** The banana with a face in a leaf-green circle (Home's header) */
     static ImageView badge(Context c, int sizeDp) {
-        ImageView v = new ImageView(c);
+        ImageView v = new TrImage(c);
         v.setImageDrawable(new android.graphics.drawable.InsetDrawable(c.getDrawable(R.drawable.ic_banana_happy), -0.16f));   // the banana fills more of the circle
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
@@ -603,7 +603,7 @@ final class Ui {
         }
 
         Setting chevron(Context c) {
-            ImageView ch = new ImageView(c);
+            ImageView ch = new TrImage(c);
             ch.setImageDrawable(icon(c, R.drawable.ic_chevron, R.color.bn_text_2));
             ch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             view.addView(ch, new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20)));
@@ -612,7 +612,7 @@ final class Ui {
 
         /** A switch at the end; a tap anywhere on a row without its own action flips it (when it is enabled) */
         Setting toggle(Context c, boolean on, android.widget.CompoundButton.OnCheckedChangeListener l) {
-            toggle = new Switch(c);
+            toggle = new TrSwitch(c);
             toggle.setChecked(on);
             toggle.setOnCheckedChangeListener((b, x) -> { dev.peanuts.ui.Feel.toggled(b, x); if (l != null) l.onCheckedChanged(b, x); says(); });   // the value line follows the switch (says)   // PEANUTS: Feel.toggled, a switch's haptic
             view.addView(toggle);

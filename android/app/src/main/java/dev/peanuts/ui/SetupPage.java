@@ -18,6 +18,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrImage;
 import dev.peanuts.PeanutsPrefs;
 import dev.peanuts.folders.FolderKind;
 import dev.peanuts.folders.FolderKinds;
@@ -739,7 +740,7 @@ final class SetupPage {
         }
         GradientDrawable bg = PUi.round(fill, PUi.dp(a, 22), kind == Chip.NORMAL ? PUi.col(a, R.color.bn_card_stroke) : 0, kind == Chip.NORMAL ? PUi.dp(a, 1) : 0);
         c.setBackground(l == null ? bg : PUi.ripple(a, bg));
-        ImageView ic = new ImageView(a);
+        ImageView ic = new TrImage(a);
         ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         Drawable d = Icons.get(a, icon, Icons.Ink.NORMAL);
         if (d != null && kind != Chip.NORMAL) { d = d.mutate(); d.setTint(ink); }
@@ -793,7 +794,7 @@ final class SetupPage {
         c.setMinimumHeight(PUi.dp(a, 36));
         c.setPadding(PUi.dp(a, 6), 0, PUi.dp(a, 10), 0);
         c.setBackground(PUi.ripple(a, PUi.round(Color.TRANSPARENT, PUi.dp(a, 12), 0, 0)));
-        ImageView ic = new ImageView(a);
+        ImageView ic = new TrImage(a);
         Drawable d = Icons.get(a, icon, Icons.Ink.NORMAL);
         if (d != null) { d = d.mutate(); d.setTint(PUi.col(a, R.color.bn_accent)); }
         ic.setImageDrawable(d);
@@ -810,7 +811,7 @@ final class SetupPage {
     }
 
     private static ImageView icon(Activity a, String name, int dp) {
-        ImageView v = new ImageView(a);
+        ImageView v = new TrImage(a);
         v.setImageDrawable(Icons.get(a, name, Icons.Ink.NORMAL));
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         v.setLayoutParams(new LinearLayout.LayoutParams(PUi.dp(a, dp), PUi.dp(a, dp)));

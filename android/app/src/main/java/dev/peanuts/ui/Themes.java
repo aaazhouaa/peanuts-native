@@ -1,5 +1,7 @@
 package dev.peanuts.ui;
 
+import dev.nxnative.android.TrImage;
+
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
@@ -130,7 +132,7 @@ public final class Themes {
     public static android.widget.ImageView badge(Context c, int sizeDp) {
         int id = markOf(c);
         if (id == 0) return PUi.badge(c, sizeDp);
-        android.widget.ImageView v = new android.widget.ImageView(c);
+        android.widget.ImageView v = new TrImage(c);
         v.setImageDrawable(c.getDrawable(id));
         v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         v.setLayoutParams(new android.widget.LinearLayout.LayoutParams(PUi.dp(c, sizeDp), PUi.dp(c, sizeDp)));

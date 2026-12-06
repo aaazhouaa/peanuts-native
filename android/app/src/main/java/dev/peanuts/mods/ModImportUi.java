@@ -1,5 +1,9 @@
 package dev.peanuts.mods;
 
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrDialog;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -44,14 +48,14 @@ public final class ModImportUi {
     }
 
     public static void pickFolder(Activity a, int request) {
-        Toast.makeText(a, "Pick the mod's folder", Toast.LENGTH_LONG).show();
+        TrToast.makeText(a, "Pick the mod's folder", Toast.LENGTH_LONG).show();
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
         a.startActivityForResult(i, request);
     }
 
     public static void pickZip(Activity a, int request) {
-        Toast.makeText(a, "Pick the mod's zip file", Toast.LENGTH_LONG).show();
+        TrToast.makeText(a, "Pick the mod's zip file", Toast.LENGTH_LONG).show();
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE);
         i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
         a.startActivityForResult(i, request);
@@ -259,7 +263,7 @@ public final class ModImportUi {
     // ---- tiny dialog bits (PUi lives in dev.peanuts.ui and this package deliberately does not depend on it) ----
 
     private static android.widget.TextView textBody(Activity a, String s) {
-        android.widget.TextView t = new android.widget.TextView(a);
+        android.widget.TextView t = new TrText(a);
         t.setText(s);
         t.setTextSize(15);
         return t;
@@ -271,7 +275,7 @@ public final class ModImportUi {
         r.setPadding(0, 24, 0, 8);
         r.setClickable(true);
         r.setOnClickListener(l);
-        android.widget.TextView t = new android.widget.TextView(a);
+        android.widget.TextView t = new TrText(a);
         t.setText(emoji + "  " + label);
         t.setTextSize(16);
         r.addView(t);
@@ -281,6 +285,6 @@ public final class ModImportUi {
     private static android.app.AlertDialog sheet(Activity a, String title, android.view.View content) {
         int p = Math.round(20 * a.getResources().getDisplayMetrics().density);
         content.setPadding(p, p / 4, p, p / 2);
-        return new android.app.AlertDialog.Builder(a).setTitle(title).setView(content).setNegativeButton("Cancel", null).create();
+        return new TrDialog(a).setTitle(title).setView(content).setNegativeButton("Cancel", null).create();
     }
 }

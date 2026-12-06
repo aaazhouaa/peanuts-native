@@ -105,7 +105,7 @@ final class TextInput {
         if (r == null || r.done || r.dialog != null || a == null || a.isFinishing() || a.isDestroyed()) return;
         int min = r.max > 0 ? Math.min(r.min, r.max) : r.min;
 
-        EditText field = new EditText(a);
+        EditText field = new TrEdit(a);
         field.setId(android.R.id.edit);
         field.setSingleLine(true);
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);

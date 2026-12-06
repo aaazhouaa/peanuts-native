@@ -242,7 +242,7 @@ public final class ReadinessActivity extends Activity {
         TextView t = Ui.text(this, x.title, 15, R.color.bn_text, 600);
         t.setPadding(Ui.dp(this, 8), 0, 0, 0);
         top.addView(t, Ui.weight());
-        android.widget.ImageView chev = new android.widget.ImageView(this);   // turned down when closed, up when open
+        android.widget.ImageView chev = new TrImage(this);   // turned down when closed, up when open
         chev.setImageDrawable(Ui.icon(this, R.drawable.ic_chevron, R.color.bn_text_2));
         chev.setRotation(open0 ? -90 : 90);
         chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -297,7 +297,7 @@ public final class ReadinessActivity extends Activity {
     static void copy(Context c, String text) {
         ClipboardManager cm = c.getSystemService(ClipboardManager.class);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Readiness report", text));
-        Toast.makeText(c, "Readiness report copied", Toast.LENGTH_SHORT).show();
+        TrToast.makeText(c, "Readiness report copied", Toast.LENGTH_SHORT).show();
     }
 
     // ---- What the launcher knows without Vulkan (shared with GameActivity) ----

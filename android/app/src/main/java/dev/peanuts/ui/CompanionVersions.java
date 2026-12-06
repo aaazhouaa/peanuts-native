@@ -1,5 +1,8 @@
 package dev.peanuts.ui;
 
+import dev.nxnative.android.TrDialog;
+import dev.nxnative.android.TrToast;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Handler;
@@ -278,9 +281,9 @@ public final class CompanionVersions {
                 busy = false;
                 refreshLocalState();
                 Haptics.play(act.getWindow().getDecorView(), ferr != null ? Haptics.Word.REJECT : Haptics.Word.CLICK);   // the install or switch ended: refused, or done
-                if (ferr != null) Toast.makeText(act, "Failed: " + ferr, Toast.LENGTH_LONG).show();
-                else if (fwarning != null) new AlertDialog.Builder(act).setTitle(item.version + " is active").setMessage(fwarning).setPositiveButton("OK", null).show();
-                else Toast.makeText(act, item.version + " is active. It loads at the game's next start.", Toast.LENGTH_LONG).show();
+                if (ferr != null) TrToast.makeText(act, "Failed: " + ferr, Toast.LENGTH_LONG).show();
+                else if (fwarning != null) new TrDialog(act).setTitle(item.version + " is active").setMessage(fwarning).setPositiveButton("OK", null).show();
+                else TrToast.makeText(act, item.version + " is active. It loads at the game's next start.", Toast.LENGTH_LONG).show();
                 render();
             });
         }, "peanuts-companion-switch").start();
@@ -296,7 +299,7 @@ public final class CompanionVersions {
                 final String ferr = err;
                 main.post(() -> {
                     busy = false;
-                    if (ferr != null) Toast.makeText(act, "Could not forget it: " + ferr, Toast.LENGTH_LONG).show();
+                    if (ferr != null) TrToast.makeText(act, "Could not forget it: " + ferr, Toast.LENGTH_LONG).show();
                     refreshLocalState();
                     render();
                 });
@@ -314,7 +317,7 @@ public final class CompanionVersions {
                 final String ferr = err;
                 main.post(() -> {
                     busy = false;
-                    if (ferr != null) Toast.makeText(act, "Failed: " + ferr, Toast.LENGTH_LONG).show();
+                    if (ferr != null) TrToast.makeText(act, "Failed: " + ferr, Toast.LENGTH_LONG).show();
                     refreshLocalState();
                     render();
                 });

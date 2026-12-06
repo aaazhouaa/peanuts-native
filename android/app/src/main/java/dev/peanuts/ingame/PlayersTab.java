@@ -1,5 +1,7 @@
 package dev.peanuts.ingame;
 
+import dev.nxnative.android.TrText;
+
 import android.content.Context;
 import android.graphics.Typeface;
 import android.os.SystemClock;
@@ -131,7 +133,7 @@ public final class PlayersTab extends LinearLayout {
                 t.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
                 add(t);
             }
-            TextView n = new TextView(c);   // a note as SidePanel.note makes it (PanelPolish gives it the panel's note look)
+            TextView n = new TrText(c);   // a note as SidePanel.note makes it (PanelPolish gives it the panel's note look)
             n.setText(PlayersList.note(r));
             n.setTextSize(12);
             n.setTextColor(android.graphics.Color.LTGRAY);
@@ -201,7 +203,7 @@ public final class PlayersTab extends LinearLayout {
     // ---- Views in the panel's look (Look; ModsTab's rows) ----
 
     private TextView text(Context c, String s, float sp, int color, boolean medium) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

@@ -21,6 +21,9 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrDialog;
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrImage;
 import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.users.Bottom;
@@ -133,7 +136,7 @@ public final class MiiActivity extends Activity {
         f.setBackground(PUi.round(0xff000000 | UserPictures.BACKGROUNDS[tone(m.get("favorite_color"))], PUi.dp(c, radiusDp), 0, 0));
         f.setClipToOutline(true);
         f.setLayoutParams(new ViewGroup.LayoutParams(wide ? ViewGroup.LayoutParams.MATCH_PARENT : PUi.dp(c, heightDp), PUi.dp(c, heightDp)));
-        ImageView img = new ImageView(c);
+        ImageView img = new TrImage(c);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         f.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (MiiGl.available(c)) MiiGl.get(c).picture(m, PUi.dp(c, heightDp), 0, b -> { if (b != null) { img.setImageBitmap(b); Feel.appeared(img); } });
@@ -162,7 +165,7 @@ public final class MiiActivity extends Activity {
         c.setBackground(PUi.ripple(this, d));
         c.setFocusable(true);
         c.setClickable(true);
-        ImageView plus = new ImageView(this);
+        ImageView plus = new TrImage(this);
         plus.setImageDrawable(PUi.icon(this, R.drawable.ic_add, R.color.bn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(this, 26), PUi.dp(this, 26)));
         TextView t = PUi.text(this, "New Mii", 13, R.color.bn_text_2, 600);
@@ -183,7 +186,7 @@ public final class MiiActivity extends Activity {
         c.setBackground(PUi.ripple(this, d));
         c.setFocusable(true);
         c.setClickable(true);
-        ImageView icon = new ImageView(this);
+        ImageView icon = new TrImage(this);
         android.graphics.drawable.Drawable dl = dev.peanuts.ui.Icons.get(this, "download", dev.peanuts.ui.Icons.Ink.QUIET);
         icon.setImageDrawable(dl != null ? dl : PUi.icon(this, R.drawable.ic_add, R.color.bn_text_2));
         c.addView(icon, new LinearLayout.LayoutParams(PUi.dp(this, 26), PUi.dp(this, 26)));
@@ -197,7 +200,7 @@ public final class MiiActivity extends Activity {
         c.setOnClickListener(Feel.button(v -> {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
             try { startActivityForResult(pick, IMPORT); }
-            catch (android.content.ActivityNotFoundException e) { Toast.makeText(this, "No file picker on this device.", Toast.LENGTH_LONG).show(); }
+            catch (android.content.ActivityNotFoundException e) { TrToast.makeText(this, "No file picker on this device.", Toast.LENGTH_LONG).show(); }
         }));
         return c;
     }
@@ -226,7 +229,7 @@ public final class MiiActivity extends Activity {
         miis = MiiStore.load(getFilesDir());
         int found = f == null ? 0 : f.miis.size();
         List<MiiStore.Mii> add = found == 0 ? new java.util.ArrayList<>() : MiiImport.newOnes(miis, f.miis);
-        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this);
+        android.app.AlertDialog.Builder b = new TrDialog(this);
         if (found == 0) {
             b.setTitle("No Miis found").setMessage(file + " holds no Miis. Pick the Mii database of Eden, yuzu or Ryujinx: MiiDatabase.dat, in "
                     + "nand/system/save/8000000000000030 (Eden shows its files in the picker under its own name). A zip of the emulator's exported user data "
@@ -304,7 +307,7 @@ public final class MiiActivity extends Activity {
     }
 
     private void duplicate(MiiStore.Mii m) {
-        if (miis.size() >= MiiStore.MAX_MIIS) { Toast.makeText(this, "There are already " + MiiStore.MAX_MIIS + " Miis. Delete one first.", Toast.LENGTH_LONG).show(); return; }
+        if (miis.size() >= MiiStore.MAX_MIIS) { TrToast.makeText(this, "There are already " + MiiStore.MAX_MIIS + " Miis. Delete one first.", Toast.LENGTH_LONG).show(); return; }
         MiiStore.Mii copy = m.copy(MiiStore.copyName(m.name));
         miis.add(copy);
         if (!save()) return;
@@ -325,7 +328,7 @@ public final class MiiActivity extends Activity {
 
     private boolean save() {
         try { MiiStore.save(getFilesDir(), miis); return true; }
-        catch (IOException e) { Toast.makeText(this, "The Miis were not saved: the app could not write their files. Try again.", Toast.LENGTH_LONG).show(); return false; }
+        catch (IOException e) { TrToast.makeText(this, "The Miis were not saved: the app could not write their files. Try again.", Toast.LENGTH_LONG).show(); return false; }
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {

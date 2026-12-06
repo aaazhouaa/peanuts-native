@@ -1,10 +1,12 @@
 package dev.peanuts.ui;
 
+import dev.nxnative.android.TrDialog;
+import dev.nxnative.android.Tr;
+
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
@@ -106,7 +108,7 @@ public final class Popups {
 
     private static void choice(Activity a, LinearLayout card, String title, String key, String[] words, int deflt) {
         PUi.Setting r = new PUi.Setting(a, "", title, null).chevron(a).value(words[pick(a, key, words.length, deflt)]);
-        r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new AlertDialog.Builder(a).setTitle(title)
+        r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new TrDialog(a).setTitle(title)
                 .setSingleChoiceItems(words, pick(a, key, words.length, deflt), (d, w) -> {
                     prefs(a).edit().putInt(key, w).apply();
                     r.value(words[w]);
@@ -150,7 +152,7 @@ public final class Popups {
         int ms = SECONDS[pick(a, "popups_time", SECONDS.length, 1)] * 1000;
         AccessibilityManager am = a.getSystemService(AccessibilityManager.class);
         if (am != null) ms = am.getRecommendedTimeoutMillis(ms, AccessibilityManager.FLAG_CONTENT_TEXT);
-        PopupQueue.Item same = now.q.push(kind, text, key, ms, SystemClock.uptimeMillis());
+        PopupQueue.Item same = now.q.push(kind, Tr.t(text), key, ms, SystemClock.uptimeMillis());   // the card lays out its own text: the lookup is here (Tr)
         Card c = same == null ? null : now.cards.get(same);
         if (c != null) c.retext();
         now.pump();

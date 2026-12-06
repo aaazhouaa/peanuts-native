@@ -17,6 +17,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrImage;
+import dev.nxnative.android.TrToast;
+import dev.nxnative.android.TrDialog;
 import dev.peanuts.PeanutsPrefs;
 import dev.peanuts.build.BuildHistory;
 import dev.peanuts.build.BuildListener;
@@ -348,7 +351,7 @@ public final class BuildsPage {
         } else PUi.add(card, PUi.small(a, n.detail), 8);
         LinearLayout buttons = PUi.row(a);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
-        Button pause = n.mods ? null : PUi.button(a, "Pause", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> { BuildPipeline.pause(a); Toast.makeText(a, "The build stops now. Resume goes on where it stopped.", Toast.LENGTH_LONG).show(); }));
+        Button pause = n.mods ? null : PUi.button(a, "Pause", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> { BuildPipeline.pause(a); TrToast.makeText(a, "The build stops now. Resume goes on where it stopped.", Toast.LENGTH_LONG).show(); }));
         Button stop = PUi.button(a, "Stop", pause == null ? PUi.Kind.TONAL : PUi.Kind.SOFT, v -> stopAsk(a, n));
         if (pause != null) { buttons.addView(pause, PUi.wrap()); keyed.add(pause); }
         LinearLayout.LayoutParams sl = PUi.wrap();
@@ -571,7 +574,7 @@ public final class BuildsPage {
         labels.add("Game page");
         acts.add(() -> GameSheet.open(a, i.titleId()));
         focusOn = i.titleId().toUpperCase(Locale.ROOT);
-        AlertDialog d = new AlertDialog.Builder(a).setTitle(i.name()).setItems(labels.toArray(new String[0]), (x, k) -> {
+        AlertDialog d = new TrDialog(a).setTitle(i.name()).setItems(labels.toArray(new String[0]), (x, k) -> {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.TICK);
             acts.get(k).run();
         }).setNegativeButton("Close", null).create();
@@ -583,7 +586,7 @@ public final class BuildsPage {
         PUi.confirmDanger(a, "Remove from the queue?", i.name() + " leaves the build queue and is not built. Its files do not change, and Build adds it again.", "Remove", () -> {
             boolean ok = BuildPipeline.remove(a, i.id);
             Haptics.play(a.getWindow().getDecorView(), ok ? Haptics.Word.CLICK : Haptics.Word.REJECT);
-            if (!ok) Toast.makeText(a, i.name() + " is being built now.", Toast.LENGTH_LONG).show();
+            if (!ok) TrToast.makeText(a, i.name() + " is being built now.", Toast.LENGTH_LONG).show();
         });
     }
 
@@ -746,7 +749,7 @@ public final class BuildsPage {
                 main.add(PUi.button(a, "Free up space", PUi.Kind.TONAL, v -> {
                     Haptics.play(v, Haptics.Word.CLICK);
                     try { a.startActivity(new Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS)); }
-                    catch (RuntimeException e) { Toast.makeText(a, "Open Settings › Library › Storage to free some space.", Toast.LENGTH_LONG).show(); }
+                    catch (RuntimeException e) { TrToast.makeText(a, "Open Settings › Library › Storage to free some space.", Toast.LENGTH_LONG).show(); }
                 }));
                 main.add(PUi.button(a, "Retry", PUi.Kind.TONAL, v -> lib.resumeBuild(t)));
                 break;
@@ -820,7 +823,7 @@ public final class BuildsPage {
 
     /** The ⋯ at the end of a waiting game's row (its menu: the row's own tap) */
     private static void moreMark(Activity a, LinearLayout row) {
-        android.widget.ImageView m = new android.widget.ImageView(a);
+        android.widget.ImageView m = new TrImage(a);
         m.setImageDrawable(PUi.icon(a, R.drawable.ic_more, R.color.bn_text_2));
         m.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(m, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));

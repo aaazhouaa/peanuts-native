@@ -38,7 +38,7 @@ public final class SelftestActivity extends Activity implements SurfaceHolder.Ca
         SurfaceView surface = new SurfaceView(this);
         surface.getHolder().addCallback(this);
         root.addView(surface);
-        status = new TextView(this);
+        status = new TrText(this);
         status.setTextColor(Color.WHITE);
         status.setShadowLayer(4, 0, 0, Color.BLACK);
         status.setTextSize(20);

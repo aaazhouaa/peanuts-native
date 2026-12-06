@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.nxnative.android.BananaBackgroundView;
+import dev.nxnative.android.TrToast;
 import dev.nxnative.android.BuildConfig;
 import dev.nxnative.android.R;
 import dev.peanuts.update.Offer;
@@ -90,7 +91,7 @@ public final class UpdatePage extends Activity {
         try { build(); }
         catch (RuntimeException | LinkageError e) {   // the page comes at a start: nothing in it may close the app
             Log.e(TAG, "the update page did not open", e);
-            android.widget.Toast.makeText(this, "The update page could not be shown. The newest version is on the project's releases page.", android.widget.Toast.LENGTH_LONG).show();
+            android.widget.TrToast.makeText(this, "The update page could not be shown. The newest version is on the project's releases page.", android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
         }
