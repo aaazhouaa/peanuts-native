@@ -17,7 +17,6 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Display;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -117,7 +116,6 @@ public final class BottomPanel extends Presentation {
         root = new FrameLayout(c);
         root.setBackgroundColor(PUi.col(c, R.color.bn_bg));
         bg = new BananaBackgroundView(c);
-        bg.setOnPop(() -> { bg.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); BottomScreen.popped(); });   // counted as on the top screen
         root.addView(bg, fill());
         stage = new FrameLayout(c);
         root.addView(stage, fill());
@@ -133,7 +131,7 @@ public final class BottomPanel extends Presentation {
 
     @Override protected void onStart() { super.onStart(); setActive(active); }
 
-    /** A tap where no card, button or bar is pops the peanut under it, as on the top screen (MainActivity.bananaTaps). Never takes the touch */
+    /** A tap where no card, button or bar is goes to the background, as on the top screen (MainActivity.backgroundTaps). Never takes the touch */
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
         if (bg != null && root != null) {
             bg.getLocationInWindow(at);
@@ -141,14 +139,14 @@ public final class BottomPanel extends Presentation {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN: tap.down(x, y, page != LAUNCH && emptyAt(root, x, y)); break;
                 case MotionEvent.ACTION_MOVE: tap.move(x, y, slop); break;
-                case MotionEvent.ACTION_UP: if (tap.up(x, y, slop, e.getEventTime() - e.getDownTime(), ViewConfiguration.getLongPressTimeout())) bg.popAt(x, y); break;
+                case MotionEvent.ACTION_UP: if (tap.up(x, y, slop, e.getEventTime() - e.getDownTime(), ViewConfiguration.getLongPressTimeout())) bg.tapAt(x, y); break;
                 default: tap.cancel();
             }
         }
         return super.dispatchTouchEvent(e);
     }
 
-    /** No view with a background (a card, a button, the bar, the dimming scrim) at this point: the peanuts show there */
+    /** No view with a background (a card, a button, the bar, the dimming scrim) at this point: the background shows there */
     private static boolean emptyAt(ViewGroup g, float x, float y) {
         for (int i = g.getChildCount() - 1; i >= 0; i--) {
             View v = g.getChildAt(i);

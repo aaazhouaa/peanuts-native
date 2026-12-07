@@ -67,7 +67,6 @@ class Wiring(unittest.TestCase):
         sc = read(UI / 'StartCover.java')
         self.assertIn('LaunchLift.from(act.getIntent())', sc, "the game's start screen reads where the cover came from")
         self.assertIn('LaunchPose.at(SystemClock.uptimeMillis() - l.at', sc, 'one clock in both processes')
-        self.assertIn('BackgroundFlow.clock(back)', sc, 'both backgrounds drift on the clock')
         lift = read(UI / 'LaunchLift.java')
         self.assertIn('intent.putExtra(EXTRA_AT, now).putExtra(EXTRA_FROM, from).putExtra(EXTRA_SCREEN, screen);', lift)
         self.assertIn('GameReturn.processAlive(launcher, ":game", -1)', lift, 'a running game comes back without a start screen')

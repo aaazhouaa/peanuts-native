@@ -22,8 +22,8 @@ import dev.peanuts.PeanutsPrefs;
 import java.util.Random;
 
 /**
- * The themes' backgrounds, drawn by Banana's BananaBackgroundView (three PEANUTS lines: {@link #draw}, {@link #moves}, {@link #taps}), so every place
- * that shows the peanut field shows the theme's instead without being touched. Classic answers draw false and the peanuts draw as before.
+ * The themes' backgrounds, drawn by Banana's BananaBackgroundView ({@link #draw}, {@link #moves}, {@link #taps}), so every place that shows the
+ * background shows the theme's without being touched. Classic has none: the view's flat colour shows.
  * One field over both screens: the view finds its place in BackgroundFlow's field (on one screen the view is the field). Everything is in dp of
  * that field. Still themes draw once per layout; Aurora and Horizon's stars move with the view's own frames, and stand still under reduced motion.
  * Game art (GameArt) and Custom (CustomTheme) draw pictures and ask the views to draw again when the picture changes.
@@ -37,19 +37,18 @@ public final class Backdrop {
     /** The views that drew a theme's background, drawn again when Game art's or Custom's picture changes ({@link #redraw}) */
     private static final java.util.Set<View> SHOWN = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
-    /** BananaBackgroundView.onDraw's first line: true when the theme drew the background (then the peanuts are not drawn) */
-    public static boolean draw(View v, Canvas c) {
+    /** BananaBackgroundView.onDraw: the chosen theme's background, where it has one (Classic leaves the view's flat colour) */
+    public static void draw(View v, Canvas c) {
         String k = Themes.current(v.getContext());
-        if (Themes.CLASSIC.equals(k)) return false;
+        if (Themes.CLASSIC.equals(k)) return;
         SHOWN.add(v);
         int w = v.getWidth(), h = v.getHeight();
-        if (w == 0 || h == 0) return true;
+        if (w == 0 || h == 0) return;
         float d = v.getResources().getDisplayMetrics().density;
         float[] f = BackgroundFlow.place(v);
         float ox = 0, oy = 0, fw = w / d, fh = h / d, hz = fh * 0.56f;
         if (f != null) { ox = f[0]; oy = f[1]; fw = f[2]; fh = f[3]; hz = f[4] * HORIZON_ON_TOP; }
         paint(c, v.getContext(), k, ox, oy, fw, fh, hz, w / d, h / d, d, AnimationUtils.currentAnimationTimeMillis() / 1000.0);
-        return true;
     }
 
     /** A view that draws a theme's field itself (the Theme page's previews): drawn again with the others ({@link #redraw}) */
@@ -98,20 +97,19 @@ public final class Backdrop {
         return (T) o;
     }
 
-    /** BananaBackgroundView.running(): whether the background animates. Classic's drift and the moving themes stop under reduced motion */
+    /** BananaBackgroundView.running(): whether the background animates. The moving themes stop under reduced motion */
     public static boolean moves(View v) {
         Context c = v.getContext();
         String k = Themes.current(c);
         if (Themes.GAMEART.equals(k)) return GameArt.fading();
-        if (!(Themes.CLASSIC.equals(k) || Themes.AURORA.equals(k) || Themes.HORIZON.equals(k) || Themes.MONO.equals(k) || Themes.FROST.equals(k) || Themes.IRIDESCENT.equals(k) || Themes.WINTER.equals(k))) return false;
+        if (!(Themes.AURORA.equals(k) || Themes.HORIZON.equals(k) || Themes.MONO.equals(k) || Themes.FROST.equals(k) || Themes.IRIDESCENT.equals(k) || Themes.WINTER.equals(k))) return false;
         return !reduced(c);
     }
 
-    /** BananaBackgroundView.popAt's first line: only Classic's peanuts crack on a tap (Peanuts cracked counts them); in Winter a tap shakes a puff of snow loose */
-    public static boolean taps(View v, float x, float y) {
+    /** BananaBackgroundView.tapAt: what the chosen theme makes of a tap on its background (Winter shakes a puff of snow loose) */
+    public static void taps(View v, float x, float y) {
         String k = Themes.current(v.getContext());
         if (Themes.WINTER.equals(k) && moves(v) && android.animation.ValueAnimator.areAnimatorsEnabled()) Winter.puff(v, x, y);
-        return Themes.CLASSIC.equals(k);
     }
 
     private static long strainedAt;

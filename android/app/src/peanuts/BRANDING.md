@@ -16,7 +16,7 @@ overridden. "Overlay" = covered by `android/app/src/peanuts/res/...` (same resou
 
 | File | Role | Override |
 |---|---|---|
-| `res/drawable/ic_banana.xml` | Plain banana: adaptive icon's foreground base art *and* the main-screen drifting background tile (`BananaBackgroundView` draws `R.drawable.ic_banana` directly) | Overlay `android/app/src/peanuts/res/drawable/ic_banana.xml` — a peanut (tan `#D9A066` shell, `#8C5A2B` outline/dimples), same resource name |
+| `res/drawable/ic_banana.xml` | Plain banana: adaptive icon's foreground base art (the main-screen background is the theme's flat colour since 2026-12-07, no tile) | Overlay `android/app/src/peanuts/res/drawable/ic_banana.xml` — a peanut (tan `#D9A066` shell, `#8C5A2B` outline/dimples), same resource name |
 | `res/drawable/ic_banana_mono.xml` | Monochrome (themed-icon) banana silhouette, alpha-only | Overlay with a peanut silhouette, same name |
 | `res/drawable/ic_banana_happy.xml` | Banana + face: launcher header badge (`Ui.badge`), empty game list (`MainActivity.java:428`), *and* layered into `ic_launcher_foreground.xml` for the adaptive icon | Overlay with icon-1 ("two in one shell": cream shell, two stacked screen-kernels; the SVG's 108-unit paths written as pathData), same name. `ic_launcher_background` stays `#1E5B3A`. Legacy PNGs (`mipmap-*dpi/ic_launcher*.png`, rendered from icon-1.svg with rsvg-convert) are in the overlay too; with minSdk 33 the adaptive XML is what shows. |
 | `res/drawable/ic_banana_happy_mono.xml` | Happy banana monochrome silhouette (face cut out), layered into `ic_launcher_monochrome.xml` | Overlay with the shell silhouette, the two screens cut out (even-odd), same name |
@@ -27,10 +27,9 @@ overridden. "Overlay" = covered by `android/app/src/peanuts/res/...` (same resou
 
 ## Background pattern
 
-`android/app/src/main/java/dev/nxnative/android/BananaBackgroundView.java` (outside `dev.peanuts`, **not edited**) draws
-`R.drawable.ic_banana` as a tiled bitmap (`getContext().getDrawable(R.drawable.ic_banana)`, line 89) — it does not draw
-paths in code. Overriding the `ic_banana` drawable resource (above) is sufficient to re-skin the background to peanuts;
-**no Java hook or `PeanutsBackground.java` is needed.**
+`android/app/src/main/java/dev/nxnative/android/BananaBackgroundView.java` (outside `dev.peanuts`) is the theme's screen colour, `bn_bg`, flat and
+still; it drew `R.drawable.ic_banana` as a tiled bitmap until 2026-12-07, when the grid went. The `ic_banana` overlay still matters for the adaptive
+icon.
 
 ## Java string literals (cannot be overlaid — hooks proposed in HOOKS.md, not applied)
 

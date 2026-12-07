@@ -48,8 +48,8 @@ public final class MainActivity extends Activity {
 
     private final List<Game> games = new ArrayList<>();
     private LinearLayout gameBox;   // the game cards (refresh)
-    private BananaBackgroundView bananas;   // the drifting bananas behind the screen
-    private TextView poppedText;   // Settings › About: "Bananas Popped: n" (null when Settings is not shown)
+    private BananaBackgroundView bananas;   // the still background behind the screen
+    private TextView poppedText;   // Settings › About: Peanuts cracked (null when Settings is not shown)
     private Ui.Setting overlayRow, resRow, capRow, upsRow, sharpRow, drsRow, lsfgRow, gpuRow, updateRow, timeRow;
     private boolean resumed, settingsPage;
     private boolean advancedOpen;   // the Advanced page (AdvancedPage) is open over Settings or a game's page
@@ -69,12 +69,6 @@ public final class MainActivity extends Activity {
         FrameLayout frame = new FrameLayout(this);
         bananas = new BananaBackgroundView(this);
         frame.addView(bananas, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        bananas.setOnPop(() -> {   // a popped banana: counted, a light tick, and Settings' counter if it shows
-            long n = Prefs.addBananaPopped(this);
-            bananas.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
-            if (poppedText != null) poppedText.setText(poppedLine(n));
-        });
-        dev.peanuts.ui.BottomScreen.onPop(this, () -> { long n = Prefs.addBananaPopped(this); if (poppedText != null) poppedText.setText(poppedLine(n)); });   // PEANUTS: a peanut popped on the bottom screen counts as these do (dev.peanuts.ui.BottomPanel; its own tick)
         setContentView(frame);
         PadFocus.watch(getWindow());   // a controller: the focus frame (PadFocus)
         build();
@@ -216,7 +210,7 @@ public final class MainActivity extends Activity {
         else if (settingsPage) buildSettings(content);
         else if (dev.peanuts.ui.BuildsPage.lay(this, content)) { gameBox = null; overlayRow = null; }   // PEANUTS: the Builds page in Home's place while it is open (dev.peanuts.ui.BuildsPage)
         else buildHome(content);
-        bananaTaps(frame);
+        backgroundTaps(frame);
         if (settingsGame != null || settingsPage || advancedOpen) frame.post(() -> {   // a controller (not touch mode): the focus starts on the page's selected tab, else its first row (Home: refresh puts it on the first tile)
             if (frame.isInTouchMode() || getCurrentFocus() != null && frame.hasFocus()) return;
             View v = PadFocus.first(PadFocus.focusables(frame));
@@ -226,10 +220,11 @@ public final class MainActivity extends Activity {
     }
 
     /**
-     * A tap on the page where nothing is (no button, no card, no text row with a background) pops the banana behind it (BananaBackgroundView.popAt). The page's
-     * ScrollView gets only the touches no child took, and this never takes one: scrolling goes on, and a drag is not a tap.
+     * A tap on the page where nothing is (no button, no card, no text row with a background) goes to the background (BananaBackgroundView.tapAt: what
+     * the chosen theme makes of it). The page's ScrollView gets only the touches no child took, and this never takes one: scrolling goes on, and a drag
+     * is not a tap.
      */
-    private void bananaTaps(FrameLayout frame) {
+    private void backgroundTaps(FrameLayout frame) {
         android.widget.ScrollView scroll = pageScroll();
         if (scroll == null) return;
         final float slop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
@@ -243,7 +238,7 @@ public final class MainActivity extends Activity {
                     if (Math.abs(e.getX() - down[0]) > slop || Math.abs(e.getY() - down[1]) > slop) down[2] = 0;
                     break;
                 case android.view.MotionEvent.ACTION_UP:
-                    if (down[2] == 1 && e.getEventTime() - e.getDownTime() < android.view.ViewConfiguration.getLongPressTimeout()) bananas.popAt(e.getX(), e.getY());
+                    if (down[2] == 1 && e.getEventTime() - e.getDownTime() < android.view.ViewConfiguration.getLongPressTimeout()) bananas.tapAt(e.getX(), e.getY());
                     down[2] = 0;
                     break;
                 default:
@@ -253,7 +248,7 @@ public final class MainActivity extends Activity {
         });
     }
 
-    /** No view with a background (a card, a row, a button) is at this point of the scroll view: the bananas show there */
+    /** No view with a background (a card, a row, a button) is at this point of the scroll view: the background shows there */
     private static boolean emptyAt(ViewGroup root, float x, float y) {
         for (int i = root.getChildCount() - 1; i >= 0; i--) {
             View c = root.getChildAt(i);
@@ -464,7 +459,7 @@ public final class MainActivity extends Activity {
         TextView tag = Ui.chip(this, Prefs.buildTag(this));   // which build this is (also the first line of every log)
         tag.setTextIsSelectable(true);
         about.addView(tag, Ui.wrap());
-        poppedText = Ui.small(this, poppedLine(Prefs.bananasPopped(this)));   // the background's bananas pop when tapped (BananaBackgroundView)
+        poppedText = Ui.small(this, poppedLine(Prefs.bananasPopped(this)));   // the bananas popped before the background became a flat colour, and the rest of Peanuts cracked
         Ui.add(about, poppedText, 10);
         StringBuilder ids = new StringBuilder();   // the games this build includes, so a player can tell whether it has theirs (Profile.missing points here)
         for (Profile p : Profile.all()) ids.append("\n· ").append(p.name).append(" (").append(p.titleId).append(")");

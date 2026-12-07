@@ -159,7 +159,6 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         FrameLayout g = new FrameLayout(act);
         g.setBackgroundColor(PUi.col(act, R.color.bn_bg));
         back = new BananaBackgroundView(act);
-        BackgroundFlow.clock(back);   // on the clock: Home's layer and the game's start screen drift as one
         g.addView(back, new LayoutParams(-1, -1));
         back.setRunning(Motion.on());
         ground = g;
