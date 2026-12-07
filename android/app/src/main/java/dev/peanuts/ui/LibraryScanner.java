@@ -1,5 +1,7 @@
 package dev.peanuts.ui;
 
+import dev.nxnative.android.GameTitle;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -67,7 +69,7 @@ final class LibraryScanner {
 
     /** One title inside a file or folder: a base, an update or a DLC */
     static final class Source {
-        final File file; final int kind; final String titleId, appId; final long version; final String name, publisher;
+        final File file; final int kind; final String titleId, appId; final long version; String name; final String publisher;
         Source(File file, int kind, String titleId, String appId, long version, String name, String publisher) {
             this.file = file; this.kind = kind; this.titleId = titleId; this.appId = appId; this.version = version; this.name = name == null ? "" : name; this.publisher = publisher == null ? "" : publisher;
         }
@@ -151,7 +153,7 @@ final class LibraryScanner {
             else if (t.base != null && t.base.isDump()) { t.home = t.base.file; t.launch = t.base.file; }
             else if (t.base != null && t.base.isNup()) { t.home = t.base.file.getParentFile(); t.launch = t.base.file; }
             else {
-                String n = !t.base.name.isEmpty() ? t.base.name : catalogNames.getOrDefault(t.titleId, profiles.getOrDefault(t.titleId, t.titleId));
+                String n = profiles.getOrDefault(t.titleId, t.titleId);   // the folder keeps its stable English name, not the title in the phone's language
                 File home = PeanutsPrefs.homeFor(ctx, t.base.file);   // the game folder that holds the file, else the first (issue #546)
                 t.home = home == null ? null : new File(home, safeName(n));
             }
@@ -359,7 +361,8 @@ final class LibraryScanner {
         File[] ups = new File(d, "updates").listFiles(File::isDirectory);
         if (ups != null) for (File u : ups) try { v = Math.max(v, Long.parseLong(u.getName())); } catch (NumberFormatException e) { /* not a version */ }
         if (v == 0) v = Math.max(0, LibraryWalk.versionOf(LibraryWalk.mainBuildId(d), profileBuilds(id)));
-        return Collections.singletonList(new Source(d, BASE, id, id, v, "", ""));
+        String title = GameTitle.dump(d);
+        return Collections.singletonList(new Source(d, BASE, id, id, v, title == null ? "" : title, ""));
     }
 
     /** The profile's builds (game.tsv build rows: version to module to build ID) through upstream's Profile (reflection, as versionInfo); null when it has none */
@@ -383,6 +386,7 @@ final class LibraryScanner {
         String l = f.getName().toLowerCase(Locale.ROOT);
         if (l.endsWith(".nup")) {
             List<Source> out = new ArrayList<>();
+            String title = GameTitle.nup(f);
             String app = Upstream.titleIdOf(f);
             boolean hasBase = false;
             long standaloneVersion = -1;
@@ -393,18 +397,19 @@ final class LibraryScanner {
                 }
                 // NUP update flag 1 identifies a complete snapshot that does not need the base.
                 if (p.kind == UPDATE && (p.flags & 1) != 0) standaloneVersion = Math.max(standaloneVersion, p.version);
-                out.add(new Source(f, p.kind, p.titleId, app != null ? app : baseOf(p.titleId, p.kind), p.version, "", ""));
+                out.add(new Source(f, p.kind, p.titleId, app != null ? app : baseOf(p.titleId, p.kind), p.version, p.kind == BASE && title != null ? title : "", ""));
             }
             if (app != null && !hasBase && standaloneVersion >= 0) {
-                out.add(new Source(f, BASE, app, app, standaloneVersion, "", ""));
+                out.add(new Source(f, BASE, app, app, standaloneVersion, title == null ? "" : title, ""));
             } else if (out.isEmpty() && app != null) {
-                out.add(new Source(f, BASE, app, app, 0, "", ""));
+                out.add(new Source(f, BASE, app, app, 0, title == null ? "" : title, ""));
             }
             return out;
         }
-        String key = PROBE_CACHE + f.getPath() + "|" + f.length() + "|" + f.lastModified();
+        String key = PROBE_CACHE + f.getPath() + "|" + f.length() + "|" + f.lastModified() + "|" + GameTitle.languageTag();
         JSONArray a = cache.get(key);
         if (a == null && importer.available() && ImporterPort.ensureKeys(ctx)) {
+            importer.nameLanguage(GameTitle.languageIndex());
             String json = importer.probe(f.getPath());
             if (json != null) {
                 try { a = new JSONArray(json); cache.put(key, a); cacheDirty = true; } catch (org.json.JSONException e) { Log.w("peanuts", "probe " + f + ": " + e); }

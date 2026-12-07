@@ -879,6 +879,10 @@ fail:
 // ---------------------------------------------------------------- titles
 static void hexid(char out[33], const uint8_t *id) { for (int i = 0; i < 16; i++) sprintf(out + 2 * i, "%02x", id[i]); }
 
+static _Thread_local int title_language = -1;   // probe: the NACP language entry a title's name is read in (-1: the first with a name)
+
+void nx_container_title_language(int index) { title_language = index; }
+
 static int nacp_strings(NxNca *ctl, char name[256], char publisher[256]) {
     int s = nx_nca_find_section(ctl, NX_FS_ROMFS); if (s < 0) return -1;
     NxNode *root = nx_romfs_tree(ctl, s); if (!root) return -1;
@@ -896,7 +900,9 @@ static int nacp_strings(NxNca *ctl, char name[256], char publisher[256]) {
             }
             if (tb == b) { nx_err("control.nacp: its deflated titles could not be read"); free(tl); free(b); nx_node_free(root); return -1; }
         }
-        for (int i = 0; i < nt; i++) { const uint8_t *e = tb + 0x300 * i; if (e[0]) { snprintf(name, 256, "%.255s", (const char *)e); snprintf(publisher, 256, "%.255s", (const char *)e + 0x200); break; } }   // entry 0 is AmericanEnglish
+        int pick = title_language >= 0 && title_language < nt && tb[0x300 * title_language] ? title_language : -1;   // the phone's language first
+        for (int i = 0; i < nt && pick < 0; i++) if (tb[0x300 * i]) pick = i;
+        if (pick >= 0) { const uint8_t *e = tb + 0x300 * pick; snprintf(name, 256, "%.255s", (const char *)e); snprintf(publisher, 256, "%.255s", (const char *)e + 0x200); }
         rc = 0;   // read: a control.nacp with no title entry leaves name and publisher as they were
         free(tl);
     }

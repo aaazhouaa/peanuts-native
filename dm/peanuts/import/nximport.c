@@ -53,6 +53,8 @@ static void fill_info(NxImportInfo *o, const NxTitle *t) {
     snprintf(o->name, sizeof o->name, "%s", t->name); snprintf(o->publisher, sizeof o->publisher, "%s", t->publisher);
 }
 
+void nximport_name_language(int index) { nx_container_title_language(index); }
+
 int nximport_probe(const char *path, NxImportInfo *out, int max, int *count) {
     NxContainer c; NxTitle *ts = NULL; int n = 0;
     if (count) *count = 0;

@@ -24,12 +24,18 @@ def sources():
         yield p, p.read_text(encoding='utf-8')
 
 
+def unescape(s):
+    """A Java literal as the runtime sees it: \\n, a quote, and \\uXXXX (a stat's ▲, a degree's °)"""
+    s = s.replace('\\n', '\n').replace("\\'", "'").replace('\\"', '"').replace('\\\\', '\\')
+    return re.sub(r'\\u([0-9A-Fa-f]{4})', lambda m: chr(int(m.group(1), 16)), s)
+
+
 def literals():
     """Every string literal the app's Java holds, unescaped as the runtime sees it, and the strings of res/values"""
     out = set()
     for _, s in sources():
         for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', s):
-            out.add(m.group(1).replace('\\n', '\n').replace("\\'", "'").replace('\\"', '"').replace('\\\\', '\\'))
+            out.add(unescape(m.group(1)))
     for p in (REPO / 'android/app/src/main/res/values').glob('*.xml'):
         for m in re.finditer(r'>([^<>]+)<', p.read_text(encoding='utf-8')):
             out.add(m.group(1).replace("\\'", "'").replace('&amp;', '&').strip())
@@ -65,6 +71,8 @@ class Dictionary(unittest.TestCase):
 
     def test_every_english_is_still_a_text_of_the_app(self):
         known = literals()
+        # a text the app builds by joining two literals (\\"Nothing matches\\" + \\". Turn on…\\"): it shares a ten-character piece with one of them
+        grams = {lit[i:i + 10] for lit in known for i in range(len(lit) - 9)}
         missing = []
         for line in lines():
             en = line.split('\t', 1)[0].replace('\\n', '\n')
@@ -73,6 +81,10 @@ class Dictionary(unittest.TestCase):
             # a line for a text the app builds by joining: its longest part between placeholders must still be there
             parts = [p for p in re.split(r'%(?:\d+\$)?[sd]', en) if len(p) >= 3]
             if parts and any(max(parts, key=len) in lit for lit in known):
+                continue
+            if any(en[i:i + 10] in grams for i in range(len(en) - 9)):
+                continue
+            if parts and all(any(p.strip() in lit for lit in known) for p in parts):
                 continue
             missing.append(en)
         self.assertEqual(missing, [], 'dictionary lines for texts the app no longer has (rename it, or drop the line)')

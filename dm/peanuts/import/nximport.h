@@ -34,6 +34,8 @@ typedef struct NxImportInfo {
 
 // Loads header_key, key_area_key_{application,ocean,system}_NN and titlekek_NN from a prod.keys; a title.keys beside it (rights id = key) is read too when present.
 NXIMPORT_API int nximport_keys(const char *prod_keys_path);
+// The NACP language entry nximport_probe reads names in (0 AmericanEnglish … 15 BrazilianPortuguese; -1: the first with a title). The app sets the phone's language here.
+NXIMPORT_API void nximport_name_language(int index);
 // Every title (CNMT) in an NSP or XCI: an XCI/NSP can hold base + update + dlc. *count = titles found (at most max written; out may be NULL with max 0 to
 // ask for the count first). A title whose meta NCA cannot
 // be read (a collection's DLC whose title key the keys lack) is left out and the rest are returned; a file with no readable title fails.

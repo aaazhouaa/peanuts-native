@@ -134,3 +134,8 @@ JNIEXPORT jbyteArray JNICALL Java_dev_peanuts_importer_Native_readRomfsFile(JNIE
     cfree(env, spec, s); cfree(env, relPath, p);
     return out;
 }
+
+JNIEXPORT void JNICALL Java_dev_peanuts_importer_Native_nameLanguage(JNIEnv *env, jclass cls, jint index) {
+    (void) env; (void) cls;
+    nximport_name_language((int) index);
+}
