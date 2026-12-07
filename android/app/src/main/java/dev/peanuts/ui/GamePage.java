@@ -31,7 +31,9 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrButton;
 import dev.nxnative.android.TrImage;
+import dev.nxnative.android.TrText;
 
 /**
  * A game's page in areas: the game at the left (its cover, name, version,
@@ -901,7 +903,7 @@ public final class GamePage {
                 TextView head = headOf(v);
                 if (head != null) { heading = text(head); afterCard = false; continue; }   // Advanced's label with Show / Hide
                 if (v instanceof Button) {
-                    if (reset == null && "Reset to defaults".contentEquals(((Button) v).getText())) reset = v;
+                    if (reset == null && "Reset to defaults".contentEquals(TrButton.original((Button) v))) reset = v;
                     continue;
                 }
                 if (v instanceof TextView) {
@@ -1008,7 +1010,7 @@ public final class GamePage {
             android.widget.Switch sw = toggle(row);
             values.put(title, v != null && v.getVisibility() == View.VISIBLE ? String.valueOf(v.getText()) : "");
             if (sw != null) switches.put(title, sw.isChecked());
-            String icon = GameAreas.icon(p, title, v == null ? null : v.getText(), sw == null ? null : sw.isChecked());
+            String icon = GameAreas.icon(p, title, v == null ? null : TrText.original(v), sw == null ? null : sw.isChecked());
             if (icon != null && ((LinearLayout) row).getChildAt(0) instanceof TextView) Icons.tile((TextView) ((LinearLayout) row).getChildAt(0), icon);
             return true;
         }
@@ -1038,7 +1040,7 @@ public final class GamePage {
                 placeOf.put(v, new String[] {t, area});
                 TextView val = value(v);
                 android.widget.Switch sw = toggle(v);
-                String icon = GameAreas.icon(p, t, val == null ? null : val.getText(), sw == null ? null : sw.isChecked());
+                String icon = GameAreas.icon(p, t, val == null ? null : TrText.original(val), sw == null ? null : sw.isChecked());
                 if (icon == null && area.equals(GameAreas.COMPANION) && String.valueOf(tileText(v)).startsWith("⚠")) icon = "warning";   // the pack's notice: its title is a sentence
                 if (icon != null && ((LinearLayout) v).getChildAt(0) instanceof TextView) Icons.tile((TextView) ((LinearLayout) v).getChildAt(0), icon);
                 if (area.equals(GameAreas.COMPANION) && t.equals("Dual-screen companion")) {   // the catalog read: the tile says it
@@ -1207,7 +1209,7 @@ public final class GamePage {
         GameAreas.Area ar = GameAreas.area(areaKey);
         TextView v = value(row);
         android.widget.Switch sw = toggle(row);
-        String icon = GameAreas.icon(GameAreas.place(title, null, tileText(row)), title, v == null ? null : v.getText(), sw == null ? null : sw.isChecked());
+        String icon = GameAreas.icon(GameAreas.place(title, null, tileText(row)), title, v == null ? null : TrText.original(v), sw == null ? null : sw.isChecked());
         String help = GameHelp.of(title);
         BottomScreen.Explain e = start(row, icon != null ? icon : ar != null ? ar.icon : "game", title, (ar != null ? ar.label + ", " : "") + f.name, help != null ? help : "");
         if (sw != null) {
@@ -1265,7 +1267,8 @@ public final class GamePage {
         return out;
     }
 
-    private static String text(View v) { return v instanceof TextView ? String.valueOf(((TextView) v).getText()).trim() : null; }
+    /** What v says, as the app wrote it (TrText.original): a heading or a line is known by its English in a language that translates it */
+    private static String text(View v) { return v instanceof TextView ? String.valueOf(TrText.original((TextView) v)).trim() : null; }
 
     /** A row of a label over Show / Hide (upstream's folded Advanced): its label */
     private static TextView headOf(View v) {
