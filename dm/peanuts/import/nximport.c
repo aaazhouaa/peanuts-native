@@ -58,7 +58,7 @@ int nximport_probe(const char *path, NxImportInfo *out, int max, int *count) {
     if (count) *count = 0;
     if (!nx_keys.loaded) { nx_err("keys not loaded (nximport_keys)"); return -1; }
     if (nx_container_open(&c, path)) return -1;
-    if (nx_container_titles(&c, &ts, &n)) { nx_container_close(&c); return -1; }
+    if (nx_container_titles_lenient(&c, &ts, &n)) { nx_container_close(&c); return -1; }
     for (int i = 0; i < n && i < max; i++) fill_info(&out[i], &ts[i]);
     if (count) *count = n;
     free(ts); nx_container_close(&c); return 0;
@@ -70,7 +70,7 @@ int nximport_icon(const char *path, const char *title_id, const char *out_png) {
     if (!nx_keys.loaded) { nx_err("keys not loaded (nximport_keys)"); return -1; }
     if (title_id && *title_id && parse_tid(title_id, &want)) { nx_err("bad title id %s", title_id); return -1; }
     if (nx_container_open(&c, path)) return -1;
-    if (nx_container_titles(&c, &ts, &n)) goto out;
+    if (nx_container_titles_lenient(&c, &ts, &n)) goto out;
     for (int i = 0; i < n; i++) {
         if (want && ts[i].title_id != want) continue;
         if (!nx_title_control(&ts[i], &ctl)) { have_ctl = 1; break; }

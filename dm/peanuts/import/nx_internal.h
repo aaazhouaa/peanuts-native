@@ -157,7 +157,8 @@ typedef struct NxTitle {
     const NxContainer *c; const NxEntry *meta;
     char name[256], publisher[256];
 } NxTitle;
-int nx_container_titles(NxContainer *c, NxTitle **out, int *count);   // every CNMT in the container (malloc'd array)
+int nx_container_titles(NxContainer *c, NxTitle **out, int *count);   // every CNMT in the container (malloc'd array); one unreadable meta NCA fails the call
+int nx_container_titles_lenient(NxContainer *c, NxTitle **out, int *count);   // the same, leaving out the titles it cannot read (the probe, the direct reader); fails when none could be read
 int nx_title_control(const NxTitle *t, NxNca *control);               // opens the control NCA (-1 none)
 
 // ---- NCZ (nx_ncz.c, the importer only): an NCA compressed by nsz and its kin, the content of an NSZ or XCZ. The first 0x4000 bytes are the NCA's

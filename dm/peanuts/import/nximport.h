@@ -34,7 +34,9 @@ typedef struct NxImportInfo {
 
 // Loads header_key, key_area_key_{application,ocean,system}_NN and titlekek_NN from a prod.keys; a title.keys beside it (rights id = key) is read too when present.
 NXIMPORT_API int nximport_keys(const char *prod_keys_path);
-// Every title (CNMT) in an NSP or XCI: an XCI/NSP can hold base + update + dlc. *count = titles found (at most max written).
+// Every title (CNMT) in an NSP or XCI: an XCI/NSP can hold base + update + dlc. *count = titles found (at most max written; out may be NULL with max 0 to
+// ask for the count first). A title whose meta NCA cannot
+// be read (a collection's DLC whose title key the keys lack) is left out and the rest are returned; a file with no readable title fails.
 NXIMPORT_API int nximport_probe(const char *nsp_or_xci, NxImportInfo *out, int max, int *count);
 // The control NACP's icon (English, else the first) of that title → a PNG file. title_id may be NULL for the first title that has one.
 NXIMPORT_API int nximport_icon(const char *file, const char *title_id, const char *out_png);
