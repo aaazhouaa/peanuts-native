@@ -1,6 +1,7 @@
 package dev.peanuts.ui;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.Tr;
 import dev.nxnative.android.TrToast;
 import dev.nxnative.android.TrText;
 import dev.nxnative.android.TrButton;
@@ -195,7 +196,7 @@ public final class PUi {
             copy = button(c, "Copy details", Kind.QUIET, v -> {
                 android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
                 if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Peanuts Native details", text.getText()));   // PEANUTS: rebrand
-                android.widget.TrToast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
+                TrToast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
             });
             copy.setPadding(dp(c, 4), 0, dp(c, 4), 0);
             copy.setVisibility(GONE);

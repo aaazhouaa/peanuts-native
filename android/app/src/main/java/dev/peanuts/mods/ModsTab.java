@@ -218,7 +218,7 @@ public final class ModsTab {
         LinearLayout top = new LinearLayout(a);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        EditText search = null;
+        TrEdit search = null;
         // A controller's first focus on the tab (SidePanel.focusFirst: the first focusable, which is up here) goes on to the first cheat or mod: A on the search
         // opened the keyboard, A on All off turned every cheat off. D-pad up still reaches them
         boolean[] passed = {false};
@@ -230,7 +230,7 @@ public final class ModsTab {
         };
         if (cheats >= SEARCH_FROM) {
             search = new TrEdit(a);
-            search.setHint("Search " + cheats + " cheats");
+            search.hint("Search " + cheats + " cheats");
             search.setSingleLine(true);
             search.setTextSize(14);
             search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -649,8 +649,8 @@ public final class ModsTab {
         long max = CheatValues.max(b.cheat.valueWidth);
         android.widget.FrameLayout box = new android.widget.FrameLayout(c);   // as upstream's text dialog (TextInput): the field in the sheet's margins
         box.setPadding(Math.round(20 * dp), 0, Math.round(20 * dp), 0);
-        EditText e = new TrEdit(c);
-        e.setHint("0 to " + max);   // no message line: in landscape the keyboard leaves room for the title, the field and the buttons only
+        TrEdit e = new TrEdit(c);
+        e.hint("0 to " + max);   // no message line: in landscape the keyboard leaves room for the title, the field and the buttons only
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
         e.setSingleLine(true);

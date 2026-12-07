@@ -43,7 +43,7 @@ class Advanced(unittest.TestCase):
         self.assertRegex(table, r'String title\(\) \{')
         self.assertIn('getDeclaredMethod("openAdvanced", String.class, String.class)', port)
         self.assertRegex(main, r'void openAdvanced\(String titleId, String name\)')
-        self.assertIn('EditText q = new EditText(a);', (UP / 'AdvancedPage.java').read_text(encoding='utf-8'), 'the Advanced page has its search field')
+        self.assertIn('TrEdit q = new TrEdit(a);', (UP / 'AdvancedPage.java').read_text(encoding='utf-8'), 'the Advanced page has its search field')
 
 
 class Wiring(unittest.TestCase):

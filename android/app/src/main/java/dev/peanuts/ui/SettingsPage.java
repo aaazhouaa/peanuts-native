@@ -927,8 +927,8 @@ public final class SettingsPage {
         if (search != null && search.isShowing()) return;
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        android.widget.EditText q = new TrEdit(a);
-        q.setHint("Search every setting");
+        TrEdit q = new TrEdit(a);
+        q.hint("Search every setting");
         q.setTextSize(15);
         q.setSingleLine(true);
         q.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);

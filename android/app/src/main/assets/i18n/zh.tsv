@@ -2,6 +2,7 @@
 # Tr looks a text up by its English, so a text with no line here stays English. A line whose English has %s or %d (a format string's %1$s, %1$d too) also stands
 # for the text around the placeholder(s): "Imported %s." is shown for "Imported cheats.zip." too, its placeholders in the same order.
 # Placeholders and a line break (\n) are written in both halves. Keep it up to date by dm/tools/tests/test_android_tr.py: every line's English must still be a text of the app, and its Chinese may not be the English itself.
+0 to %s	0 到 %s
 1  Pick dump	1  选择导出文件夹
 1 amiibo	1 个 amiibo
 1 build kit	1 个构建套件
@@ -738,6 +739,7 @@ Saves backed up	存档已备份
 Scanlines	扫描线
 Screen rotation	屏幕方向
 Screens off	关屏
+Search %s cheats	搜索 %s 个金手指
 Search a name, a symptom or DM_...	搜索名称、症状或 DM_…
 Search all amiibo	搜索全部 amiibo
 Search every setting	搜索所有设置

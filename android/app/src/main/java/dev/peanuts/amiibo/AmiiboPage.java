@@ -164,9 +164,9 @@ public final class AmiiboPage {
     }
 
     private static EditText searchField(Activity a) {
-        EditText e = new TrEdit(a);
+        TrEdit e = new TrEdit(a);
         e.setSingleLine(true);
-        e.setHint("Search all amiibo");
+        e.hint("Search all amiibo");
         e.setText(query);
         e.setTextSize(15);
         e.setTextColor(PUi.col(a, R.color.bn_text));

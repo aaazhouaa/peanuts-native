@@ -60,10 +60,10 @@ final class LinkPlay {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         box.addView(Ui.small(a, "Join a world hosted in Recompia on a PC. Enter the host's IPv4 address and, for Internet / Tailscale, its room code."));
-        EditText addr = new TrEdit(a);
+        TrEdit addr = new TrEdit(a);
         addr.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         addr.setSingleLine(true);
-        addr.setHint("Host IPv4 address (optional :port)");
+        addr.hint("Host IPv4 address (optional :port)");
         addr.setText(get(a, "addr", id));
         Ui.add(box, addr, 8);
 
@@ -72,11 +72,11 @@ final class LinkPlay {
         inet.setChecked(internet(a, id));
         Ui.add(box, inet, 8);
         box.addView(Ui.small(a, "Use the same Internet setting as the PC host. A room code is required when this is on."));
-        EditText code = new TrEdit(a);
+        TrEdit code = new TrEdit(a);
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         code.setSingleLine(true);
         code.setTypeface(android.graphics.Typeface.MONOSPACE);
-        code.setHint("Host room code: XXXX-XXXX-XXXX-XXXX");
+        code.hint("Host room code: XXXX-XXXX-XXXX-XXXX");
         code.setText(room(a, id));
         code.setEnabled(inet.isChecked());
         inet.setOnCheckedChangeListener((v, on) -> { code.setEnabled(on); code.setError(null); addr.setError(null); });

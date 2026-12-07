@@ -35,7 +35,7 @@ import java.util.function.Consumer;
 final class HomeDock extends FrameLayout {
     private static final String TAG = "peanuts.home.dock";
     private final LinearLayout bar, field;
-    private final EditText edit;
+    private final TrEdit edit;
     private ScrollView watched;
     private boolean away, finding;
     private int bottomInset, imeInset, topInset;
@@ -85,7 +85,7 @@ final class HomeDock extends FrameLayout {
         glass.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         field.addView(glass, new LinearLayout.LayoutParams(PUi.dp(c, 24), PUi.dp(c, 24)));
         edit = new TrEdit(c);
-        edit.setHint("A game's name");
+        edit.hint("A game's name");
         edit.setSingleLine(true);
         edit.setBackground(null);
         edit.setTextSize(17);

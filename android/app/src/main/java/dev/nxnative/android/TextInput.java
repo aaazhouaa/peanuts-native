@@ -105,7 +105,7 @@ final class TextInput {
         if (r == null || r.done || r.dialog != null || a == null || a.isFinishing() || a.isDestroyed()) return;
         int min = r.max > 0 ? Math.min(r.min, r.max) : r.min;
 
-        EditText field = new TrEdit(a);
+        TrEdit field = new TrEdit(a);
         field.setId(android.R.id.edit);
         field.setSingleLine(true);
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -116,7 +116,7 @@ final class TextInput {
         if (r.max > 0 && text.length() > r.max) text = text.substring(0, r.max);
         field.setText(text);
         field.setSelection(field.getText().length());
-        if (!r.guide.isEmpty()) field.setHint(r.guide);
+        if (!r.guide.isEmpty()) field.hint(r.guide);
         float dp = a.getResources().getDisplayMetrics().density;
         FrameLayout box = new FrameLayout(a);
         box.setPadding(Math.round(20 * dp), Math.round(8 * dp), Math.round(20 * dp), 0);

@@ -82,9 +82,9 @@ public final class AmiiboTab {
         status.setPadding(p, Look.dp(a, 10), p, Look.dp(a, 10));
         box.addView(status, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        EditText search = new TrEdit(a);
+        TrEdit search = new TrEdit(a);
         search.setSingleLine(true);
-        search.setHint("Search all amiibo");
+        search.hint("Search all amiibo");
         search.setText(query);
         search.setTextSize(15);
         search.setTextColor(Look.TEXT);
@@ -280,7 +280,7 @@ public final class AmiiboTab {
         if (own == null) return;
         dev.peanuts.ui.MenuFeel.select(a.getWindow().getDecorView().findFocus());
         if (AmiiboWatch.status().searching()) AmiiboWatch.place(own);
-        else if (!AmiiboWatch.placeAhead(own)) android.widget.TrToast.makeText(a, "This game's build has no amiibo stand yet.", android.widget.Toast.LENGTH_LONG).show();
+        else if (!AmiiboWatch.placeAhead(own)) TrToast.makeText(a, "This game's build has no amiibo stand yet.", android.widget.Toast.LENGTH_LONG).show();
     }
 
     // ---- views in the panel's look ----

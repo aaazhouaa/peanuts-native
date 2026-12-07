@@ -41,8 +41,8 @@ final class AdvancedPage {
         content.addView(Ui.header(a, Ui.back(a, v -> back.run()), "Advanced", name, reset));
         Ui.add(content, Ui.small(a, titleId == null ? "Every switch starts at Auto: nothing is written and the app decides. A change applies at the next start; a line in env.txt or Extra environment wins."
                 : "For " + name + " only; these win over Settings > Advanced. Auto writes nothing. A change applies at the next start."), 6);
-        EditText q = new TrEdit(a);
-        q.setHint("Search a name, a symptom or DM_...");
+        TrEdit q = new TrEdit(a);
+        q.hint("Search a name, a symptom or DM_...");
         q.setTextSize(15);
         q.setSingleLine(true);
         q.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -256,7 +256,7 @@ final class AdvancedPage {
             String v = t.getText().toString().trim();
             if (v.isEmpty()) AdvancedSettings.set(a, r.name, titleId, null);
             else if (r.accepts(v)) AdvancedSettings.set(a, r.name, titleId, v);
-            else android.widget.TrToast.makeText(a, "Not a value this row takes", android.widget.Toast.LENGTH_SHORT).show();
+            else TrToast.makeText(a, "Not a value this row takes", android.widget.Toast.LENGTH_SHORT).show();
             after.run();
         }).setNeutralButton("Auto", (x, w) -> { AdvancedSettings.set(a, r.name, titleId, null); after.run(); }).setNegativeButton("Cancel", null).show();
     }

@@ -898,12 +898,12 @@ final class GameSettings {
     }
 
     private static void env(MainActivity a, Game g, Runnable done) {
-        EditText t = new TrEdit(a);
+        TrEdit t = new TrEdit(a);
         t.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         t.setMinLines(4);
         t.setTypeface(android.graphics.Typeface.MONOSPACE);
         t.setTextSize(13);
-        t.setHint("DM_WATCH_STALL=25");
+        t.hint("DM_WATCH_STALL=25");
         t.setText(Prefs.gameEnv(a, g.titleId));
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);

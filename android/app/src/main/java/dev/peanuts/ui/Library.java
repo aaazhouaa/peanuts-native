@@ -1979,8 +1979,8 @@ public final class Library {
     }
 
     private void findDialog() {
-        EditText e = new TrEdit(a);
-        e.setHint("A game's name");
+        TrEdit e = new TrEdit(a);
+        e.hint("A game's name");
         e.setText(find);
         e.setSingleLine(true);
         e.setSelection(find.length());
