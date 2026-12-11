@@ -158,9 +158,11 @@ typedef struct NxTitle {
     const NxContainer *c; const NxEntry *meta;
     char name[256], publisher[256];
 } NxTitle;
+int nx_container_titles(NxContainer *c, NxTitle **out, int *count);   // every CNMT in the container (malloc'd array); one unreadable meta NCA fails the call
 extern int nx_program, nx_program_max;   // the program index a base's and an update's records are read for (nximport_set_program; 0: the game itself); PEANUTS: nx_program_max,
                                          // the highest program index (1-15) a base or update CNMT read since names (nximport_write_nup_take writes programs 1 to it)
-int nx_container_titles(NxContainer *c, NxTitle **out, int *count);   // every CNMT in the container (malloc'd array)
+
+int nx_container_titles_lenient(NxContainer *c, NxTitle **out, int *count);   // the same, leaving out the titles it cannot read (the probe, the direct reader); fails when none could be read
 int nx_title_control(const NxTitle *t, NxNca *control);               // opens the control NCA (-1 none)
 
 // ---- NCZ (nx_ncz.c, the importer only): an NCA compressed by nsz and its kin, the content of an NSZ or XCZ. The first 0x4000 bytes are the NCA's

@@ -124,6 +124,12 @@ else()
     target_link_libraries(xci_test PRIVATE Threads::Threads ZLIB::ZLIB ${CMAKE_DL_LIBS})
     target_compile_options(xci_test PRIVATE -O2 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-misleading-indentation)
     add_test(NAME xci_test COMMAND xci_test)
+    # one file holding a base, its update and their add-ons, with one meta NCA it cannot read: the probe keeps the readable titles, the writer refuses
+    add_executable(collection_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/collection_test.c ${NXIMPORT_SOURCES})
+    target_include_directories(collection_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(collection_test PRIVATE Threads::Threads ZLIB::ZLIB ${CMAKE_DL_LIBS})
+    target_compile_options(collection_test PRIVATE -O2 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-misleading-indentation)
+    add_test(NAME collection_test COMMAND collection_test)
   endif()
   # The RomFS read straight from dumps at run time (dm/peanuts/peanuts_nsp.c; peanuts-docs/development/NSP-DIRECT.md), on x86-64 Linux:
   #   nsp_test     no game data: dumps written by the test with made-up keys (tests/nsp_fixture.h), read through the importer, through the host's file system

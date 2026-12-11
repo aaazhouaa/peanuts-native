@@ -963,20 +963,42 @@ static void meta_not_nca(const NxContainer *c, const NxEntry *e) {
 }
 
 int nx_program, nx_program_max;   // nximport_set_program; PEANUTS: nx_program_max, the highest program index 1-15 the CNMTs read name (nx_internal.h)
-int nx_container_titles(NxContainer *c, NxTitle **out, int *count) {
-    NxTitle *ts = NULL; int n = 0;
+
+// Every CNMT in the container. Strict (nx_container_titles): one meta NCA that cannot be read fails the whole call, the writer's rule (a title it was
+// asked to import must not go missing quietly). Lenient (nx_container_titles_lenient): such a title is left out and the rest are returned, so one DLC
+// whose title key the player's keys lack does not hide the base, its update and the other add-ons of a collection in one file (the probe and the direct
+// reader use it). Both fail when not one title could be read, with the first reason a lenient pass skipped it for.
+static int container_titles(NxContainer *c, NxTitle **out, int *count, int lenient) {
+    NxTitle *ts = NULL; int n = 0; char skipped[512] = "";
     for (int i = 0; i < c->n; i++) {
         const NxEntry *e = &c->e[i]; size_t l = strlen(e->name);
         int is_meta = (l > 9 && !strcmp(e->name + l - 9, ".cnmt.nca")) || c->kind == 2;
         if (!is_meta) continue;
-        NxNca m; if (nx_nca_open(&m, c, e)) { if (c->kind == 2) continue; meta_not_nca(c, e); goto fail; }
+        NxNca m; if (nx_nca_open(&m, c, e)) {
+            if (c->kind == 2) continue;
+            if (!lenient) { meta_not_nca(c, e); goto fail; }
+            if (!skipped[0]) snprintf(skipped, sizeof skipped, "%s: %s", leaf_name(c->path), nximport_last_error());
+            continue;
+        }
         if (m.content_type != 1) { nx_nca_close(&m); continue; }
         int s = nx_nca_find_section(&m, NX_FS_PFS0); NxNode *root = s >= 0 ? nx_pfs0_tree(&m, s) : NULL; if (s < 0) nx_err("%s: the meta NCA %s has no PFS0 section", c->path, e->name);
         if (!root && s >= 0 && !m.key_ok) nx_err("%s: %s: %s", leaf_name(c->path), e->name, m.key_why);   // names the file, as a cut-off one is (#1427)
-        if (!root) { nx_nca_close(&m); goto fail; }
+        if (!root) {
+            nx_nca_close(&m);
+            if (!lenient) goto fail;
+            if (!skipped[0]) snprintf(skipped, sizeof skipped, "%s", nximport_last_error());
+            continue;
+        }
         NxNode *cf = NULL; for (int k = 0; k < root->nkids; k++) { size_t kl = strlen(root->kids[k]->name); if (kl > 5 && !strcmp(root->kids[k]->name + kl - 5, ".cnmt")) { cf = root->kids[k]; break; } }
         uint8_t *b = NULL;
-        if (!cf || cf->size < 0x20 || nx_node_read_whole(cf, &b, 1u << 20)) { nx_node_free(root); nx_nca_close(&m); if (!cf) nx_err("%s: no .cnmt in %s", c->path, e->name); goto fail; }
+        if (!cf || cf->size < 0x20 || nx_node_read_whole(cf, &b, 1u << 20)) {
+            if (!cf) nx_err("%s: no .cnmt in %s", c->path, e->name);
+            else nx_err("%s: %s: its .cnmt cannot be read", leaf_name(c->path), e->name);
+            nx_node_free(root); nx_nca_close(&m);
+            if (!lenient) goto fail;
+            if (!skipped[0]) snprintf(skipped, sizeof skipped, "%s", nximport_last_error());
+            continue;
+        }
         NxTitle t; memset(&t, 0, sizeof t); t.c = c; t.meta = e;
         t.title_id = u64(b); t.version = u32(b + 8); int type = b[0xC]; uint16_t ext = u16(b + 0xE), cc = u16(b + 0x10);
         t.kind = type == 0x80 ? 0 : type == 0x81 ? 1 : type == 0x82 ? 2 : -1;
@@ -999,8 +1021,11 @@ int nx_container_titles(NxContainer *c, NxTitle **out, int *count) {
         { NxNca ctl; if (!nx_title_control(&t, &ctl)) { nacp_strings(&ctl, t.name, t.publisher); nx_nca_close(&ctl); } }
         NxTitle *nt = realloc(ts, sizeof *nt * (size_t)(n + 1)); if (!nt) { nx_err("out of memory"); goto fail; } ts = nt; ts[n++] = t;
     }
-    if (!n) { nx_err("%s: no title metadata (.cnmt.nca) found", c->path); goto fail; }
+    if (!n) { if (skipped[0]) nx_err("%s", skipped); else nx_err("%s: no title metadata (.cnmt.nca) found", c->path); goto fail; }
     *out = ts; *count = n; return 0;
 fail:
     free(ts); return -1;
 }
+
+int nx_container_titles(NxContainer *c, NxTitle **out, int *count) { return container_titles(c, out, count, 0); }
+int nx_container_titles_lenient(NxContainer *c, NxTitle **out, int *count) { return container_titles(c, out, count, 1); }

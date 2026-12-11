@@ -61,6 +61,9 @@ final class LibraryScanner {
     enum VersionState { NOT_IN_APP, FILE_GONE, UNSUPPORTED, SUPPORTED_OTHER, RECOMMENDED, UNKNOWN }
     private static final Pattern HEX16 = Pattern.compile("(?<![0-9A-Fa-f])([0-9A-Fa-f]{16})(?![0-9A-Fa-f])");
     private static final Set<String> EXT = new HashSet<>(Arrays.asList(".nsp", ".xci", ".nsz", ".xcz", ".nup"));   // .nsz / .xcz: compressed with nsz (issue #149)
+    /** Prefix of the probe cache keys: a new value when the importer's probe gives a different answer for the same file (the 64-title cap was removed;
+     *  an unreadable title is now left out instead of failing the file), so results kept by an older build are not used */
+    private static final String PROBE_CACHE = "p2|";
 
     /** One title inside a file or folder: a base, an update or a DLC */
     static final class Source {
@@ -399,7 +402,7 @@ final class LibraryScanner {
             }
             return out;
         }
-        String key = f.getPath() + "|" + f.length() + "|" + f.lastModified();
+        String key = PROBE_CACHE + f.getPath() + "|" + f.length() + "|" + f.lastModified();
         JSONArray a = cache.get(key);
         if (a == null && importer.available() && ImporterPort.ensureKeys(ctx)) {
             String json = importer.probe(f.getPath());
@@ -548,7 +551,7 @@ final class LibraryScanner {
         if (!f.isFile()) return;
         try {
             JSONObject o = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
-            for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) { String k = it.next(); JSONArray a = o.optJSONArray(k); if (a != null) cache.put(k, a); }
+            for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) { String k = it.next(); JSONArray a = o.optJSONArray(k); if (a != null && k.startsWith(PROBE_CACHE)) cache.put(k, a); }
         } catch (Exception e) { Log.w("peanuts", "library cache: " + e); }
     }
 
@@ -556,7 +559,7 @@ final class LibraryScanner {
         if (!cacheDirty) return;
         try {
             JSONObject o = new JSONObject();
-            for (Map.Entry<String, JSONArray> e : cache.entrySet()) if (new File(e.getKey().substring(0, e.getKey().indexOf('|'))).isFile()) o.put(e.getKey(), e.getValue());   // entries of files that are gone fall out
+            for (Map.Entry<String, JSONArray> e : cache.entrySet()) { String k = e.getKey().substring(PROBE_CACHE.length()); if (new File(k.substring(0, k.indexOf('|'))).isFile()) o.put(e.getKey(), e.getValue()); }   // entries of files that are gone fall out
             // a temp file of its own, then a rename over the cache: a scanner reading at the same time, another one saving, or a kill mid-write never sees half a file
             File tmp = File.createTempFile("library-cache", ".tmp", ctx.getFilesDir());
             try {
