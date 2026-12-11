@@ -111,6 +111,7 @@ final class Ui {
         t.setLetterSpacing(0.08f);
         t.setPadding(dp(c, 4), 0, 0, 0);
         t.setAccessibilityHeading(true);
+        t.setTag(s.toString());   // the heading as the app wrote it, whatever the chosen language shows (SettingsPage)
         return t;
     }
 
@@ -571,6 +572,7 @@ final class Ui {
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(dp(c, 12), 0, dp(c, 8), 0);
             this.title = text(c, title, 15, R.color.bn_text, 600);
+            this.title.setTag(title);   // the row's name as the app wrote it, whatever the chosen language shows (SettingsPage)
             this.title.setMaxLines(3);   // one line at the normal font scale (titles are kept short); a large font scale wraps it rather than cut it
             this.title.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(this.title);

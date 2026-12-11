@@ -126,7 +126,7 @@ final class LibraryFolders {
     }
 
     private static String titleOf(View row) {
-        return String.valueOf(((TextView) ((LinearLayout) ((LinearLayout) row).getChildAt(1)).getChildAt(0)).getText());
+        return SettingsPage.name((TextView) ((LinearLayout) ((LinearLayout) row).getChildAt(1)).getChildAt(0));
     }
 
     // ---- Add folder ----

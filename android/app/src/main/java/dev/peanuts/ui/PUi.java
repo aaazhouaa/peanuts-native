@@ -155,6 +155,7 @@ public final class PUi {
         t.setLetterSpacing(0.08f);
         t.setPadding(dp(c, 4), 0, 0, 0);
         t.setAccessibilityHeading(true);
+        t.setTag(s.toString());   // the heading as the app wrote it, whatever the chosen language shows (SettingsPage)
         return t;
     }
 
@@ -576,6 +577,7 @@ public final class PUi {
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(dp(c, 14), 0, dp(c, 8), 0);
             TextView t = text(c, title, 16, R.color.bn_text, 600);
+            t.setTag(title);   // the row's name as the app wrote it, whatever the chosen language shows (SettingsPage)
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(t);

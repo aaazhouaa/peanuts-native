@@ -24,9 +24,10 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nxnative.android.R;
-import dev.nxnative.android.TrText;
+import dev.nxnative.android.Tr;
 import dev.nxnative.android.TrEdit;
 import dev.nxnative.android.TrImage;
+import dev.nxnative.android.TrText;
 
 /**
  * Settings in ten sections (SettingsSections) instead of one long page. Upstream's MainActivity.buildSettings builds its rows as before; its last line
@@ -524,7 +525,7 @@ public final class SettingsPage {
         String heading = null;
         for (int i = 0; i < content.getChildCount(); i++) {
             View v = content.getChildAt(i);
-            if (v instanceof TextView && v.isAccessibilityHeading()) { heading = String.valueOf(((TextView) v).getText()).trim(); continue; }
+            if (v instanceof TextView && v.isAccessibilityHeading()) { heading = name((TextView) v); continue; }
             if (!(v instanceof LinearLayout) || ((LinearLayout) v).getOrientation() != LinearLayout.VERTICAL) continue;   // the header (a row), the hint line
             LinearLayout card = (LinearLayout) v;
             List<View> kids = new ArrayList<>();
@@ -543,14 +544,24 @@ public final class SettingsPage {
         return out;
     }
 
-    /** The title of a settings row (Ui.Setting / PUi.Setting: its tile, or Controllers' drawing in its place, then a column whose first line is the title), else null */
+    /**
+     * The title of a settings row (Ui.Setting / PUi.Setting: its tile, or Controllers' drawing in its place, then a column whose first line is the title),
+     * else null. The name the app gave the row, in English: the sections' table and Advanced's place rows by it, never by the text the chosen language shows
+     */
     static String title(View v) {
         if (!(v instanceof LinearLayout) || ((LinearLayout) v).getOrientation() != LinearLayout.HORIZONTAL) return null;
         LinearLayout r = (LinearLayout) v;
         if (r.getChildCount() < 2 || !(r.getChildAt(0) instanceof TextView || r.getChildAt(0) instanceof dev.peanuts.controllers.PadView) || !(r.getChildAt(1) instanceof LinearLayout)) return null;
         LinearLayout col = (LinearLayout) r.getChildAt(1);
         if (col.getOrientation() != LinearLayout.VERTICAL || col.getChildCount() == 0 || !(col.getChildAt(0) instanceof TextView)) return null;
-        return String.valueOf(((TextView) col.getChildAt(0)).getText()).trim();
+        return name((TextView) col.getChildAt(0));
+    }
+
+    /** The name the app gave a row or a heading, in English: Ui.section/PUi.section and Ui.Setting/PUi.Setting keep it in the text view's tag, so the
+     *  name stays the same in every language even when the view shows another text; read off the view for one built without the tag */
+    static String name(TextView t) {
+        Object tag = t.getTag();
+        return String.valueOf(tag instanceof CharSequence ? tag : TrText.original(t)).trim();
     }
 
     /**
@@ -587,7 +598,7 @@ public final class SettingsPage {
         if (x == null) return null;
         TextView v = value(row);
         android.widget.Switch sw = toggle(row);
-        String i = SettingsSections.icon(x.place, x.title, v != null ? v.getText() : null, sw != null ? sw.isChecked() : null);
+        String i = SettingsSections.icon(x.place, x.title, v != null ? TrText.original(v) : null, sw != null ? sw.isChecked() : null);
         return i != null ? i : icon(x.place.section);
     }
 
@@ -730,7 +741,7 @@ public final class SettingsPage {
         ScrollView sv = (ScrollView) pane.getParent();
         for (int i = 0; i < page.getChildCount(); i++) {
             View v = page.getChildAt(i);
-            if (v instanceof TextView && v.isAccessibilityHeading() && group.equalsIgnoreCase(String.valueOf(((TextView) v).getText()).trim())) {
+            if (v instanceof TextView && v.isAccessibilityHeading() && group.equalsIgnoreCase(name((TextView) v))) {
                 sv.post(() -> {
                     android.graphics.Rect r = new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight());
                     sv.offsetDescendantRectToMyCoords(v, r);
@@ -1209,8 +1220,8 @@ public final class SettingsPage {
                     if (x == null || r.getVisibility() != View.VISIBLE) continue;
                     TextView v = value(r);
                     rows.add(r);
-                    titles.add(x.title);
-                    texts.add(SettingsSearch.text(x.title, s.label, SettingsSections.MORE.equals(x.place.group) ? null : x.place.group, v == null ? null : v.getText()));
+                    titles.add(String.valueOf(Tr.t(x.title)));   // ranked by the title it shows: what it does is still SettingsHelp's, by the app's own title
+                    texts.add(SettingsSearch.text(x.title, s.label, SettingsSections.MORE.equals(x.place.group) ? null : x.place.group, v == null ? null : v.getText()) + " " + Tr.t(x.title));
                 }
             }
         }
