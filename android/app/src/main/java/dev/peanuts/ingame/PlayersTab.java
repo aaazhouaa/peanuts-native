@@ -35,6 +35,9 @@ import dev.peanuts.local.RoomBrowser;
 import dev.peanuts.local.RoomCode;
 import dev.peanuts.local.RoomCompat;
 import dev.peanuts.local.RoomState;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrDialog;
 
 /**
  * Peanuts Local: the quick menu's Players tab (DESIGN 6.4, CONTRACT C7). Who is in the room: the host first and marked Host, this device's own row
@@ -208,7 +211,7 @@ public final class PlayersTab extends LinearLayout {
                 t.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
                 add(t);
             }
-            TextView n = new TextView(c);   // a note as SidePanel.note makes it (PanelPolish gives it the panel's note look)
+            TextView n = new TrText(c);   // a note as SidePanel.note makes it (PanelPolish gives it the panel's note look)
             n.setText(PlayersList.note(r));
             n.setTextSize(12);
             n.setTextColor(android.graphics.Color.LTGRAY);
@@ -308,7 +311,7 @@ public final class PlayersTab extends LinearLayout {
      * confirm presses what has the focus (on the field: the keyboard), back cancels; the keyboard's Go is Join
      */
     private void askCode(Context c) {
-        EditText in = new EditText(c);
+        EditText in = new TrEdit(c);
         in.setHint(LocalText.CODE_FIELD);
         in.setSingleLine(true);
         in.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);   // a room code: no names or passwords offered over it
@@ -317,7 +320,7 @@ public final class PlayersTab extends LinearLayout {
         FrameLayout pad = new FrameLayout(c);
         pad.setPadding(Look.dp(c, 20), Look.dp(c, 4), Look.dp(c, 20), 0);
         pad.addView(in);
-        AlertDialog d = new AlertDialog.Builder(c)
+        AlertDialog d = new TrDialog(c)
                 .setTitle(LocalText.CODE_BUTTON)
                 .setView(pad)
                 .setPositiveButton(LocalText.JOIN_BUTTON, (x, w) -> typed(in.getText().toString()))
@@ -405,7 +408,7 @@ public final class PlayersTab extends LinearLayout {
     // ---- Views in the panel's look (Look; ModsTab's rows) ----
 
     private TextView text(Context c, String s, float sp, int color, boolean medium) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

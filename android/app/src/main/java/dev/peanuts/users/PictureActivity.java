@@ -25,6 +25,7 @@ import dev.peanuts.mii.MiiStore;
 import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.UiPort;
+import dev.nxnative.android.TrImage;
 
 /**
  * A user's profile picture (Settings › Users › Change picture): one of the player's Miis, drawn from the firmware's parts, or one of the firmware's own pictures,
@@ -168,7 +169,7 @@ public final class PictureActivity extends Activity {
         c.setBackground(PUi.ripple(this, d));
         c.setFocusable(true);
         c.setClickable(true);
-        ImageView plus = new ImageView(this);
+        ImageView plus = new TrImage(this);
         plus.setImageDrawable(PUi.icon(this, R.drawable.ic_add, R.color.bn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(this, 26), PUi.dp(this, 26)));
         TextView t = PUi.text(this, "New Mii", 13, R.color.bn_text_2, 600);

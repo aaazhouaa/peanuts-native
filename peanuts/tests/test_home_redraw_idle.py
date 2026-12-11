@@ -1,5 +1,5 @@
-"""Home while nobody uses it (dev.peanuts.ui.Ambient; on the JVM with android/app/src/jvmtest's AmbientJvmTest, skipped without a JDK): the drifting
-background on both screens (BananaBackgroundView, Classic's peanuts and the moving themes) and the glass that follows it (Glass.watch) drew a frame many
+"""Home while nobody uses it (dev.peanuts.ui.Ambient; on the JVM with android/app/src/jvmtest's AmbientJvmTest, skipped without a JDK): the theme's
+background on both screens (BananaBackgroundView: the moving themes) and the glass that follows it (Glass.watch) drew a frame many
 times a second forever. Home's two backgrounds now stand still 15 s after the last touch, key, stick or focus change and move again on the next input,
 from where they stopped; they still stop while Home is paused (a game runs) and under reduced motion. The checks below read the sources: what must stay
 wired for that."""
@@ -79,9 +79,9 @@ class Ambient(unittest.TestCase):
     def test_goes_on_where_it_stopped(self):
         flow = read(UI / 'BackgroundFlow.java')
         self.assertIn('return Ambient.gated(v) ? Ambient.clock(now) : now;', flow)
-        self.assertIn('phase = ms(v) / 1000.0;', method(flow, 'public static double[] drift('))
-        self.assertIn('phase = AnimationUtils.currentAnimationTimeMillis() / 1000.0;', method(flow, 'private static double[] clocked('),
-                      'the clock views keep the plain clock: Home\'s layer and the game\'s start screen line up across processes')
+        view = method(read(BANANA / 'BananaBackgroundView.java'), 'private boolean running() {')
+        self.assertIn('(!idleStops || dev.peanuts.ui.Ambient.awake(SystemClock.uptimeMillis()))', view,
+                      'the view itself stops after the idle time, and the next input wakes it (no drift is left to gate)')
         self.assertIn('double t = BackgroundFlow.ms(v) / 1000.0;', method(read(UI / 'Backdrop.java'), 'public static boolean draw(View v, Canvas c) {'))
 
     def test_glass_follows_only_a_moving_background(self):

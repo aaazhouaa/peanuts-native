@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import dev.peanuts.ctl.PcLink;
 import dev.peanuts.ctl.PcWatch;
+import dev.nxnative.android.TrImage;
 
 /**
  * What the PC does for this device and what it can bring (peanuts-docs/development/CONTROL.md, "A file from the PC"), while the PC's pc.json counts (PcWatch.now):
@@ -55,7 +56,7 @@ final class PcBar {
         LinearLayout line = PUi.row(c);
         android.graphics.drawable.Drawable d = Icons.get(c, "link", Icons.Ink.NORMAL);   // null in a build without the Peanuts icons
         if (d != null) {
-            android.widget.ImageView icon = new android.widget.ImageView(c);
+            android.widget.ImageView icon = new TrImage(c);
             icon.setImageDrawable(d);
             line.addView(icon, new LinearLayout.LayoutParams(PUi.dp(c, 24), PUi.dp(c, 24)));
         }

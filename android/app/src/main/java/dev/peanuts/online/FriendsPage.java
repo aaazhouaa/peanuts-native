@@ -27,6 +27,8 @@ import dev.peanuts.local.LocalPage;
 import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Toasts;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 
 /**
  * A user's friends on Nextendo (Settings › Users › the Online account › Friends; one friend list for every game, the site and the apps). First the
@@ -137,7 +139,7 @@ final class FriendsPage {
                 r.setGravity(Gravity.CENTER_VERTICAL);
                 r.setMinimumHeight(PUi.dp(c, 52));
                 r.setPadding(PUi.dp(c, 24), PUi.dp(c, 8), PUi.dp(c, 24), PUi.dp(c, 8));
-                android.widget.ImageView ic = new android.widget.ImageView(c);
+                android.widget.ImageView ic = new TrImage(c);
                 ic.setImageDrawable(dev.peanuts.ui.Icons.get(c, icons[i], dev.peanuts.ui.Icons.Ink.NORMAL));
                 ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 r.addView(ic, new LinearLayout.LayoutParams(PUi.dp(c, 24), PUi.dp(c, 24)));
@@ -252,7 +254,7 @@ final class FriendsPage {
 
     /** Add a friend: the friend's code (with or without its dashes), then the question before the request goes */
     private static void addFriend(Activity a, LinearLayout body, String uid, Runnable again) {
-        EditText f = new EditText(a);
+        EditText f = new TrEdit(a);
         f.setSingleLine(true);
         f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         f.setImeOptions(EditorInfo.IME_ACTION_DONE);
@@ -360,7 +362,7 @@ final class FriendsPage {
         if (x.favorite) {   // a favorite: the star left of the name
             LinearLayout top = PUi.row(c);
             top.setGravity(Gravity.CENTER_VERTICAL);
-            android.widget.ImageView star = new android.widget.ImageView(c);
+            android.widget.ImageView star = new TrImage(c);
             star.setImageDrawable(dev.peanuts.ui.Icons.get(c, "star", dev.peanuts.ui.Icons.Ink.NORMAL));
             star.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(PUi.dp(c, 18), PUi.dp(c, 18));

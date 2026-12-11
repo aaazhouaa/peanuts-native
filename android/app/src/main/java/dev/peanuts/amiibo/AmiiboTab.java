@@ -32,6 +32,11 @@ import java.util.Set;
 import dev.peanuts.PeanutsPrefs;
 import dev.peanuts.ingame.Look;
 import dev.peanuts.mods.ModsTab;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrRadio;
+import dev.nxnative.android.TrImage;
+import dev.nxnative.android.TrToast;
 
 /**
  * The quick menu's amiibo tab (dev.nxnative.android.ModsPanel puts it between Mods and Controls for a game that uses amiibo):
@@ -76,7 +81,7 @@ public final class AmiiboTab {
         status.setPadding(p, Look.dp(a, 10), p, Look.dp(a, 10));
         box.addView(status, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        EditText search = new EditText(a);
+        EditText search = new TrEdit(a);
         search.setSingleLine(true);
         search.setHint("Search all amiibo");
         search.setText(query);
@@ -118,7 +123,7 @@ public final class AmiiboTab {
         String[] words = {"Suggest one of mine", "Only light up this tab", "Place my last one at once"};
         int now = PeanutsPrefs.amiiboWhen(a);
         for (int i = 0; i < words.length; i++) {
-            RadioButton r = new RadioButton(a);
+            RadioButton r = new TrRadio(a);
             r.setId(View.generateViewId());
             r.setText(words[i]);
             r.setTextColor(Look.TEXT);
@@ -170,7 +175,7 @@ public final class AmiiboTab {
         View pic;
         if (o != null && !lit) pic = tile(a, o.id, 40, false);
         else {
-            ImageView ic = new ImageView(a);
+            ImageView ic = new TrImage(a);
             Drawable d = Look.icon(a, "amiibo", lit ? Look.Ink.SELECTED : Look.Ink.REST);
             if (d != null) ic.setImageDrawable(d);
             pic = ic;
@@ -274,7 +279,7 @@ public final class AmiiboTab {
         if (own == null) return;
         dev.peanuts.ui.MenuFeel.select(a.getWindow().getDecorView().findFocus());
         if (AmiiboWatch.status().searching()) AmiiboWatch.place(own);
-        else if (!AmiiboWatch.placeAhead(own)) android.widget.Toast.makeText(a, "This game's build has no amiibo stand yet.", android.widget.Toast.LENGTH_LONG).show();
+        else if (!AmiiboWatch.placeAhead(own)) TrToast.makeText(a, "This game's build has no amiibo stand yet.", android.widget.Toast.LENGTH_LONG).show();
     }
 
     // ---- views in the panel's look ----
@@ -290,7 +295,7 @@ public final class AmiiboTab {
         });
         f.setClipToOutline(true);
         f.setDefaultFocusHighlightEnabled(false);
-        ImageView img = new ImageView(a);
+        ImageView img = new TrImage(a);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         Drawable stand = Look.icon(a, "amiibo", Look.Ink.REST);
         if (stand != null) img.setImageDrawable(new android.graphics.drawable.InsetDrawable(stand, Look.dp(a, sizeDp > 0 && sizeDp < 50 ? 4 : 12)));
@@ -323,7 +328,7 @@ public final class AmiiboTab {
     }
 
     private static TextView text(Activity a, String s, float sp, int color, boolean bold) {
-        TextView t = new TextView(a);
+        TextView t = new TrText(a);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);

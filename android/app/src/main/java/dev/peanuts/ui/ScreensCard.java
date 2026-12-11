@@ -22,6 +22,7 @@ import dev.peanuts.PeanutsPrefs;
 
 import java.util.ArrayList;
 import java.util.List;
+import dev.nxnative.android.TrText;
 
 /**
  * The top of Settings › Screens: a picture of this device and a connected TV, each screen with what it shows while a game plays (DeviceScreens), the
@@ -209,7 +210,7 @@ final class ScreensCard {
             case NO_TV: fill = Color.TRANSPARENT; stroke = text2; ink = text2; break;
             default: fill = PUi.col(c, R.color.bn_card); stroke = PUi.col(c, R.color.bn_card_stroke); ink = text2; break;   // ANDROID
         }
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(b.word);
         t.setTextColor(ink);
         t.setTypeface(PUi.face(700));

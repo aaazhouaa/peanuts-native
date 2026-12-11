@@ -28,6 +28,7 @@ import java.util.List;
 
 import dev.nxnative.android.R;
 import dev.peanuts.update.Updates;
+import dev.nxnative.android.TrImage;
 
 /**
  * A release's notes (GitHubText.parseRelease) as views for UpdatePage: runs of text as GitHubTextStyle draws them, headings TalkBack can jump between, tables as
@@ -160,7 +161,7 @@ final class ReleaseView {
         row.setPadding(PUi.dp(a, 14), PUi.dp(a, 8), PUi.dp(a, 12), PUi.dp(a, 8));
         row.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 14), 0, 0)));
         row.addView(PUi.text(a, b.text, 16, R.color.bn_text, 600), PUi.weight());
-        ImageView arrow = new ImageView(a);
+        ImageView arrow = new TrImage(a);
         arrow.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.bn_accent));
         arrow.setRotation(90);
         arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -219,7 +220,7 @@ final class ReleaseView {
 
     /** A banner as wide as its column; another picture at its own size, never enlarged, at most 320 dp high; its aspect kept */
     private static ImageView image(Activity a, Bitmap b, String alt) {
-        ImageView v = new ImageView(a);
+        ImageView v = new TrImage(a);
         v.setImageBitmap(b);
         v.setAdjustViewBounds(true);
         boolean banner = b.getWidth() >= 2 * b.getHeight() && b.getWidth() >= PUi.dp(a, 280);

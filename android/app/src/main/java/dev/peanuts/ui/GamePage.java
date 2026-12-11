@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrImage;
 
 /**
  * A game's page in areas: the game at the left (its cover, name, version,
@@ -313,7 +314,7 @@ public final class GamePage {
 
     /** The cover's view: rounded, the tint until the icon is read */
     private static ImageView coverView(Context a) {
-        ImageView cover = new ImageView(a);
+        ImageView cover = new TrImage(a);
         cover.setTag(COVER_TAG);
         cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
         float coverR = ThemeParts.radius(a, ThemeParts.Part.COVER, PUi.dp(a, 16));

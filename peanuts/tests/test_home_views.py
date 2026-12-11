@@ -113,7 +113,7 @@ class Library(unittest.TestCase):
 
     def test_settings(self):
         sec = (UI / 'SettingsSections.java').read_text(encoding='utf-8')
-        self.assertIn('new Group("Look", r("Home view", "library"), r("Theme", "contrast")),', sec)
+        self.assertIn('new Group("Look", r("Home view", "library"), r("Theme", "contrast"), r("Language", "language")),', sec)
         lib = (UI / 'LibrarySettings.java').read_text(encoding='utf-8')
         self.assertIn('"Home view"', lib)
         self.assertIn('Library.chooseView(a, LibrarySettings::refreshRows)', lib)

@@ -407,7 +407,7 @@ final class GameSettings {
             TextView act = Ui.text(a, "", 13, R.color.bn_accent, 700);
             act.setPadding(Ui.dp(a, 8), 0, Ui.dp(a, 4), 0);
             head.addView(act);
-            ImageView ch = new ImageView(a);
+            ImageView ch = new TrImage(a);
             ch.setImageDrawable(Ui.icon(a, R.drawable.ic_chevron, R.color.bn_accent));
             ch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             head.addView(ch, new LinearLayout.LayoutParams(Ui.dp(a, 20), Ui.dp(a, 20)));
@@ -551,7 +551,7 @@ final class GameSettings {
                 + "submission (the older behaviour). A DM_NVN_GPU_TS line in env.txt wins.");
         android.widget.RadioGroup rg = new android.widget.RadioGroup(a);
         for (int k = 0; k < labels.length; k++) {
-            android.widget.RadioButton rb = new android.widget.RadioButton(a);
+            android.widget.RadioButton rb = new TrRadio(a);
             rb.setText(labels[k]);
             rb.setId(k + 1);
             rg.addView(rb);
@@ -599,7 +599,7 @@ final class GameSettings {
         box.text(ResPresets.NOTE + " Menus and text follow the window. Sizes marked about are estimates. The 3D pictures are made from your game files when the game is prepared.");
         android.widget.RadioGroup rg = new android.widget.RadioGroup(a);
         for (int k = 0; k <= (simple ? ps.size() - 1 : ps.size()); k++) {   // the tester rows add Advanced after the presets
-            android.widget.RadioButton rb = new android.widget.RadioButton(a);
+            android.widget.RadioButton rb = new TrRadio(a);
             if (k < ps.size()) {
                 ResPresets.Preset p = ps.get(k);
                 boolean missing = p.overlay() && SceneRes.overlay(rows, pd, p.id) == null;
@@ -652,7 +652,7 @@ final class GameSettings {
                   + "Made from your game files when the game is prepared; applies at the next start. A DM_ROMFS_OVERLAY line in env.txt wins.");
         android.widget.RadioGroup rg = new android.widget.RadioGroup(a);
         for (int k = 0; k < labels.length; k++) {
-            android.widget.RadioButton rb = new android.widget.RadioButton(a);
+            android.widget.RadioButton rb = new TrRadio(a);
             rb.setText(labels[k]);
             rb.setId(k + 1);
             rg.addView(rb);
@@ -871,7 +871,7 @@ final class GameSettings {
     }
 
     private static void env(MainActivity a, Game g, Runnable done) {
-        EditText t = new EditText(a);
+        EditText t = new TrEdit(a);
         t.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         t.setMinLines(4);
         t.setTypeface(android.graphics.Typeface.MONOSPACE);

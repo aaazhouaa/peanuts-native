@@ -22,6 +22,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import dev.nxnative.android.TrImage;
 
 /**
  * Every folder the app uses, in one place (issue #546): Settings › Library lists each folder as a row of its own, its kind's name over its path, and an Add
@@ -157,7 +158,7 @@ final class LibraryFolders {
                 ((TextView) ((LinearLayout) s.view.getChildAt(1)).getChildAt(0)).setSingleLine(false);   // the whole path: its end is what tells two folders apart
                 s.view.setClickable(false);
                 s.view.setFocusable(false);
-                ImageView ok = new ImageView(a);
+                ImageView ok = new TrImage(a);
                 ok.setImageDrawable(Icons.get(a, "check", Icons.Ink.NORMAL));
                 ok.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 s.view.addView(ok, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));

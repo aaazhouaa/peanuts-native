@@ -87,7 +87,7 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('mark.h + gap', p, 'the pop-ups do not make room for the mark')
         mark = p[p.index('private static final class Mark'):]
         self.assertNotIn('frame(', mark, 'the mark has no line')
-        self.assertIn('setContentDescription("Weak connection")', p, 'TalkBack says the mark once')
+        self.assertIn('setContentDescription(Tr.t("Weak connection"))', p, 'TalkBack says the mark once, in the chosen language')
 
     def test_launcher_look(self):
         # in the launcher Peanuts' own look (David 2026-12-05: look A, pills that join into one shape, a top size per device; E2-E4 as recommended)

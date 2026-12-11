@@ -22,6 +22,8 @@ import java.util.List;
 
 import dev.peanuts.PeanutsPrefs;
 import dev.peanuts.ingame.Look;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrImage;
 
 /**
  * The Players window: what a game's controller applet shows (JoinState). A card per player the game asks for, in the in-game menus' look: a joined
@@ -292,7 +294,7 @@ public final class JoinScreen extends FrameLayout {
     }
 
     private static ImageView picture(Context c, String art, int tint) {
-        ImageView v = new ImageView(c);
+        ImageView v = new TrImage(c);
         v.setScaleType(ImageView.ScaleType.FIT_CENTER);
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         int id = c.getResources().getIdentifier("pad_" + art, "drawable", c.getPackageName());
@@ -305,7 +307,7 @@ public final class JoinScreen extends FrameLayout {
     }
 
     private static TextView text(Context c, String s, float sp, int colour, boolean bold) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(colour);

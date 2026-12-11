@@ -13,6 +13,8 @@ import android.widget.TextView;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrRadio;
 
 /**
  * PEANUTS: the overlay's preset, style, position, size and bottom-stats choices under Overlay.rows, drawn as the picture's rows are (segmented choices, a size slider). A preset ticks the item switches that Overlay.rows already put
@@ -143,7 +145,7 @@ public final class HudSettings {
     static final int[] SIZES = {75, 100, 125, 150, 200};
 
     private static void size(Context c, LinearLayout box, SharedPreferences p) {
-        TextView label = new TextView(c);
+        TextView label = new TrText(c);
         SeekBar bar = new SeekBar(c);
         bar.setMax(SIZES.length - 1);
         int cur = p.getInt(Hud.SCALE, 100), at = 1;
@@ -194,7 +196,7 @@ public final class HudSettings {
         row.setFocusable(true);
         int pv = Math.round(10 * dp), ph = Math.round(24 * dp);
         row.setPadding(ph, pv, 0, pv);   // indented as the item switches under it
-        TextView name = new TextView(c), val = new TextView(c);
+        TextView name = new TrText(c), val = new TrText(c);
         for (TextView t : new TextView[] {name, val}) { t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textPx); t.setSingleLine(true); }
         name.setTextColor(textColor);
         name.setText("Items");
@@ -216,7 +218,7 @@ public final class HudSettings {
      */
     private static void choice(Context c, LinearLayout box, String title, String[] names, String[] values, Cur cur, Pick pick, int id) {
         if (title != null) {
-            TextView t = new TextView(c);
+            TextView t = new TrText(c);
             t.setText(title);
             box.addView(t);
         }
@@ -224,7 +226,7 @@ public final class HudSettings {
         g.setOrientation(RadioGroup.HORIZONTAL);
         int at = Math.max(0, Arrays.asList(values).indexOf(cur.get()));
         for (int i = 0; i < names.length; i++) {
-            RadioButton b = new RadioButton(c);
+            RadioButton b = new TrRadio(c);
             b.setId(id + i);
             b.setText(names[i]);
             g.addView(b);

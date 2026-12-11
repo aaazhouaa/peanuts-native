@@ -31,6 +31,7 @@ import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.Icons;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
+import dev.nxnative.android.TrSwitch;
 
 /**
  * A game's Mods &amp; Cheats (SPEC-mod-menu.md, Package B 6; David's canvas, page "Mod-Menü"): a page in place of the game's page (GameSettings.build's PEANUTS
@@ -567,7 +568,7 @@ public final class CheatsPage {
         chips(a, chips, b, c);
         col.addView(chips);
         row.addView(col, PUi.weight());
-        Switch sw = new Switch(a);
+        Switch sw = new TrSwitch(a);
         sw.setChecked(can && m.on.contains(key));
         sw.setEnabled(can);
         sw.setFocusable(false);   // the row is the stop: A on it switches

@@ -33,6 +33,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import dev.peanuts.ingame.Look;
+import dev.nxnative.android.Tr;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -211,6 +212,10 @@ public final class Popups {
     private static void show(Activity a, PopupQueue.Kind kind, String text, String line, String key, boolean held, boolean game) {
         if (a == null || text == null || text.isEmpty()) return;
         if (Looper.myLooper() != Looper.getMainLooper()) { a.runOnUiThread(() -> show(a, kind, text, line, key, held, game)); return; }
+        showOnMain(a, kind, Tr.t(text), line == null ? null : Tr.t(line), key, held, game);   // the card lays out its own text: the lookup is here (Tr)
+    }
+
+    private static void showOnMain(Activity a, PopupQueue.Kind kind, String text, String line, String key, boolean held, boolean game) {
         Screen s = game ? screen(a) : null;
         if (game && s == null) return;
         int ms = SECONDS[pick(a, "popups_time", SECONDS.length, 1)] * 1000;
@@ -419,7 +424,7 @@ public final class Popups {
                 layer.addView(m, lp);
                 layer.bringToFront();
                 m.animate().translationY(0).setDuration(PopupQueue.MOVE_MS).setInterpolator(OUT);
-                m.post(() -> m.setContentDescription("Weak connection"));
+                m.post(() -> m.setContentDescription(Tr.t("Weak connection")));
             } else {
                 Mark m = mark;
                 mark = null;

@@ -14,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrToast;
 
 /**
  * The app's short notes ("Details copied", "Removed ..."): every screen calls Toasts.makeText(context, text, Toast.LENGTH_SHORT or LONG).show() where it
@@ -51,7 +52,7 @@ public final class Toasts {
     static void show(Context c, CharSequence text, int duration) {
         boolean main = Looper.myLooper() == Looper.getMainLooper();
         Activity a = main ? Themes.resumed() : null;
-        if (a == null || a.isFinishing() || a.isDestroyed() || !ThemeParts.glassNotes(a)) { Toast.makeText(c, text, duration).show(); return; }
+        if (a == null || a.isFinishing() || a.isDestroyed() || !ThemeParts.glassNotes(a)) { TrToast.makeText(c, text, duration).show(); return; }
         note(a, text, duration == Toast.LENGTH_LONG ? 3500 : 2000);
     }
 
@@ -67,7 +68,7 @@ public final class Toasts {
         Dialog d = new Dialog(a, style(a, "PeanutsNoteWindow"));
         d.setOwnerActivity(a);
         Window w = d.getWindow();
-        if (w == null) { Toast.makeText(a, text, ms > 2000 ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show(); return; }
+        if (w == null) { TrToast.makeText(a, text, ms > 2000 ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show(); return; }
         w.requestFeature(Window.FEATURE_NO_TITLE);
         TextView t = PUi.text(a, text, 15, R.color.bn_text, 600);
         t.setMaxLines(3);
@@ -91,7 +92,7 @@ public final class Toasts {
         lp.setTitle("Peanuts note");
         w.setAttributes(lp);
         d.setCancelable(false);
-        try { d.show(); } catch (RuntimeException e) { Toast.makeText(a, text, ms > 2000 ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show(); return; }
+        try { d.show(); } catch (RuntimeException e) { TrToast.makeText(a, text, ms > 2000 ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show(); return; }
         showing = d;
         words = t;
         t.announceForAccessibility(text);

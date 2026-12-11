@@ -18,6 +18,7 @@ import dev.nxnative.android.R;
 import dev.peanuts.mii.MiiGl;
 import dev.peanuts.mii.MiiStore;
 import dev.peanuts.ui.PUi;
+import dev.nxnative.android.TrImage;
 
 /**
  * A user's picture in a rounded box of its background colour: the Mii it shows (drawn from the firmware's parts), a firmware picture, or the name's first letter
@@ -41,7 +42,7 @@ public final class UserFace {
         letter.setIncludeFontPadding(false);
         letter.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         f.addView(letter, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        ImageView img = new ImageView(c);
+        ImageView img = new TrImage(c);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         f.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));

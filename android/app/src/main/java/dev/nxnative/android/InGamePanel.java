@@ -595,7 +595,7 @@ public final class InGamePanel {
     private static void shareLog(Activity a, String id, String name) {
         dev.peanuts.ui.BuildLogUi.shareLog(a, id, name, null, () -> {
             File log = newestRun(a, id);
-            if (log == null) { android.widget.Toast.makeText(a, "No log of this game yet.", android.widget.Toast.LENGTH_LONG).show(); return; }
+            if (log == null) { TrToast.makeText(a, "No log of this game yet.", android.widget.Toast.LENGTH_LONG).show(); return; }
             Uri uri = LogProvider.uri(log);
             Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "nxnative log " + log.getName());
             send.setClipData(ClipData.newRawUri(log.getName(), uri));
@@ -741,7 +741,7 @@ public final class InGamePanel {
             View v = box.getChildAt(i);
             if (v instanceof TextView && !(v instanceof android.widget.CompoundButton) && "This game".contentEquals(((TextView) v).getText())) { at = i; break; }
         }
-        android.widget.CheckBox vib = new android.widget.CheckBox(c), snd = new android.widget.CheckBox(c);
+        android.widget.CheckBox vib = new TrCheck(c), snd = new TrCheck(c);
         vib.setText("Vibrate on each step");
         vib.setChecked(dev.peanuts.ui.MenuFeel.haptics(c));
         vib.setOnCheckedChangeListener((b, on) -> { dev.peanuts.ui.MenuFeel.haptics(c, on); if (on) dev.peanuts.ui.MenuFeel.select(b); });
@@ -755,7 +755,7 @@ public final class InGamePanel {
     }
 
     private static TextView head(SidePanel p, String s) {
-        TextView h = new TextView(p.getContext());
+        TextView h = new TrText(p.getContext());
         h.setText(s);
         h.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         h.setTextSize(15);
@@ -980,7 +980,7 @@ public final class InGamePanel {
         int[] ids = new int[names.length];
         for (int i = 0; i < names.length; i++) {
             if (i == dev.peanuts.PeanutsPrefs.LAYOUT_BOTTOM && !second) continue;
-            android.widget.RadioButton b = new android.widget.RadioButton(a);
+            android.widget.RadioButton b = new TrRadio(a);
             ids[i] = View.generateViewId();
             b.setId(ids[i]);
             b.setText(names[i]);
@@ -990,7 +990,7 @@ public final class InGamePanel {
         if (now == dev.peanuts.PeanutsPrefs.LAYOUT_BOTTOM && !second) now = dev.peanuts.PeanutsPrefs.LAYOUT_RIGHT;
         g.check(ids[now]);
         box.addView(g);
-        TextView n = new TextView(a);
+        TextView n = new TrText(a);
         n.setText(notes[now]);
         n.setTextSize(12);
         n.setTextColor(android.graphics.Color.LTGRAY);

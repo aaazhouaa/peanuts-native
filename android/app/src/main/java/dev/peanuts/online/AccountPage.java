@@ -30,6 +30,8 @@ import dev.peanuts.users.UserFace;
 import dev.peanuts.users.UserPictures;
 import dev.peanuts.users.UsersPage;
 import dev.peanuts.users.UsersPort;
+import dev.nxnative.android.TrSwitch;
+import dev.nxnative.android.TrImage;
 
 /**
  * A connected user's Online account, a page of its own (Settings › Users › the user's Online account), as chosen on the design canvas ("passport with
@@ -254,7 +256,7 @@ final class AccountPage {
         LinearLayout h = PUi.row(c);
         h.setGravity(Gravity.CENTER_VERTICAL);
         h.setPadding(PUi.dp(c, 4), 0, 0, 0);
-        ImageView i = new ImageView(c);
+        ImageView i = new TrImage(c);
         i.setImageDrawable(Icons.get(c, icon, Icons.Ink.NORMAL));
         i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         h.addView(i, new LinearLayout.LayoutParams(PUi.dp(c, 18), PUi.dp(c, 18)));
@@ -291,7 +293,7 @@ final class AccountPage {
 
     /** A line that opens something: the chevron, the row's touch, the D-pad's stop */
     private static void opens(Context c, View row, View.OnClickListener click) {
-        ImageView chevron = new ImageView(c);
+        ImageView chevron = new TrImage(c);
         chevron.setImageDrawable(PUi.icon(c, R.drawable.ic_chevron, R.color.bn_text_2));
         chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(PUi.dp(c, 18), PUi.dp(c, 18));
@@ -311,7 +313,7 @@ final class AccountPage {
         r.setMinimumHeight(PUi.dp(c, 38));
         r.setPadding(PUi.dp(c, 14), PUi.dp(c, 2), PUi.dp(c, 8), PUi.dp(c, 2));
         r.addView(PUi.text(c, label, 15, R.color.bn_text, 600), PUi.weight());
-        Switch s = new Switch(c);
+        Switch s = new TrSwitch(c);
         s.setChecked(on);
         s.setClickable(false);   // the line takes the press
         s.setFocusable(false);

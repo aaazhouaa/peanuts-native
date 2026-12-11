@@ -27,6 +27,7 @@ import dev.nxnative.android.R;
 import dev.peanuts.update.Offer;
 import dev.peanuts.update.Problem;
 import dev.peanuts.update.Updates;
+import dev.nxnative.android.TrToast;
 
 /**
  * The app's update (Updates' state) as a page: the version, what it downloads and where it stands at the left, its notes at the right; on a phone held upright
@@ -90,7 +91,7 @@ public final class UpdatePage extends Activity {
         try { build(); }
         catch (RuntimeException | LinkageError e) {   // the page comes at a start: nothing in it may close the app
             Log.e(TAG, "the update page did not open", e);
-            android.widget.Toast.makeText(this, "The update page could not be shown. The newest version is on the project's releases page.", android.widget.Toast.LENGTH_LONG).show();
+            TrToast.makeText(this, "The update page could not be shown. The newest version is on the project's releases page.", android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
         }

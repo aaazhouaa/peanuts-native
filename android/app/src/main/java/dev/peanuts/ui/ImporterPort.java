@@ -18,6 +18,8 @@ public interface ImporterPort {
     boolean available();
     int keys(String prodKeysPath);
     String probe(String file);
+    /** The NACP language index probe names titles in (Nacp.LANGUAGES); -1: the first language with a title */
+    void nameLanguage(int index);
     int icon(String file, String titleId, String outPng);
     int firmwareFonts(String firmwareDir, String outDir);
     String lastError();
@@ -55,6 +57,7 @@ public interface ImporterPort {
         @Override public boolean available() { return false; }
         @Override public int keys(String p) { return -1; }
         @Override public String probe(String f) { return null; }
+        @Override public void nameLanguage(int i) {}
         @Override public int icon(String f, String t, String o) { return -1; }
         @Override public int firmwareFonts(String d, String o) { return -1; }
         @Override public String lastError() { return "importer not available in this build"; }
@@ -63,6 +66,7 @@ public interface ImporterPort {
     /** dev.peanuts.importer.Native through reflection */
     final class Reflective implements ImporterPort {
         private final Method keys, probe, icon, fonts, lastError;
+        private final Method nameLang;
         private volatile String err = "";
 
         Reflective(Class<?> k) throws NoSuchMethodException {
@@ -71,11 +75,19 @@ public interface ImporterPort {
             icon = k.getMethod("icon", String.class, String.class, String.class);
             fonts = k.getMethod("firmwareFonts", String.class, String.class);
             lastError = k.getMethod("lastError");
+            Method l;
+            try { l = k.getMethod("nameLanguage", int.class); } catch (NoSuchMethodException e) { l = null; }
+            nameLang = l;
         }
 
         @Override public boolean available() { return true; }
         @Override public int keys(String p) { return callInt(keys, p); }
-        @Override public String probe(String f) { Object o = call(probe, f); return o == null ? null : o.toString(); }
+        @Override public String probe(String f) {
+            Object o = call(probe, f);
+            if (nameLang != null) call(nameLang, -1);   // the next writer names its .nup's title in the first language, as before
+            return o == null ? null : o.toString();
+        }
+        @Override public void nameLanguage(int i) { if (nameLang != null) call(nameLang, i); }
         @Override public int icon(String f, String t, String o) { return callInt(icon, f, t, o); }
         @Override public int firmwareFonts(String d, String o) { return callInt(fonts, d, o); }
         @Override public String lastError() {

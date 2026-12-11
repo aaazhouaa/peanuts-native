@@ -9,6 +9,7 @@ import android.content.res.Resources;
 import android.os.Bundle;
 
 import dev.peanuts.PeanutsPrefs;
+import dev.nxnative.android.TrImage;
 
 /**
  * The app's themes (Settings › App › Look › Theme): the background, the colours and the components' look ({@link ThemeParts}). Games never change.
@@ -143,7 +144,7 @@ public final class Themes {
     public static android.widget.ImageView badge(Context c, int sizeDp) {
         int id = markOf(c);
         if (id == 0) return PUi.badge(c, sizeDp);
-        android.widget.ImageView v = new android.widget.ImageView(c);
+        android.widget.ImageView v = new TrImage(c);
         v.setImageDrawable(c.getDrawable(id));
         v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         v.setLayoutParams(new android.widget.LinearLayout.LayoutParams(PUi.dp(c, sizeDp), PUi.dp(c, sizeDp)));

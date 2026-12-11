@@ -25,6 +25,7 @@ import dev.peanuts.ui.PUi;
 import dev.peanuts.users.Bottom;
 import dev.peanuts.users.TileGrid;
 import dev.peanuts.users.UserPictures;
+import dev.nxnative.android.TrImage;
 
 /**
  * Settings › Users › Miis: the player's own Miis, which games list as the console's (MiiStore writes files/mii/database.bin, the host reads it as DM_MII_DB), shared
@@ -125,7 +126,7 @@ public final class MiiActivity extends Activity {
         f.setBackground(PUi.round(0xff000000 | UserPictures.BACKGROUNDS[tone(m.get("favorite_color"))], PUi.dp(c, radiusDp), 0, 0));
         f.setClipToOutline(true);
         f.setLayoutParams(new ViewGroup.LayoutParams(wide ? ViewGroup.LayoutParams.MATCH_PARENT : PUi.dp(c, heightDp), PUi.dp(c, heightDp)));
-        ImageView img = new ImageView(c);
+        ImageView img = new TrImage(c);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         f.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (MiiGl.available(c)) MiiGl.get(c).picture(m, PUi.dp(c, heightDp), 0, b -> { if (b != null) { img.setImageBitmap(b); Feel.appeared(img); } });
@@ -154,7 +155,7 @@ public final class MiiActivity extends Activity {
         c.setBackground(PUi.ripple(this, d));
         c.setFocusable(true);
         c.setClickable(true);
-        ImageView plus = new ImageView(this);
+        ImageView plus = new TrImage(this);
         plus.setImageDrawable(PUi.icon(this, R.drawable.ic_add, R.color.bn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(this, 26), PUi.dp(this, 26)));
         TextView t = PUi.text(this, "New Mii", 13, R.color.bn_text_2, 600);
@@ -175,7 +176,7 @@ public final class MiiActivity extends Activity {
         c.setBackground(PUi.ripple(this, d));
         c.setFocusable(true);
         c.setClickable(true);
-        ImageView icon = new ImageView(this);
+        ImageView icon = new TrImage(this);
         android.graphics.drawable.Drawable dl = dev.peanuts.ui.Icons.get(this, "download", dev.peanuts.ui.Icons.Ink.QUIET);
         icon.setImageDrawable(dl != null ? dl : PUi.icon(this, R.drawable.ic_add, R.color.bn_text_2));
         c.addView(icon, new LinearLayout.LayoutParams(PUi.dp(this, 26), PUi.dp(this, 26)));

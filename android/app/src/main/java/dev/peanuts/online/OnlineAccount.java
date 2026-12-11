@@ -21,6 +21,7 @@ import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
 import dev.peanuts.users.UsersPage;
 import dev.peanuts.users.UsersPort;
+import dev.nxnative.android.TrImage;
 
 /**
  * Settings › Users' side of online play on Nextendo Network (SPEC 3.6): each user's Online account row, the one question after Add a user, Nextendo's notice
@@ -79,7 +80,7 @@ public final class OnlineAccount {
             card.setContentDescription(NextendoText.rowSpoken(s.line, null));
         } else if (s.connected) {   // the whole row opens the account's page, where its settings and Disconnect are
             action = null;
-            android.widget.ImageView chevron = new android.widget.ImageView(a);
+            android.widget.ImageView chevron = new TrImage(a);
             chevron.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.bn_text_2));
             chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             top.addView(chevron, new LinearLayout.LayoutParams(PUi.dp(a, 20), PUi.dp(a, 20)));
@@ -111,7 +112,7 @@ public final class OnlineAccount {
         r.setMinimumHeight(PUi.dp(a, 60));
         r.setPadding(PUi.dp(a, 14), PUi.dp(a, 6), PUi.dp(a, 8), PUi.dp(a, 6));
         r.setBackground(dev.peanuts.ui.ThemeParts.pressable(a, dev.peanuts.ui.ThemeParts.Part.BUTTON, PUi.col(a, R.color.bn_tint), PUi.dp(a, 14), 0, 0));   // as the box's tonal buttons
-        ImageView icon = new ImageView(a);
+        ImageView icon = new TrImage(a);
         icon.setImageDrawable(dev.peanuts.ui.Icons.get(a, "peanuts_online", dev.peanuts.ui.Icons.Ink.NORMAL));
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(icon, new LinearLayout.LayoutParams(PUi.dp(a, 24), PUi.dp(a, 24)));
@@ -134,7 +135,7 @@ public final class OnlineAccount {
             r.addView(cancel, lp);
             r.setContentDescription(NextendoText.rowSpoken(s.line, null));
         } else if (s.connected) {
-            ImageView chevron = new ImageView(a);
+            ImageView chevron = new TrImage(a);
             chevron.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.bn_text_2));
             chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             r.addView(chevron, new LinearLayout.LayoutParams(PUi.dp(a, 20), PUi.dp(a, 20)));

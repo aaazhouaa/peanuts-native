@@ -22,6 +22,8 @@ import android.widget.TextView;
 import dev.nxnative.android.R;
 
 import java.util.function.Consumer;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 
 /**
  * What floats over Home's page, in its frame (MainActivity's page: the bananas, the scrolling column, the status bar's scrim): on a phone held upright the
@@ -78,11 +80,11 @@ final class HomeDock extends FrameLayout {
         field.setPadding(PUi.dp(c, 18), PUi.dp(c, 4), PUi.dp(c, 6), PUi.dp(c, 4));
         field.setBackground(ThemeParts.surface(c, ThemeParts.Part.FIELD, PUi.col(c, R.color.bn_card), PUi.dp(c, 28), PUi.col(c, R.color.bn_banana), PUi.dp(c, 2)));
         field.setElevation(PUi.dp(c, 6));
-        ImageView glass = new ImageView(c);
+        ImageView glass = new TrImage(c);
         glass.setImageDrawable(PUi.icon(c, R.drawable.ic_search, R.color.bn_accent));
         glass.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         field.addView(glass, new LinearLayout.LayoutParams(PUi.dp(c, 24), PUi.dp(c, 24)));
-        edit = new EditText(c);
+        edit = new TrEdit(c);
         edit.setHint("A game's name");
         edit.setSingleLine(true);
         edit.setBackground(null);
@@ -93,7 +95,7 @@ final class HomeDock extends FrameLayout {
         edit.setPadding(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
         LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(0, PUi.dp(c, 52), 1);
         field.addView(edit, ep);
-        ImageView x = new ImageView(c);   // the x: empties the field, and closes it when it is empty
+        ImageView x = new TrImage(c);   // the x: empties the field, and closes it when it is empty
         x.setImageDrawable(CoverMarks.icon(c, "close", PUi.col(c, R.color.bn_text)));
         x.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         x.setPadding(PUi.dp(c, 11), PUi.dp(c, 11), PUi.dp(c, 11), PUi.dp(c, 11));

@@ -25,6 +25,9 @@ import java.util.Locale;
 
 import dev.peanuts.shaders.ShaderWatch;
 import dev.peanuts.ui.GameStats;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrCheck;
+import dev.nxnative.android.TrRadio;
 
 /**
  * The quick menu's Peanuts tab: what only Peanuts does, for the running game. From the top: this session (time, frame rate, power, battery and time left,
@@ -69,7 +72,7 @@ public final class PeanutsTab extends LinearLayout {
         // Battery target (#477)
         addView(head(a, "Battery target", null));
         RadioGroup prof = new RadioGroup(a);
-        for (int i = 0; i < Power.NAMES.length; i++) { RadioButton b = new RadioButton(a); b.setId(7100 + i); b.setText(Power.NAMES[i]); prof.addView(b); }
+        for (int i = 0; i < Power.NAMES.length; i++) { RadioButton b = new TrRadio(a); b.setId(7100 + i); b.setText(Power.NAMES[i]); prof.addView(b); }
         int p = Power.profile(a);
         if (p >= 0) prof.check(7100 + p);
         addView(prof);
@@ -104,7 +107,7 @@ public final class PeanutsTab extends LinearLayout {
             RadioGroup page = new RadioGroup(a);
             String[] pages = {dev.peanuts.PeanutsPrefs.GAMES_STATS, dev.peanuts.PeanutsPrefs.GAMES_COVER, dev.peanuts.PeanutsPrefs.GAMES_OFF};
             String[] names = {"Stats", "Cover", "Off"};
-            for (int i = 0; i < pages.length; i++) { RadioButton b = new RadioButton(a); b.setId(7200 + i); b.setText(names[i]); page.addView(b); }
+            for (int i = 0; i < pages.length; i++) { RadioButton b = new TrRadio(a); b.setId(7200 + i); b.setText(names[i]); page.addView(b); }
             int cur = java.util.Arrays.asList(pages).indexOf(dev.peanuts.ui.GameScreen.page(a));
             page.check(7200 + Math.max(0, cur));
             page.setOnCheckedChangeListener((gr, id) -> dev.peanuts.ui.GameScreen.page(a, pages[id - 7200]));
@@ -114,7 +117,7 @@ public final class PeanutsTab extends LinearLayout {
 
         // Save guard (beta)
         addView(head(a, "Save guard", "Beta"));
-        CheckBox guard = new CheckBox(a);
+        CheckBox guard = new TrCheck(a);
         guard.setText("Back up each time the game saves");
         guard.setChecked(h.guardOn());
         addView(guard);
@@ -126,7 +129,7 @@ public final class PeanutsTab extends LinearLayout {
 
         // Smoother next start (experimental)
         addView(head(a, "Smoother next start", "Experimental"));
-        CheckBox learn = new CheckBox(a);
+        CheckBox learn = new TrCheck(a);
         learn.setText("Learn shaders while playing");
         learn.setChecked(ShaderWatch.on(a, tid));
         addView(learn);
@@ -343,7 +346,7 @@ public final class PeanutsTab extends LinearLayout {
 
     /** A heading as SidePanel.head (bold 15 sp, an 18 dp gap above, no side padding), with a badge after it */
     private static View head(Context c, String s, String badge) {
-        TextView h = new TextView(c);
+        TextView h = new TrText(c);
         h.setText(s);
         h.setTypeface(Typeface.DEFAULT_BOLD);
         h.setTextSize(15);
@@ -353,7 +356,7 @@ public final class PeanutsTab extends LinearLayout {
         row.setOrientation(HORIZONTAL);
         row.setGravity(Gravity.BOTTOM);
         row.addView(h);
-        TextView b = new TextView(c);
+        TextView b = new TrText(c);
         b.setText(badge.toUpperCase(Locale.ROOT));
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -373,7 +376,7 @@ public final class PeanutsTab extends LinearLayout {
 
     /** A note as SidePanel.note (12 sp, light grey) */
     private static TextView note(Context c, String s) {
-        TextView n = new TextView(c);
+        TextView n = new TrText(c);
         n.setText(s);
         n.setTextSize(12);
         n.setTextColor(android.graphics.Color.LTGRAY);
@@ -427,7 +430,7 @@ public final class PeanutsTab extends LinearLayout {
     }
 
     private static TextView text(Context c, float sp, int color, boolean bold) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);

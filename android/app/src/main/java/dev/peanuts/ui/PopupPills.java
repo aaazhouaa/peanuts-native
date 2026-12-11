@@ -23,6 +23,7 @@ import dev.nxnative.android.R;
 
 import java.util.HashMap;
 import java.util.Map;
+import dev.nxnative.android.TrImage;
 
 /**
  * Pop-ups in the launcher (Home, Settings, a game's page): Peanuts' own look instead of the in-game grey. One pill like the dock's bar (bn_card, a
@@ -177,7 +178,7 @@ final class PopupPills {
             mark = CoverMarks.round(a, Math.round(22 * s), PUi.col(a, R.color.bn_leaf), 0, "check", PUi.col(a, R.color.bn_on_leaf));
             mark.setElevation(0);
         } else {
-            ImageView i = new ImageView(a);
+            ImageView i = new TrImage(a);
             i.setImageDrawable(CoverMarks.icon(a, it.kind == PopupQueue.Kind.INFO ? "info" : "warning",
                     PUi.col(a, it.kind == PopupQueue.Kind.INFO ? R.color.bn_accent : R.color.bn_danger)));
             mark = i;

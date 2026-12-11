@@ -36,7 +36,7 @@ final class StepSlider {
         if (left != null || right != null) {
             LinearLayout ends = new LinearLayout(c);
             ends.setOrientation(LinearLayout.HORIZONTAL);
-            TextView l = new TextView(c), r = new TextView(c);
+            TextView l = new TrText(c), r = new TrText(c);
             l.setText(left == null ? "" : left);
             r.setText(right == null ? "" : right);
             l.setTextSize(12);
@@ -60,7 +60,7 @@ final class StepSlider {
         });
         CheckBox def = null;
         if (dflt != null) {
-            def = new CheckBox(c);
+            def = new TrCheck(c);
             def.setText("Default (" + dflt + ")");
             def.setChecked(!own);
             slider.setAlpha(own ? 1f : 0.4f);

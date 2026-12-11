@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrText;
 
 /**
  * The jump by letter (HomeOrder.letters, HomeOrder.jump). By touch: a rail of the letters a long list sorted by name has, at the page's right edge (Grid,
@@ -108,7 +109,7 @@ final class LetterRail extends View {
         TextView b;
         if (old instanceof TextView) b = (TextView) old;
         else {
-            b = new TextView(c);
+            b = new TrText(c);
             b.setTag(TAG + ".bubble");
             b.setGravity(Gravity.CENTER);
             b.setTypeface(PUi.face(800));

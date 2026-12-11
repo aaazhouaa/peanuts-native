@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 
 /**
  * Settings › About: a Segmented at its top right, Overview, Games, Credits and Licenses.
@@ -209,11 +211,11 @@ final class AboutPage {
         LinearLayout f = PUi.row(a);
         f.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 4), 0);
         f.setBackground(PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 999), 0, 0));
-        ImageView glass = new ImageView(a);
+        ImageView glass = new TrImage(a);
         glass.setImageDrawable(PUi.icon(a, R.drawable.ic_search, R.color.bn_accent));
         glass.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         f.addView(glass, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));
-        EditText e = new EditText(a);
+        EditText e = new TrEdit(a);
         e.setHint("Name, short name or title ID");
         e.setText(query);
         e.setSelection(query.length());
@@ -226,7 +228,7 @@ final class AboutPage {
         e.setPadding(PUi.dp(a, 10), 0, PUi.dp(a, 6), 0);
         e.setContentDescription("Search the games");
         f.addView(e, new LinearLayout.LayoutParams(0, PUi.dp(a, 48), 1));
-        ImageView x = new ImageView(a);
+        ImageView x = new TrImage(a);
         x.setImageDrawable(CoverMarks.icon(a, "close", PUi.col(a, R.color.bn_text)));
         x.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         x.setPadding(PUi.dp(a, 10), PUi.dp(a, 10), PUi.dp(a, 10), PUi.dp(a, 10));
@@ -642,7 +644,7 @@ final class AboutPage {
             pp.setMarginEnd(PUi.dp(a, 8));
             r.addView(t, pp);
         }
-        ImageView out = new ImageView(a);
+        ImageView out = new TrImage(a);
         out.setImageDrawable(Icons.get(a, "external", Icons.Ink.QUIET));
         out.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(out, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));

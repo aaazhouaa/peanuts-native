@@ -17,6 +17,7 @@ import dev.peanuts.online.OnlineArea;
 import dev.peanuts.online.OnlineStatus;
 import dev.peanuts.play.OnlineRun;
 import dev.peanuts.play.PlayMode;
+import dev.nxnative.android.TrText;
 
 /**
  * The Players tab's Online card (SPEC 3.1: no second tab), for a game Nextendo knows. In a start that went online: who plays online (the account's Nextendo
@@ -153,7 +154,7 @@ public final class OnlineCard {
     }
 
     private static TextView text(Context c, String s, float sp, int color, boolean medium) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

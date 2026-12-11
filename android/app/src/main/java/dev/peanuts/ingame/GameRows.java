@@ -17,6 +17,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.List;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrImage;
 
 /**
  * The one menu's Game: the game menu's rows inside the one menu (at the right or on the bottom screen), under its
@@ -42,7 +44,7 @@ public final class GameRows extends LinearLayout {
         head.setOrientation(HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(Look.dp(c, 4), 0, Look.dp(c, 4), Look.dp(c, 8));
-        cover = new ImageView(c);
+        cover = new TrImage(c);
         cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
         cover.setBackground(Look.round(Look.CHIP, Look.dp(c, 11)));
         cover.setOutlineProvider(new ViewOutlineProvider() {
@@ -84,7 +86,7 @@ public final class GameRows extends LinearLayout {
     public View footer() { return footer; }
 
     private static TextView text(Context c, float sp, int color, boolean bold) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
@@ -119,7 +121,7 @@ public final class GameRows extends LinearLayout {
         r.setMinimumHeight(rowPx);
         r.setPadding(Look.dp(c, 8), 0, Look.dp(c, 8), 0);
         r.setBackground(Look.round(0, Look.dp(c, 12)));
-        ImageView ic = new ImageView(c);
+        ImageView ic = new TrImage(c);
         Drawable d = Look.icon(c, it.icon(), Look.Ink.MENU);
         if (d != null) ic.setImageDrawable(d);
         ic.setScaleType(ImageView.ScaleType.CENTER);
@@ -137,7 +139,7 @@ public final class GameRows extends LinearLayout {
         r.addView(value);
         it.bind(value);
         if (it.chevron()) {
-            ImageView ch = new ImageView(c);
+            ImageView ch = new TrImage(c);
             Drawable cd = c.getDrawable(dev.nxnative.android.R.drawable.ic_chevron);   // the launcher's own (PUi.Setting.chevron)
             if (cd != null) { cd = cd.mutate(); cd.setTint(Look.QUIET); ch.setImageDrawable(cd); }
             int chs = Look.dp(c, 18);

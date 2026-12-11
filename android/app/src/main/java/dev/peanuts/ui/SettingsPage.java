@@ -24,6 +24,9 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrText;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 
 /**
  * Settings in ten sections (SettingsSections) instead of one long page. Upstream's MainActivity.buildSettings builds its rows as before; its last line
@@ -266,7 +269,7 @@ public final class SettingsPage {
         int p = PUi.dp(a, 16);
         t.setPadding(p, p, p, p);
         t.setBackground(ThemeParts.pressable(a, ThemeParts.Part.CARD, PUi.col(a, R.color.bn_card), PUi.dp(a, 20), PUi.col(a, R.color.bn_card_stroke), PUi.dp(a, 1)));
-        ImageView ic = new ImageView(a);
+        ImageView ic = new TrImage(a);
         ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         ic.setImageDrawable(Icons.get(a, icon(s), Icons.Ink.NORMAL));
         t.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 30), PUi.dp(a, 30)));
@@ -409,7 +412,7 @@ public final class SettingsPage {
                 return f;
             }
         }
-        TextView tile = new TextView(a);
+        TextView tile = new TrText(a);
         tile.setLayoutParams(new LinearLayout.LayoutParams(size, size));
         tile.setBackground(ThemeParts.surface(a, ThemeParts.Part.TILE, PUi.col(a, R.color.bn_tint), PUi.dp(a, 11), 0, 0));
         tile.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -481,7 +484,7 @@ public final class SettingsPage {
 
     /** The chevron of a row that opens a page (PUi.Setting.chevron's) */
     private static ImageView chevron(Activity a) {
-        ImageView ch = new ImageView(a);
+        ImageView ch = new TrImage(a);
         ch.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.bn_text_2));
         ch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         ch.setLayoutParams(new LinearLayout.LayoutParams(PUi.dp(a, 20), PUi.dp(a, 20)));
@@ -762,7 +765,7 @@ public final class SettingsPage {
         e.setMinimumHeight(PUi.dp(a, 34));
         int pad = PUi.dp(a, 10);
         e.setPadding(pad, 0, pad, 0);
-        ImageView ic = new ImageView(a);
+        ImageView ic = new TrImage(a);
         ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         int size = PUi.dp(a, 20);
         e.addView(ic, new LinearLayout.LayoutParams(size, size));
@@ -1146,7 +1149,7 @@ public final class SettingsPage {
     private static void openSearch(Activity a) {
         if (search != null && search.isShowing()) return;
         Sheet.Body box = new Sheet.Body(a);
-        android.widget.EditText q = new android.widget.EditText(a);
+        android.widget.EditText q = new TrEdit(a);
         q.setHint("Search every setting");
         q.setTextSize(15);
         q.setSingleLine(true);

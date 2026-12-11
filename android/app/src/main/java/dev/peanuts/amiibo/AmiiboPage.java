@@ -35,6 +35,8 @@ import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.Icons;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 
 /**
  * The game page's amiibo area (dev.peanuts.ui.GamePage, GameAreas.AMIIBO): the game's amiibo switch first (AmiiboSwitch: amiibo is on only where the
@@ -162,7 +164,7 @@ public final class AmiiboPage {
     }
 
     private static EditText searchField(Activity a) {
-        EditText e = new EditText(a);
+        EditText e = new TrEdit(a);
         e.setSingleLine(true);
         e.setHint("Search all amiibo");
         e.setText(query);
@@ -243,7 +245,7 @@ public final class AmiiboPage {
 
     /** The picture of an amiibo into a card: Peanuts' own card (the stand icon) at once, the picture when it has come (none while the pictures are off) */
     static void picture(Context c, FrameLayout card, String id, int px) {
-        ImageView img = new ImageView(c);
+        ImageView img = new TrImage(c);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int pad = PUi.dp(c, 10);
         img.setPadding(pad, pad, pad, pad);

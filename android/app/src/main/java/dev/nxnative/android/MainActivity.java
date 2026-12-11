@@ -372,6 +372,18 @@ public final class MainActivity extends Activity {
                 .setNegativeButton("Cancel", null).show());
         rot.value(rotationLabel(Prefs.rotationAuto(this)));
         play.addView(rot.view);
+        // The app's own words (Tr): every page is built again in the language picked
+        Ui.Setting lang = new Ui.Setting(this, "🌐", "Language", null).chevron(this);
+        lang.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Language")
+                .setSingleChoiceItems(Prefs.LANGUAGE_NAMES, Prefs.languageIndex(Prefs.language(this)), (d, w) -> {
+                    Prefs.language(this, Prefs.LANGUAGE_VALUES[w]);
+                    TrAssets.install(this);
+                    d.dismiss();
+                    recreate();
+                })
+                .setNegativeButton("Cancel", null).show());
+        lang.value(Prefs.LANGUAGE_NAMES[Prefs.languageIndex(Prefs.language(this))]);
+        play.addView(lang.view);
         // How a controller opens the in-game panel (PadPanel); the panel opens by touch with a swipe in from the right edge or Back
         Ui.Setting padPanel = new Ui.Setting(this, "🎛️", "Controller: in-game panel", null).chevron(this);
         padPanel.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Open the in-game panel with a controller")
@@ -648,7 +660,7 @@ public final class MainActivity extends Activity {
         LinearLayout c = Ui.card(this);
         c.setGravity(Gravity.CENTER_HORIZONTAL);
         c.setPadding(dp(20), dp(28), dp(20), dp(20));
-        ImageView im = new ImageView(this);
+        ImageView im = new TrImage(this);
         im.setImageResource(R.drawable.ic_banana_happy);
         im.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         c.addView(im, new LinearLayout.LayoutParams(dp(80), dp(80)));

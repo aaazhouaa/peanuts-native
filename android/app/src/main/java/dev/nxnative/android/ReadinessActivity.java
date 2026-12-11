@@ -242,7 +242,7 @@ public final class ReadinessActivity extends Activity {
         TextView t = Ui.text(this, x.title, 15, R.color.bn_text, 600);
         t.setPadding(Ui.dp(this, 8), 0, 0, 0);
         top.addView(t, Ui.weight());
-        android.widget.ImageView chev = new android.widget.ImageView(this);   // turned down when closed, up when open
+        android.widget.ImageView chev = new TrImage(this);   // turned down when closed, up when open
         chev.setImageDrawable(Ui.icon(this, R.drawable.ic_chevron, R.color.bn_text_2));
         chev.setRotation(open0 ? -90 : 90);
         chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);

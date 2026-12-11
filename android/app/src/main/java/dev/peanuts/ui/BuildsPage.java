@@ -32,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import dev.nxnative.android.TrImage;
 
 /**
  * The Builds page: everything about building in one place, in Home's place while it is open (MainActivity.build's hook); Back returns to Home
@@ -820,7 +821,7 @@ public final class BuildsPage {
 
     /** The ⋯ at the end of a waiting game's row (its menu: the row's own tap) */
     private static void moreMark(Activity a, LinearLayout row) {
-        android.widget.ImageView m = new android.widget.ImageView(a);
+        android.widget.ImageView m = new TrImage(a);
         m.setImageDrawable(PUi.icon(a, R.drawable.ic_more, R.color.bn_text_2));
         m.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(m, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));

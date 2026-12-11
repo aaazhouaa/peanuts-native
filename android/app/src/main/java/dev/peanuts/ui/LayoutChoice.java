@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import dev.nxnative.android.R;
 import dev.peanuts.PeanutsPrefs;
+import dev.nxnative.android.TrImage;
 
 /**
  * How the in-game menus look, picked once by the player: at the first start after the update, and for a new player at the start after the one that ran the
@@ -142,7 +143,7 @@ public final class LayoutChoice {
         c.setClickable(true);
         c.setDefaultFocusHighlightEnabled(false);
         c.setContentDescription(NAMES[i]);
-        ImageView pic = new ImageView(a);
+        ImageView pic = new TrImage(a);
         int id = a.getResources().getIdentifier(PICTURES[i], "drawable", a.getPackageName());
         if (id != 0) pic.setImageResource(id);
         pic.setScaleType(ImageView.ScaleType.FIT_CENTER);

@@ -20,6 +20,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import dev.peanuts.ingame.Look;
+import dev.nxnative.android.TrText;
 
 /**
  * Arrange screens (the in-game menu, #1013): where the game and its companion sit while they share the screen (CompanionBeside). Two boxes over the game,
@@ -95,7 +96,7 @@ public final class ArrangeScreens extends Dialog {
     }
 
     private static TextView label(Context c, String s, int color, int bg) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextColor(color);
         t.setTextSize(15);

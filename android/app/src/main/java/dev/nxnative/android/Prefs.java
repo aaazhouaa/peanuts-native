@@ -97,6 +97,14 @@ final class Prefs {
     static final String[] ROTATION_NAMES = {"Landscape", "Automatic"};
     static boolean rotationAuto(Context c) { return of(c).getBoolean("rotation_auto", false); }
     static void rotationAuto(Context c, boolean on) { of(c).edit().putBoolean("rotation_auto", on).commit(); }
+    /** Settings › Language: the words the app shows (Tr), "auto" following the phone's language; the change shows at the next start */
+    static final String[] LANGUAGE_VALUES = {"auto", "en", "zh"}, LANGUAGE_NAMES = {"The phone's language", "English", "Chinese"};
+    static String language(Context c) { return of(c).getString("language", "auto"); }
+    static void language(Context c, String v) { of(c).edit().putString("language", v).commit(); }
+    static int languageIndex(String v) {
+        int i = java.util.Arrays.asList(LANGUAGE_VALUES).indexOf(v);
+        return i < 0 ? 0 : i;
+    }
     static final String[] DISPLAY_NAMES = {"Fit (keep aspect)", "Stretch to screen"};
     static boolean stretch(Context c, String titleId) { return of(c).getBoolean(gameKey("stretch", titleId), false); }
     static void stretch(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("stretch", titleId), on).commit(); }

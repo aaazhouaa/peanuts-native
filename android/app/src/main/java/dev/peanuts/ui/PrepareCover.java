@@ -22,6 +22,7 @@ import android.widget.TextView;
 
 import java.io.File;
 import java.util.Locale;
+import dev.nxnative.android.TrImage;
 
 /**
  * The screen over the game while its shaders are prepared before it starts (GameActivity.prewarmTick: the startup prewarm's pipelines, then the shader
@@ -56,7 +57,7 @@ public final class PrepareCover extends FrameLayout {
         int side = PUi.dp(a, 176), nut = PUi.dp(a, icon != null ? 104 : 140), out = PUi.dp(a, 44);
         FrameLayout art = new FrameLayout(a);
         if (icon != null) {
-            ImageView img = new ImageView(a);
+            ImageView img = new TrImage(a);
             img.setImageBitmap(icon);
             img.setScaleType(ImageView.ScaleType.CENTER_CROP);
             final float r = PUi.dp(a, 18);

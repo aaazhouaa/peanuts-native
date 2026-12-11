@@ -26,6 +26,8 @@ import dev.nxnative.android.R;
 import dev.peanuts.mii.MiiStore;
 import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.PUi;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 
 /**
  * Settings › Users as a part of a page: the console's users (up to 8, each with saves of its own), Add a user, the "Who's playing?" setting and the Miis every
@@ -179,7 +181,7 @@ public final class UsersPage {
         c.setBackground(PUi.ripple(a, d));
         c.setFocusable(true);
         c.setClickable(true);
-        ImageView plus = new ImageView(a);
+        ImageView plus = new TrImage(a);
         plus.setImageDrawable(PUi.icon(a, R.drawable.ic_add, R.color.bn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(a, 26), PUi.dp(a, 26)));
         TextView t = PUi.text(a, "Add a user", 13, R.color.bn_text_2, 600);
@@ -253,7 +255,7 @@ public final class UsersPage {
         text.addView(name);
         text.addView(PUi.small(a, meta(u)));
         r.addView(text, PUi.weight());
-        ImageView chevron = new ImageView(a);
+        ImageView chevron = new TrImage(a);
         chevron.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.bn_text_2));
         chevron.setRotation(open ? -90 : 90);
         chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -440,7 +442,7 @@ public final class UsersPage {
      * question at the first host or join while the user is still called "Player" (P6, "Your name in rooms", Save; dev.peanuts.local.PlayTogether)
      */
     public static AlertDialog nameDialog(Activity a, String title, String initial, String line, String ok, java.util.function.Consumer<String> done) {
-        EditText f = new EditText(a);
+        EditText f = new TrEdit(a);
         f.setSingleLine(true);
         f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         f.setImeOptions(EditorInfo.IME_ACTION_DONE);

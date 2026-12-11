@@ -558,14 +558,14 @@ class Parts(unittest.TestCase):
         """Toasts shows a theme's glass note or Android's own Toast, so a screen that called Toast.makeText itself would skip the theme"""
         bad = []
         for f in sorted(APP.glob('*/java/**/*.java')):
-            if f.name in ('Toasts.java',) or 'jvmtest' in f.parts:
+            if f.name in ('Toasts.java', 'TrToast.java') or 'jvmtest' in f.parts:
                 continue
             for n, line in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
                 if re.search(r'(?<![\w.])Toast\.makeText\(', line):
                     bad.append('%s:%d' % (f.relative_to(APP), n))
         self.assertEqual(bad, [])
         toasts = self.src('Toasts.java')
-        self.assertIn('if (a == null || a.isFinishing() || a.isDestroyed() || !ThemeParts.glassNotes(a)) { Toast.makeText(c, text, duration).show(); return; }', toasts)
+        self.assertIn('if (a == null || a.isFinishing() || a.isDestroyed() || !ThemeParts.glassNotes(a)) { TrToast.makeText(c, text, duration).show(); return; }', toasts)
         self.assertIn('w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);', toasts)
         self.assertIn('lp.windowAnimations = style(a, Motion.on() ? "PeanutsNote" : "PeanutsNoteReduced");', toasts)
 

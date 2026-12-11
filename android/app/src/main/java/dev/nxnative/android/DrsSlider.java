@@ -50,7 +50,7 @@ final class DrsSlider {
         });
         CheckBox dflt = null;
         if (dfltLabel != null) {
-            dflt = new CheckBox(c);
+            dflt = new TrCheck(c);
             dflt.setText(dfltLabel);
             dflt.setChecked(!own);
             slider.setAlpha(own ? 1f : 0.4f);

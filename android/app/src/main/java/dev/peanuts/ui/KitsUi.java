@@ -13,6 +13,8 @@ import dev.peanuts.build.KitNotes;
 import dev.peanuts.build.Kits;
 import dev.peanuts.build.KitsAhead;
 import dev.peanuts.build.ModKits;
+import dev.nxnative.android.TrRadio;
+import dev.nxnative.android.TrSwitch;
 
 /**
  * Settings › App › Updates › Build kits (peanuts-docs/development/BUILD-KITS.md): which kits the phone keeps ready ahead (KitsAhead), whether that may use mobile data,
@@ -159,7 +161,7 @@ final class KitsUi {
         Sheet.Body wrap = new Sheet.Body(a);
         wrap.text("A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded "
                 + "only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.");
-        android.widget.Switch allow = new android.widget.Switch(a);
+        android.widget.Switch allow = new TrSwitch(a);
         allow.setText(PUi.joined("Download mod kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded"));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
@@ -203,7 +205,7 @@ final class KitsUi {
         Sheet.Body wrap = new Sheet.Body(a);
         wrap.text("A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. "
                 + "Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.");
-        android.widget.Switch allow = new android.widget.Switch(a);
+        android.widget.Switch allow = new TrSwitch(a);
         allow.setText(PUi.joined("Download build kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file"));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
@@ -213,7 +215,7 @@ final class KitsUi {
         android.widget.RadioGroup g = new android.widget.RadioGroup(a);
         String cur = PeanutsPrefs.kitsAhead(a);
         for (int i = 0; i < MODES.length; i++) {
-            android.widget.RadioButton rb = new android.widget.RadioButton(a);
+            android.widget.RadioButton rb = new TrRadio(a);
             rb.setId(View.generateViewId());
             rb.setText(PUi.joined(LABELS[i], hints[i]));
             rb.setMinHeight(PUi.dp(a, 48));
@@ -222,7 +224,7 @@ final class KitsUi {
             if (MODES[i].equals(cur)) rb.setChecked(true);
         }
         wrap.group(g);
-        android.widget.Switch mobile = new android.widget.Switch(a);
+        android.widget.Switch mobile = new TrSwitch(a);
         mobile.setText("Use mobile data");
         mobile.setChecked(PeanutsPrefs.kitsMobile(a));
         mobile.setMinHeight(PUi.dp(a, 48));
@@ -299,7 +301,7 @@ final class KitsUi {
      * unused. Remove unsigned kits when there are any. Only here and in Use a kit file…'s question: the control interface has no way to either
      */
     private static void unsignedRows(Activity a, Sheet.Body wrap, Runnable changed) {
-        android.widget.Switch sw = new android.widget.Switch(a);
+        android.widget.Switch sw = new TrSwitch(a);
         sw.setText(PUi.joined("Allow unsigned build kits", "Off: only kits a release names. " + UNSIGNED_WARNING));
         sw.setChecked(Kits.unsignedAllowed(a));
         sw.setMinHeight(PUi.dp(a, 48));

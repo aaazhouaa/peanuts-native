@@ -39,6 +39,8 @@ import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.UiPort;
 import dev.peanuts.users.Bottom;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 
 /**
  * The Mii editor, a part any page opens for a result: {@link #edit} with a Mii's create ID (or null for a new one), and {@link #result} gives the create ID of
@@ -561,7 +563,7 @@ public final class MiiEditor extends Activity {
             n.setGravity(Gravity.CENTER);
             f.addView(n, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } else {
-            ImageView img = new ImageView(this);
+            ImageView img = new TrImage(this);
             img.setScaleType(ImageView.ScaleType.CENTER_CROP);
             f.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             MiiStore.Mii v = m.copy(m.name);
@@ -909,7 +911,7 @@ public final class MiiEditor extends Activity {
     }
 
     private void rename() {
-        EditText e = new EditText(this);
+        EditText e = new TrEdit(this);
         e.setText(m.name);
         e.setSingleLine(true);
         e.setFilters(new InputFilter[] {new InputFilter.LengthFilter(MiiStore.NAME_MAX)});

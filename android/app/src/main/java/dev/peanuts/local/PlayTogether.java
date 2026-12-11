@@ -30,6 +30,8 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import dev.nxnative.android.TrEdit;
+import dev.nxnative.android.TrImage;
 
 /**
  * "Play together" (DESIGN 6.1, 6.2, the canvas' P1 to P10, T3 and T4): opened from the game page's Peanuts Local tile and Home's card for every game whose
@@ -242,7 +244,7 @@ public final class PlayTogether {
 
         LinearLayout code = PUi.card(a);   // P4: the code or the address
         code.addView(LocalPage.label(a, LocalText.CODE_FIELD));
-        EditText field = new EditText(a);
+        EditText field = new TrEdit(a);
         field.setSingleLine(true);
         field.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);   // a room code: no names or passwords offered over it
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -487,7 +489,7 @@ public final class PlayTogether {
         r.setFocusable(true);
         r.setClickable(true);
         r.setOnClickListener(Feel.row(l));
-        ImageView i = new ImageView(a);
+        ImageView i = new TrImage(a);
         i.setImageDrawable(Icons.get(a, icon, Icons.Ink.NORMAL));
         i.setScaleType(ImageView.ScaleType.CENTER);
         i.setBackground(PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 14), 0, 0));
@@ -504,7 +506,7 @@ public final class PlayTogether {
         col.addView(sub);
         r.setTag(sub);
         r.addView(col, PUi.weight());
-        ImageView ch = new ImageView(a);
+        ImageView ch = new TrImage(a);
         ch.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.bn_text_2));
         ch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(ch, new LinearLayout.LayoutParams(PUi.dp(a, 20), PUi.dp(a, 20)));

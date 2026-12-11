@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import dev.nxnative.android.TrImage;
 
 /**
  * Peanuts Local: "Rooms nearby" (DESIGN 6.3, CONTRACT C7, the canvas' P3, P4 and T3), the list on the "Join a room" page. One row per room on this network:
@@ -137,7 +138,7 @@ public final class RoomsView {
             empty.setOrientation(LinearLayout.VERTICAL);
             empty.setGravity(Gravity.CENTER_HORIZONTAL);
             empty.setPadding(PUi.dp(a, 10), PUi.dp(a, 26), PUi.dp(a, 10), PUi.dp(a, 8));
-            ImageView icon = new ImageView(a);
+            ImageView icon = new TrImage(a);
             icon.setImageDrawable(dev.peanuts.ui.Icons.get(a, "search", dev.peanuts.ui.Icons.Ink.QUIET));
             icon.setScaleType(ImageView.ScaleType.CENTER);
             icon.setBackground(PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 20), 0, 0));

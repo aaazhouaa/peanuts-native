@@ -29,6 +29,7 @@ import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.Icons;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Pads;
+import dev.nxnative.android.TrImage;
 
 /**
  * A full-window page of Play together (the canvas' P2 Host a room, P3 and P4 Join a room, P7 a room, P10 Play without Wi-Fi): a window of its own over
@@ -326,7 +327,7 @@ public final class LocalPage {
         r.setGravity(Gravity.TOP);
         r.setPadding(PUi.dp(c, 14), PUi.dp(c, 14), PUi.dp(c, 14), PUi.dp(c, 14));
         r.setBackground(PUi.ripple(c, PUi.round(PUi.col(c, R.color.bn_tint), PUi.dp(c, 18), 0, 0)));
-        ImageView i = new ImageView(c);
+        ImageView i = new TrImage(c);
         i.setImageDrawable(Icons.get(c, icon, Icons.Ink.NORMAL));
         i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(i, new LinearLayout.LayoutParams(PUi.dp(c, 22), PUi.dp(c, 22)));
@@ -337,7 +338,7 @@ public final class LocalPage {
             r.setFocusable(true);
             r.setClickable(true);
             r.setOnClickListener(Feel.row(click));
-            ImageView ch = new ImageView(c);
+            ImageView ch = new TrImage(c);
             ch.setImageDrawable(PUi.icon(c, R.drawable.ic_chevron, R.color.bn_text_2));
             ch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             r.addView(ch, new LinearLayout.LayoutParams(PUi.dp(c, 20), PUi.dp(c, 20)));
@@ -348,7 +349,7 @@ public final class LocalPage {
     /** A banana circle with a number, or with the check (text null) */
     static View disc(Context c, String text, int dp) {
         if (text == null) {
-            ImageView v = new ImageView(c);
+            ImageView v = new TrImage(c);
             v.setImageDrawable(Icons.get(c, "check", Icons.Ink.ON_BANANA));
             v.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             int p = PUi.dp(c, dp / 6f);

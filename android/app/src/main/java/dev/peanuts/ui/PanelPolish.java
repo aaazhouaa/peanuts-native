@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
+import dev.nxnative.android.TrText;
 
 /**
  * PEANUTS: a restyle of the in-game side panel's tabs, called from SidePanel.look() after a tab is built. It only changes looks, never behaviour and never removes a
@@ -291,7 +292,7 @@ public final class PanelPolish {
         LinearLayout row = new LinearLayout(g.getContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, Math.round(6 * dp), 0, 0);
-        TextView name = new TextView(g.getContext()), value = new TextView(g.getContext());
+        TextView name = new TrText(g.getContext()), value = new TrText(g.getContext());
         for (TextView t : new TextView[] {name, value}) { t.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.getTextSize()); t.setTextColor(0xFFE8EAED); t.setSingleLine(true); }
         value.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));

@@ -15,6 +15,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.util.Map;
+import dev.nxnative.android.TrText;
 
 /**
  * "Install mod…" (DESIGN-MODS.md, this task's step 1; dev.peanuts.settings.ModsSection): the system pickers (folder or zip), resolved to a real path exactly as
@@ -294,7 +295,7 @@ public final class ModImportUi {
         r.setPadding(0, 24, 0, 8);
         r.setClickable(true);
         r.setOnClickListener(l);
-        android.widget.TextView t = new android.widget.TextView(a);
+        android.widget.TextView t = new TrText(a);
         t.setText(emoji + "  " + label);
         t.setTextSize(16);
         r.addView(t);

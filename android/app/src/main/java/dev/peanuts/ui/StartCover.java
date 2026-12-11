@@ -27,6 +27,8 @@ import dev.nxnative.android.BananaBackgroundView;
 import dev.nxnative.android.R;
 import dev.peanuts.smooth.Smooth;
 import dev.peanuts.smooth.SmoothItems;
+import dev.nxnative.android.TrImage;
+import dev.nxnative.android.TrToast;
 
 /**
  * Smooth Experience's start screen (SmoothItems.START_LOG): over the game until its first frame, in place of the log's last lines (GameActivity.tail). The
@@ -177,7 +179,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         FrameLayout art = new FrameLayout(act);
         art.setClipChildren(false);
         if (icon != null) {
-            img = new ImageView(act);
+            img = new TrImage(act);
             img.setImageBitmap(icon);
             img.setScaleType(ImageView.ScaleType.CENTER_CROP);
             img.setOutlineProvider(round);
@@ -377,13 +379,13 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
     /** This run's log (the game's newest, which is this run's while it runs) and the digest beside it when there is one, as Settings › Share log sends it */
     private static void share(Activity a) {
         File log = BuildLogUi.newestRunLog(a, a.getIntent().getStringExtra("title_id"));
-        if (log == null) { android.widget.Toast.makeText(a, "No log of this game yet.", android.widget.Toast.LENGTH_SHORT).show(); return; }
+        if (log == null) { TrToast.makeText(a, "No log of this game yet.", android.widget.Toast.LENGTH_SHORT).show(); return; }
         Uri uri = Uri.parse("content://" + a.getPackageName() + ".logs/" + Uri.encode(log.getName()));   // LogProvider's
         Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "nxnative log " + log.getName());
         send.setClipData(ClipData.newRawUri(log.getName(), uri));
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try { a.startActivity(Intent.createChooser(send, "Share " + log.getName())); }
-        catch (RuntimeException e) { android.widget.Toast.makeText(a, "The log could not be shared from here. Settings › Share log sends it.", android.widget.Toast.LENGTH_LONG).show(); }
+        catch (RuntimeException e) { TrToast.makeText(a, "The log could not be shared from here. Settings › Share log sends it.", android.widget.Toast.LENGTH_LONG).show(); }
     }
 
     private static Bitmap cover(Context c, String titleId) {

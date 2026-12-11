@@ -30,6 +30,7 @@ import dev.peanuts.mods.ModRuntime;
 import dev.peanuts.mods.ModStore;
 import dev.peanuts.ui.LibrarySettings;
 import dev.peanuts.ui.PUi;
+import dev.nxnative.android.TrText;
 
 /**
  * The Mods section of a game's settings page (GameSettings.build, the Game tab, above Companion; HOOKS.md): one row per installed mod with what it carries
@@ -377,7 +378,7 @@ public final class ModsSection {
             r.addView(chip, Math.max(0, r.getChildCount() - 1), cp);
         }
         if (row instanceof LinearLayout) {
-            TextView bin = new TextView(a);
+            TextView bin = new TrText(a);
             bin.setText("🗑");
             bin.setTextSize(17);
             bin.setGravity(Gravity.CENTER);

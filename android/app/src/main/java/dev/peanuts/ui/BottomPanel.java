@@ -37,6 +37,7 @@ import java.util.Locale;
 import dev.nxnative.android.BananaBackgroundView;
 import dev.nxnative.android.BuildConfig;
 import dev.nxnative.android.R;
+import dev.nxnative.android.TrImage;
 
 /**
  * The bottom screen's window: logo, game card, build and start pages, built once and updated in place.
@@ -358,7 +359,7 @@ public final class BottomPanel extends Presentation {
         LinearLayout top = PUi.row(c);
         FrameLayout box = new FrameLayout(c);
         box.setBackground(ThemeParts.surface(c, ThemeParts.Part.TILE, PUi.col(c, R.color.bn_tint), PUi.dp(c, 14), 0, 0));
-        exIcon = new ImageView(c);
+        exIcon = new TrImage(c);
         exIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         box.addView(exIcon, new FrameLayout.LayoutParams(PUi.dp(c, 28), PUi.dp(c, 28), Gravity.CENTER));
         top.addView(box, new LinearLayout.LayoutParams(PUi.dp(c, 48), PUi.dp(c, 48)));
@@ -415,7 +416,7 @@ public final class BottomPanel extends Presentation {
         int glyph = PUi.dp(c, 22);
         boolean joined = false;   // the key before has no words of its own: this one is beside it (L R Areas)
         for (String[] k : e.keys) {
-            ImageView g = new ImageView(c);
+            ImageView g = new TrImage(c);
             g.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             g.setImageDrawable(BottomScreen.keyGlyph(c, k[0], 22));
             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(glyph, glyph);
