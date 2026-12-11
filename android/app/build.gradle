@@ -465,8 +465,8 @@ android {
     ndkVersion '29.0.14206865'
 
     defaultConfig {
-        applicationId nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android'   // PEANUTS: nxAppId
-        resValue 'string', 'app_name', nxApp ? nxLabel : 'Peanuts Native test'
+        applicationId nxRelease ? 'app.nxnative.peanuts' : nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android'   // PEANUTS: nxAppId
+        resValue 'string', 'app_name', nxRelease ? '\u82B1\u751F' : nxApp ? nxLabel : 'Peanuts Native test'
         minSdk nxMinSdk   // PEANUTS: 31 (see nxMinSdk above)
         targetSdk 35
         versionCode nxVersionCode
