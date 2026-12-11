@@ -22,7 +22,7 @@ import java.util.Random;
 
 /**
  * The themes' backgrounds, drawn by Banana's BananaBackgroundView (four PEANUTS lines: {@link #draw}, {@link #moves}, {@link #frameNs}, {@link #taps}), so every place
- * that shows the peanut field shows the theme's instead without being touched. Classic answers draw false and the peanuts draw as before.
+ * that shows the background shows the theme's without being touched. Classic has none: the view's flat colour shows.
  * One field over both screens: the view finds its place in BackgroundFlow's field (on one screen the view is the field). Everything is in dp of
  * that field. Still themes draw once per layout; Aurora and Horizon's stars move with the view's own frames, and stand still under reduced motion.
  * Game art (GameArt) and Custom (CustomTheme) draw pictures and ask the views to draw again when the picture changes.
@@ -36,7 +36,7 @@ public final class Backdrop {
     /** The views that drew a theme's background, drawn again when Game art's or Custom's picture changes ({@link #redraw}) */
     private static final java.util.Set<View> SHOWN = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
-    /** BananaBackgroundView.onDraw's first line: true when the theme drew the background (then the peanuts are not drawn) */
+    /** BananaBackgroundView.onDraw: true when the theme drew the background; Classic draws none (the view's flat colour shows) */
     public static boolean draw(View v, Canvas c) {
         String k = Themes.current(v.getContext());
         if (Themes.CLASSIC.equals(k)) return false;
@@ -63,7 +63,7 @@ public final class Backdrop {
     /**
      * For a view over a background (a slab of glass): its top-left corner in the background's field, the field's size, its horizon (all dp) and the moment
      * the background last drew (seconds), so the piece of field it paints again lies exactly on what the background shows. Null when no background in its
-     * window drew a theme's field (a dialog's own window, Classic's peanuts)
+     * window drew a theme's field (a dialog's own window)
      */
     static double[] field(View host) {
         View root = host.getRootView(), bg = null;
@@ -138,20 +138,20 @@ public final class Backdrop {
     /** BananaBackgroundView's least time between two of its frames (ns): Lens drifts a few dp a second, so 30 frames a second show it as smoothly as 60 */
     public static long frameNs(View v, long built) { return Themes.GLASS.equals(Themes.current(v.getContext())) ? 32_000_000L : built; }
 
-    /** BananaBackgroundView.running(): whether the background animates. Classic's drift and the moving themes stop under reduced motion */
+    /** BananaBackgroundView.running(): whether the background animates. The moving themes stop under reduced motion */
     public static boolean moves(View v) {
         Context c = v.getContext();
         String k = Themes.current(c);
         if (Themes.GAMEART.equals(k)) return GameArt.fading();
-        if (!(Themes.CLASSIC.equals(k) || Themes.AURORA.equals(k) || Themes.HORIZON.equals(k) || Themes.MONO.equals(k) || Themes.FROST.equals(k) || Themes.IRIDESCENT.equals(k) || Themes.GLASS.equals(k) || Themes.WINTER.equals(k))) return false;
+        if (!(Themes.AURORA.equals(k) || Themes.HORIZON.equals(k) || Themes.MONO.equals(k) || Themes.FROST.equals(k) || Themes.IRIDESCENT.equals(k) || Themes.GLASS.equals(k) || Themes.WINTER.equals(k))) return false;
         return !reduced(c);
     }
 
-    /** BananaBackgroundView.popAt's first line: only Classic's peanuts crack on a tap (Peanuts cracked counts them); in Winter a tap shakes a puff of snow loose */
+    /** BananaBackgroundView.tapAt: what the chosen theme makes of a tap on its background (Winter shakes a puff of snow loose); Classic has no peanuts to crack */
     public static boolean taps(View v, float x, float y) {
         String k = Themes.current(v.getContext());
         if (Themes.WINTER.equals(k) && moves(v) && android.animation.ValueAnimator.areAnimatorsEnabled()) Winter.puff(v, x, y);
-        return Themes.CLASSIC.equals(k);
+        return false;
     }
 
     private static long strainedAt;

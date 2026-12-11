@@ -1,7 +1,7 @@
-"""Settings › About with Peanuts cracked (dev.peanuts.ui.AboutPage, Cracked, CrackedCount, Crack, CrackedPeanut, PeanutArt): the counting on the JVM
-(android/app/src/jvmtest's CrackedCountJvmTest; skipped without a JDK), and the wiring: where each kind of point is counted, the one upstream line that lets
-a tapped peanut crack, the old count carried over (upstream's own tap counter is part of the total), the credits against the README, and the game catalog
-the app reads, the same as peanuts/games.json."""
+"""Settings › About with Peanuts cracked (dev.peanuts.ui.AboutPage, Cracked, CrackedCount, CrackedPeanut, PeanutArt): the counting on the JVM
+(android/app/src/jvmtest's CrackedCountJvmTest; skipped without a JDK), and the wiring: where each kind of point is counted, the old count carried
+over (upstream's own tap counter is part of the total), the credits against the README, and the game catalog the app reads, the same as
+peanuts/games.json."""
 import re
 import shutil
 import subprocess
@@ -73,26 +73,15 @@ class Counting(unittest.TestCase):
     def test_the_old_count_carries_over(self):
         prefs = (UP / 'Prefs.java').read_text(encoding='utf-8')
         cracked = (UI / 'Cracked.java').read_text(encoding='utf-8')
-        key = re.search(r'getLong\("(\w+)", 0\); \}\n\s*static long addBananaPopped', prefs).group(1)
+        key = re.search(r'getLong\("(\w+)", 0\); \}', prefs).group(1)
         self.assertIn(f'UP_TAPS = "{key}"', cracked, 'the taps are read from upstream\'s own key')
         self.assertIn('static SharedPreferences of(Context c) { return open(c, "launcher"); }', prefs)
         self.assertIn('UP_FILE = "launcher"', cracked)
         self.assertIn('return CrackedCount.total(state(c), taps(c));', cracked)
 
-    def test_crack_instead_of_burst(self):
-        view = (UP / 'BananaBackgroundView.java').read_text(encoding='utf-8')
-        hooks = [l for l in view.splitlines() if 'dev.peanuts.ui.Crack.draw' in l]
-        self.assertEqual(len(hooks), 1)
-        self.assertIn('PEANUTS', hooks[0])
-        body = view[view.index('private void drawBanana('):]
-        self.assertTrue(body.splitlines()[1].strip().startswith('if (at != null && dev.peanuts.ui.Crack.draw('), 'the first line of drawBanana')
-        crack = (UI / 'Crack.java').read_text(encoding='utf-8')
-        self.assertIn('BuildConfig.NX_PEANUTS_ID.isEmpty()', crack, 'a Banana build keeps its burst')
-        self.assertIn('!ValueAnimator.areAnimatorsEnabled()', crack)
-
     def test_one_peanut(self):
-        """PrepareCover, About and the background crack draw the same peanut"""
-        for f in ('PrepareCover.java', 'CrackedPeanut.java', 'Crack.java'):
+        """PrepareCover, About and the start's cover draw the same peanut"""
+        for f in ('PrepareCover.java', 'CrackedPeanut.java'):
             self.assertIn('PeanutArt', (UI / f).read_text(encoding='utf-8'), f)
         self.assertNotIn('cubicTo', (UI / 'PrepareCover.java').read_text(encoding='utf-8'), 'the shell is PeanutArt\'s only')
         breath = (UI / 'CrackedPeanut.java').read_text(encoding='utf-8')
@@ -141,7 +130,7 @@ class About(unittest.TestCase):
         self.assertIn('page(crackedPage())', panel)
 
     def test_ui_rules(self):
-        for f in ('AboutPage.java', 'AboutData.java', 'Cracked.java', 'Crack.java', 'CrackedPeanut.java'):
+        for f in ('AboutPage.java', 'AboutData.java', 'Cracked.java', 'CrackedPeanut.java'):
             src = (UI / f).read_text(encoding='utf-8')
             strings = ''.join(re.findall(r'"((?:[^"\\]|\\.)*)"', src))
             for bad in ('·', '•', ' - ', '–', '—', '!'):

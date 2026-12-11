@@ -280,6 +280,5 @@ The count on Settings › **About**. It grows as you use the app:
   again (**Import again**, **Rebuild**) adds nothing.
 - 5 for every hour you play.
 - 10 for a game's first start, 5 for your first own Mii.
-- 1 for each peanut you tap on the app's drifting background, with the **Classic** theme.
 
 On a device with two screens, the second screen shows the count and the next milestone while About is open.

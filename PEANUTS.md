@@ -128,14 +128,12 @@ LICENSE).
      frame on through `dev.peanuts.ui.FocusFrame.at`, which draws it where the view shows: a one-line, centred text (every button, Segmented tab and chip)
      scrolls far inside itself, and a view draws its foreground in those scrolled coordinates, so the frame was off screen there and About's Check for
      updates showed no focus at all. The frame also counts as the view's focus look, so Android adds no grey highlight.
-   - `android/app/src/main/java/dev/nxnative/android/BananaBackgroundView.java` — (2026-11-21, Peanuts cracked) one line at the start of `drawBanana`:
-     `dev.peanuts.ui.Crack.draw(...)` draws the first 900 ms of a pop as the app's peanut cracking open (PeanutArt) in a Peanuts build while the system's
-     animations are on; the burst stays upstream's otherwise, and so do the gone and grow-back phases.
    - `android/app/src/main/java/dev/nxnative/android/BananaBackgroundView.java` — (2026-11-28, themes) four lines that hand the background to the
-     chosen theme (`dev.peanuts.ui.Backdrop`): the first line of `onDraw` (`Backdrop.draw`: the theme draws instead, Classic answers false), `running()`'s
-     `&& Backdrop.moves(this)` (a still theme draws no frames; reduced motion stops every moving one, Classic too), `doFrame`'s least time between
-     frames (`Backdrop.frameNs`: Lens, which drifts slowly, draws 30 frames a second) and the first line of `popAt`
-     (`Backdrop.taps(this, x, y)`: only Classic's peanuts crack; Winter's tap shakes a puff of snow loose). `AndroidManifest.xml`: one marked block of three providers (`dev.peanuts.ui.ThemeStart`, per process:
+     chosen theme (`dev.peanuts.ui.Backdrop`): `onDraw` (`Backdrop.draw`: the theme's own background; Classic leaves the view's flat colour), `running()`'s
+     `&& Backdrop.moves(this)` (a still theme draws no frames; reduced motion stops every moving one), `doFrame`'s least time between
+     frames (`Backdrop.frameNs`: Lens, which drifts slowly, draws 30 frames a second) and `tapAt`
+     (`Backdrop.taps(this, x, y)`: Winter's tap shakes a puff of snow loose). Since 2026-12-07 the view is that flat colour (`bn_bg`) under them:
+     no banana grid, no drift, nothing to pop (upstream's `BananaGrid` and `Crack` are gone). `AndroidManifest.xml`: one marked block of three providers (`dev.peanuts.ui.ThemeStart`, per process:
      the launcher's, `:game`, `:readiness`) that put the theme on each activity before its views, and the `dev.peanuts.ui.ThemePage` activity line. The
      colours need no Java hook: `src/peanuts/res/color` and `color-night` turn Banana's 15 `bn_*` colours into theme colour lists, and the overlay's copy
      of `Theme.Banana` (`peanuts_theme_banana.xml`) carries Classic's values (`peanuts/tests/test_themes.py` keeps both equal to upstream's).
@@ -328,11 +326,13 @@ check and the upstream edit list are gone with it.
      after the header: `dev.peanuts.ui.BottomScreen.home(...)` gets Home's header (it steps aside while the second display shows the launcher's
      page) and how Settings opens (X).
    - `android/app/src/main/java/dev/nxnative/android/BananaBackgroundView.java` — (2026-11-17, the same) one line each in `onDraw` and `popAt`
-     after the drift `wx, wy`: `dev.peanuts.ui.BackgroundFlow.drift(...)` replaces it while the second display shows the launcher, so both screens
-     draw one field and a tap pops the banana where it is drawn. The drawing stays upstream's.
+     after the drift `wx, wy`: `dev.peanuts.ui.BackgroundFlow.drift(...)` replaced it while the second display shows the launcher, so both screens
+     drew one field and a tap popped the banana where it was drawn. Gone with the grid on 2026-12-07; `BackgroundFlow` keeps the field
+     (`place`) that the themes draw in.
    - `android/app/src/main/java/dev/nxnative/android/MainActivity.java` — (2026-11-21, the bottom screen's peanuts pop) one line in `onCreate` after
-     `bananas.setOnPop(...)`: `dev.peanuts.ui.BottomScreen.onPop(this, ...)` counts a peanut popped on the second display as the top screen's
-     (`Prefs.addBananaPopped`, Settings' line while it shows).
+     `bananas.setOnPop(...)`: `dev.peanuts.ui.BottomScreen.onPop(this, ...)` counted a peanut popped on the second display as the top screen's
+     (`Prefs.addBananaPopped`, Settings' line while it shows). Removed on 2026-12-07 with the pop itself: a tap on the background now only goes to the
+     theme (`MainActivity.backgroundTaps`).
    - `android/app/src/main/java/dev/nxnative/android/NxApp.java` — (2026-11-29, build kits) one line in `onCreate`: `dev.peanuts.build.Kits.attach(this)`, so every
      process reads a fix release's game index. `Profile.java` — (2026-11-29, build kits) `all()` parses `kitIndex(BuildConfig.NX_PROFILES)`, which calls
      `dev.peanuts.build.Kits.index` by name (Profile keeps compiling alone in its JVM tests): a fix release's rows of the APK's games, block-marked.
@@ -529,5 +529,8 @@ check and the upstream edit list are gone with it.
   `dm/peanuts/import/tests/verify_test.c`, `peanuts/tests/test_damaged_game_files.py`, `PrepareTextJvmTest`.
   On an AYN Thor (2026-11-25): Z-A base + 2.0.2 + DLC imports in about a second more (11.6/12.7 s against 10.9/11.7 s, the same `.nup`), and a copy of
   2.0.2 with one byte changed stops with its name, where upstream main wrote a `.nup` from it. Numbers: `dm/peanuts/import/HOOKS.md`.
-  2026-11-28: a compressed RomFS's hash levels are sized for its decompressed data, the hashes past its stored data zeros; only a level's blocks that hold
-  hashes in use are checked now (a good Echoes of Wisdom base was refused as damaged at level 5). Round 64's follow-up.
+- 2026-12-07 (a flat background): the launcher's background is the theme's screen colour, `bn_bg`, still. `BananaBackgroundView` draws no banana
+  grid and no longer drifts: upstream's `BananaGrid`, `Crack` and the pop of a tapped banana are gone, with `Prefs.addBananaPopped`, the
+  `BottomScreen.onPop` counter wiring and `BackgroundFlow`'s drift (the themes' field, `place`, stays). A tap on the background still reaches the view
+  (`MainActivity.backgroundTaps`, `BottomPanel`) and the chosen theme answers it (Winter's puff). Peanuts cracked keeps the taps counted before
+  (`Cracked.taps`). Tests `peanuts/tests/test_bottom_screen_peanuts.py`, `peanuts/tests/test_themes.py`.
