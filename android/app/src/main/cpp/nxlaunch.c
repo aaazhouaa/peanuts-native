@@ -791,6 +791,8 @@ int nxhost_trainer_write(const char *addr, const char *type, const char *value);
 int nxhost_trainer_freeze(const char *addr, const char *type, int on);
 #pragma weak nxhost_trainer_add
 int nxhost_trainer_add(const char *addr, const char *type, const char *value);
+#pragma weak nxhost_trainer_note
+int nxhost_trainer_note(const char *addr, const char *type, const char *note);
 #pragma weak nxhost_trainer_clear_results
 void nxhost_trainer_clear_results(void);
 #pragma weak nxhost_trainer_unfreeze_all
@@ -854,6 +856,12 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerAdd(JNIEnv *env, 
     char *a = jstr(env, addr), *t = jstr(env, type), *v = jstr(env, value);
     int r = a && t && v ? nxhost_trainer_add(a, t, v) : -1;
     free(a); free(t); free(v); return r;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerNote(JNIEnv *env, jclass cls, jstring addr, jstring type, jstring note) {
+    (void)cls; if (!nxhost_trainer_note || !addr || !type || !note) return -1;
+    char *a = jstr(env, addr), *t = jstr(env, type), *n = jstr(env, note);
+    int r = a && t && n ? nxhost_trainer_note(a, t, n) : -1;
+    free(a); free(t); free(n); return r;
 }
 JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_trainerClearResults(JNIEnv *env, jclass cls) {
     (void)env; (void)cls; if (nxhost_trainer_clear_results) nxhost_trainer_clear_results();

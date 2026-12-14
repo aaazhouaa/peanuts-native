@@ -2791,8 +2791,6 @@ with mod kit %s	带 Mod 套件 %s
 ▲%d° peak	▲%d° 峰值
 Weak connection	连接较弱
 Trainer	修改器
-Find a value	查找数值
-To (range, optional)	上限（范围，可选）
 Search	搜索
 After a search, keep only the values that changed, stayed, rose or fell.	搜索后，只保留发生变化、未变化、增加或减少的数值。
 Unchanged	无变化
@@ -2819,7 +2817,6 @@ The trainer could not search.	修改器无法搜索。
 A search is still running.	搜索仍在进行。
 The trainer is not in this build.	此版本不包含修改器。
 Check the value for %s.	请检查 %s 的数值。
-Could not change that address.	无法修改该地址。
 Could not write that value.	无法写入该数值。
 That address is not in the game's data or heap.	该地址不在游戏的数据或堆中。
 Write a value	写入数值
@@ -2827,3 +2824,12 @@ Watch an address	监视地址
 Type: %s. Address: 0x<hex>, main+<offset> or heap+<offset>	类型：%s。地址：0x<hex>、main+<offset> 或 heap+<offset>
 0x<hex> / main+<offset> / heap+<offset>	0x 地址 / main+偏移 / heap+偏移
 Value (empty: the value now)	数值（留空则取当前值）
+Addresses	地址
+Note (optional)	备注（可选）
+Could not save that note.	无法保存备注。
+Could not change the freeze.	无法修改冻结状态。
+Notes stay for this run only.	备注只在本次运行中保留。
+Value after the change	改变后的数值
+Search again	再次搜索
+Type	类型
+Enter the value after the change.	请输入改变后的数值。

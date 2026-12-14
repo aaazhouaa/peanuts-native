@@ -289,7 +289,9 @@ class ReviewFixes(unittest.TestCase):
         self.assertIn('layoutChanged();', self.body('private static void layoutSetting('), 'a layout picked in the menu')
 
     def test_the_menu_width_follows_the_screen(self):
-        self.assertIn('made.width(menuWidth(a, r - l))', self.panel)
+        self.assertIn('int mw = menuWidth(a, r - l);', self.panel)
+        self.assertIn('made.width(mw);', self.panel)
+        self.assertIn('if (trainer != null) trainer.width(mw);', self.panel, 'the Trainer page follows the menu width too')
         self.assertIn('public void width(int px)', (INGAME / 'GameMenu.java').read_text(encoding='utf-8'))
 
     def test_the_bottom_edge_passes_taps_on(self):

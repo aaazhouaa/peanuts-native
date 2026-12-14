@@ -29,16 +29,19 @@ __attribute__((visibility("default"))) int nxhost_trainer_cancel(int run);
 // Narrows the current candidates. mode 0 exact, 1 range, 2 changed, 3 unchanged, 4 increased, 5 decreased. The candidates left, or -1.
 __attribute__((visibility("default"))) int nxhost_trainer_refine(int mode, const char *v1, const char *v2);
 
-// A page of candidates: "0x<addr>\t<main|heap|module>+0x<off>\t<value>\t<frozen 0|1>\t<index>", one a line. Returns the whole text's length.
+// A page of candidates: "0x<addr>\t<main|heap|module>+0x<off>\t<value>\t<frozen 0|1>\t<index>\t<note>", one a line. Returns the whole text's length.
 __attribute__((visibility("default"))) size_t nxhost_trainer_rows(int page, int per_page, char *out, size_t cap);
 
-// The watched addresses: "0x<addr>\t<name>\t<type>\t<value>\t<frozen 0|1>", one a line. Returns the whole text's length.
+// The watched addresses: "0x<addr>\t<name>\t<type>\t<value>\t<frozen 0|1>\t<note>", one a line. Returns the whole text's length.
 __attribute__((visibility("default"))) size_t nxhost_trainer_frozen(char *out, size_t cap);
+
+// Sets or clears a watched address's note (UTF-8, tabs and line breaks become spaces). An address not watched yet is watched now (off). 0 or -1.
+__attribute__((visibility("default"))) int nxhost_trainer_note(const char *addr, const char *type, const char *note);
 
 // Writes one value (type: the width it is written with; an address from a row or "<module>+0x<off>"). 0 or -1.
 __attribute__((visibility("default"))) int nxhost_trainer_write(const char *addr, const char *type, const char *value);
 
-// Freezes (on 1: the value there now, written after every presented frame) or removes (0) a watched address. 0 or -1.
+// Freezes (on 1: the value there now, written after every presented frame) or unfreezes (0: the address and its note stay) a watched address. 0 or -1.
 __attribute__((visibility("default"))) int nxhost_trainer_freeze(const char *addr, const char *type, int on);
 
 // Watches an address without freezing it yet; an empty value takes the value there now. Re-adding one updates it. 0 or -1.

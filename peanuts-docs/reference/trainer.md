@@ -1,8 +1,8 @@
 # The in-game Trainer
 
 The Trainer finds a value in the running game's own memory, narrows the candidates, writes one and keeps addresses frozen. It is opened from the
-game menu's **Trainer** row, under **Quick menu**: the game menu slides out, the Trainer page slides in from the left over the game, and the game keeps
-running behind it. This page is the engine's reference (`dm/peanuts/peanuts_trainer.c`); the page itself is `android/app/src/main/java/dev/nxnative/android/TrainerPanel.java`.
+game menu's **Trainer** row, under **Quick menu**: the game menu slides out, the Trainer page slides in from the left beside the game, as wide as the
+menu it came from, and the game keeps running and stays visible. This page is the engine's reference (`dm/peanuts/peanuts_trainer.c`); the page itself is `android/app/src/main/java/dev/nxnative/android/TrainerPanel.java`.
 
 ## What it searches
 
@@ -20,23 +20,36 @@ it is when the search starts: memory the game maps later is found by a new searc
 
 ## Types and searches
 
-`u8`, `u16`, `u32`, `u64`, `s8`, `s16`, `s32`, `s64`, `f32`, `f64`. The page puts the common ones first: u32, s32 and f32 on the top row.
-Integer values compare in their own width and order; a float compares with a
+`u8`, `u16`, `u32`, `u64`, `s8`, `s16`, `s32`, `s64`, `f32`, `f64`. The type chip beside the title opens the list; the common ones come first: u32, s32, f32,
+u64 and s64, then f64, u16, s16, u8 and s8. Integer values compare in their own width and order; a float compares with a
 relative tolerance (`1e-4` for `f32`, `1e-9` for `f64`, with a small absolute floor), so 12.5 typed by the player finds a 12.500001 stored by the game.
 
-- **First search**: one exact value, or a range of two values.
-- **Refine**: exact or range again, or keep the candidates whose value changed, stayed, increased or decreased since the previous search. Every kept
+- **First search**: one exact value, typed in the value field.
+- **Search again**: after the first search the button reads **Search again** and searches for the value in the **Value after the change** field, over the
+  candidates found so far: change the value in the game, type the new value there, and tap the button to keep the addresses that now hold it.
+- **Narrow**: the four buttons keep the candidates whose value changed, stayed, increased or decreased since the previous search. Every kept
   candidate stores its current value as the next comparison's reference, as a real trainer does.
+- **Clear**, beside Search, forgets the candidates and empties both fields: the next search starts from the first value again.
 
-Limits: at most 200,000 candidates (a first search stops there and says so: narrow the value or refine), and the page shows 10 at a time. The search is
-stepped from the launcher's worker thread, about 8 MiB a call, so the game and the UI keep running; **Stop** keeps what was found, and **Clear** forgets
-the candidates. Closing the page cancels a search still running; the candidates found so far stay for the next opening.
+Limits: at most 200,000 candidates (a first search stops there and says so: narrow the value or refine), and the result list shows the first 50 in
+the scroll. The search is stepped from the launcher's worker thread, about 8 MiB a call, so the game and the UI keep running; **Stop** keeps what was found,
+**Clear** forgets the candidates and both fields, and closing the page cancels a search still running. The candidates found so far stay for the next opening.
 
 ## Writing and freezing
 
 A write is one value of the shown type at a data address. The host writes the heap through `dm_guest_heap_write` (under the map lock, so a concurrent
 `SetHeapSize` cannot remove the span under the copy) and a module's data through `dm_guest_write_prepare` and a copy. A write into code, read-only data
-or the key page is refused; a heap address the heap has since lost is refused.
+or the key page is refused; a heap address the heap has since lost is refused. A written address is also watched (off unless it was already watched),
+so it shows on the addresses page. A frozen address has a lock before it; clicking a row opens one dialog with its value, its address, its note and its
+**Freeze** switch at the bottom left. Unfreezing keeps the address and its note on the page; **Unfreeze all** unfreezes every address and keeps them
+all there. Notes are kept for this run only, like the addresses themselves.
+
+## The addresses page
+
+The **Addresses** chip after the type chip in the header, or a left swipe on the search page, opens the addresses page in the same panel: every
+address written, frozen or added, with its value and its note; a frozen one has a lock before it. Clicking a row opens the same dialog as a result row
+(value, address, note, **Freeze** at the bottom left). **Add address** and **Unfreeze all** are at its top. A right swipe or Back returns to the search
+page; Home or a tap beside the panel closes the Trainer. The header reads **Addresses** there, and the type and Addresses chips are hidden.
 
 The watched list keeps up to 128 addresses. Adding one reads its value now (or writes the value the player gives); its **Freeze** switch turns the write
 back on. A frozen address is read and, when the game changed it, written back after every presented frame (`peanuts_tick` calls `pn_trainer_tick`), with

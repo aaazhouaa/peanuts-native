@@ -131,12 +131,17 @@ int main(void) {
     pn_trainer_tick();
     CHECK(get32(A(0x800)) == 100, "and keeps its freeze");
     CHECK(nxhost_trainer_freeze("main+0x800", "u32", 0) == 0, "unfreeze");
+    CHECK(frozen_has("main+0x800"), "an unfrozen address stays watched");
     put32(A(0x800), 400);
     pn_trainer_tick();
     CHECK(get32(A(0x800)) == 400, "an unfrozen value stays the game's");
     CHECK(nxhost_trainer_add("main+0x804", "u32", "55") == 0 && get32(A(0x804)) == 55, "add with a value writes it once");
+    CHECK(nxhost_trainer_note("main+0x804", "u32", "health") == 0, "a watched address takes a note");
+    CHECK(frozen_has("health"), "the watched rows carry the note");
+    CHECK(nxhost_trainer_note("main+0x804", "u32", "") == 0, "and an empty note clears it");
+    CHECK(!frozen_has("health"), "the note is gone");
     nxhost_trainer_unfreeze_all();
-    CHECK(!frozen_has("main+0x800"), "unfreeze all empties the watched list");
+    CHECK(frozen_has("main+0x800"), "unfreeze all keeps the addresses");
 
     // Floats: exact with the type's tolerance, then a write
     putf(A(0x900), 12.5f);

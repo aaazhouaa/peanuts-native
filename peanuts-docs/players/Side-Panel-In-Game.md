@@ -42,17 +42,18 @@ While Preparing shaders shows, during a shader preparation and while the game's 
 
 ### Trainer
 
-**Trainer**, under **Quick menu**, opens a page over the game for changing a value the game shows. The game keeps running behind it; B, Back, Home or the back arrow closes it.
+**Trainer**, under **Quick menu**, opens a page over the game for changing a value the game shows. The page is as wide as this menu, the game keeps running and stays visible beside it, and B, Back, Home or the back arrow closes it.
 
-1. Choose the value's type, for example **u32** for a whole number or **f32** for a decimal one.
-2. Type the value the game shows and tap **Search**. A second value (**To**) searches a range instead. The page counts what it finds as it searches; **Stop** keeps what it found so far.
-3. If too much is found, change the value in the game and tap **Changed**, **Unchanged**, **Increased** or **Decreased** to keep only the addresses that followed. Repeat until the list is short.
-4. A result row shows its address, its value now and a **Freeze** switch; **Write** sets a value once.
-5. **Add address** watches an address you know, as `0x…`, `main+0x…` or `heap+0x…`, with the chosen type. **Unfreeze all** clears the watched list.
+1. Tap the type chip beside the title to open its dropdown and choose the value's type, for example **u32** for a whole number or **f32** for a decimal one. The common types come first.
+2. Type the value the game shows and tap **Search**. The page counts what it finds as it searches; **Stop** keeps what it found so far. **Clear**, beside Search, empties both fields and starts over.
+3. Change the value in the game, type the new value in **Value after the change**, and tap **Search again**: only the addresses that now hold that value stay. **Changed**, **Unchanged**, **Increased** and **Decreased** narrow by how the value moved instead.
+4. A result row shows its address and value; a frozen one has a lock before the address. Tap the row for one dialog: its value, its address, its note, and **Freeze** at the bottom left. **Write** applies the value, the note and the freeze together.
+5. **Addresses**, the chip after the type beside the title, or a left swipe opens the addresses page: every written, frozen or added address, with a note and a lock on a frozen one. Tapping a row opens the same dialog. A right swipe or Back returns; Home moves to the game.
+6. **Add address** watches an address you know, as `0x…`, `main+0x…` or `heap+0x…`, with the chosen type. **Unfreeze all** unfreezes every address and keeps them all in the list. Notes and addresses stay for this run only.
 
 Closing the page stops a search still running; what it found stays for the next opening.
 
-The Trainer reads and writes the game's data and heap only, never its code; code cheats stay in the **Cheats** tab's files. It searches the heap as it is when the search starts, so a value the game moves first can be found by a new search. Up to 200,000 results are kept and up to 128 addresses watched. The engine's rules are in [the Trainer reference](../reference/trainer.md).
+The Trainer reads and writes the game's data and heap only, never its code; code cheats stay in the **Cheats** tab's files. It searches the heap as it is when the search starts, so a value the game moves first can be found by **Clear** and a new **Search**. Up to 200,000 results are kept, the result list shows the first 50, and up to 128 addresses watched. The engine's rules are in [the Trainer reference](../reference/trainer.md).
 
 ## The quick menu's tabs
 

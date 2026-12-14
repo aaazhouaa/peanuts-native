@@ -166,7 +166,7 @@ public final class InGamePanel {
         // PEANUTS end
         root.addView(menu, root.indexOfChild(panel) + 1, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         // PEANUTS: the Trainer's page over the game, opened from the game menu's Trainer row; the game keeps running behind it
-        trainer = new TrainerPanel(a);
+        trainer = new TrainerPanel(a, w);
         root.addView(trainer, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // The cover (the launcher's copy of the game's icon) and the version, read off the main thread
@@ -197,7 +197,7 @@ public final class InGamePanel {
         GameMenu made = menu;
         root.addOnLayoutChangeListener((v, l, t, r, bo, ol, ot, or, ob) -> {
             left.setTranslationY((bo - t) * 0.3f - 70 * dp);
-            if (r - l != or - ol) { made.width(menuWidth(a, r - l)); layoutMode = -1; }   // the screen's size changed: the menu's width, the layout's display
+            if (r - l != or - ol) { int mw = menuWidth(a, r - l); made.width(mw); if (trainer != null) trainer.width(mw); layoutMode = -1; }   // the screen's size changed: the menus' width, the layout's display
         });
         root.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
             View right = rightHandle(root);
@@ -352,7 +352,7 @@ public final class InGamePanel {
     static boolean backKey(Activity a, KeyEvent e, boolean covered) {
         if (dev.peanuts.amiibo.AmiiboWatch.key(e)) return true;   // PEANUTS: the amiibo card or show has the controller while it is up (#582)
         if (trainerOpen() && controllerBack(e)) {   // PEANUTS: the Trainer's page closes on the controller's Back
-            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) trainer.close();
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) trainer.back();
             return true;
         }
         if (!controllerBack(e)) return false;
@@ -418,7 +418,7 @@ public final class InGamePanel {
      * screen swap on Back held) hands the Back key on as Android's own, which no longer tells the controller's
      */
     static void back(Activity a) {
-        if (trainerOpen()) { trainer.close(); return; }   // PEANUTS: Back closes the Trainer's page
+        if (trainerOpen()) { trainer.back(); return; }   // PEANUTS: Back closes the Trainer's page, or its addresses page first
         SidePanel o = one();
         if (o != null) { o.close(); return; }
         SidePanel p = panel(a);

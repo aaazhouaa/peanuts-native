@@ -2,13 +2,19 @@ package dev.nxnative.android;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.res.ColorStateList;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,6 +22,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,41 +37,48 @@ import dev.peanuts.ui.Sheet;
 import dev.peanuts.ui.Toasts;
 
 /**
- * PEANUTS: the in-game Trainer's page (the game menu's Trainer row, under Quick menu): a full-height sheet that slides in from the left over the game,
- * which keeps running behind it. It searches the game's own data and heap for a value, narrows the candidates, writes one and keeps addresses frozen.
- * The host does the memory work (dm/peanuts/peanuts_trainer.c, Native.trainer*); this class builds the rows, steps the search on TrainerScan and polls the
- * host four times a second. Opened with the controller: D-pad or left stick moves the focus, A presses, B or Back closes it.
+ * PEANUTS: the in-game Trainer's page (the game menu's Trainer row, under Quick menu), as wide as the game menu: the search page and, a left swipe or
+ * its Addresses button away, the addresses page with the values changed and watched. The game keeps running and stays visible beside it. The type is a
+ * chip beside the title that opens a dropdown. The first search is one exact value; after it the button reads Search again and searches the value after
+ * the change, over the candidates found so far. Notes are kept for this run only.
  */
 public final class TrainerPanel extends FrameLayout {
     private static final String[] TYPES = {"u32", "s32", "f32", "u64", "s64", "f64", "u16", "s16", "u8", "s8"};
-    private static final int PER_PAGE = 10;
+    private static final int RESULT_ROWS = 50;
+    private static final int PAGE_MS = 180;
 
     private final Activity a;
     private final View scrim;
-    private final LinearLayout sheet, content;
-    private final TextView status, hitsLabel, pageLabel, frozenLabel;
+    private final LinearLayout sheet;
+    private final TrText title;
+    private final TrText typeBtn;
+    private final FrameLayout pagesHost;
+    private final ScrollView searchScroll, addressScroll;
+    private final LinearLayout content, addressContent;
+    private final TextView status, hitsLabel, frozenLabel;
     private final LinearLayout resultsBox, frozenBox;
-    private final Button searchBtn, cancelBtn, prevBtn, nextBtn, clearBtn, addBtn, unfreezeBtn;
-    private final Button[] types = new Button[TYPES.length];
+    private final Button searchBtn, cancelBtn, clearBtn, addBtn, unfreezeBtn;
+    private final TrText addressesBtn;
     private final Button[] refine = new Button[4];
     private int selectedType = 0;   // u32, the common one first
     private TrEdit value, value2;
     private String scanType = TYPES[selectedType];
-    private int page;
-    private boolean open;
-    private int shownHits = -1, shownPage = -1, shownFrozen = -1;
+    private boolean open, searched, scanning;
+    private int widthPx, currentPage;   // 0 the search page, 1 the addresses page
+    private int shownHits = -1, shownFrozen = -1;
     private final List<Row> rows = new ArrayList<>();
     private final List<Row> watched = new ArrayList<>();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable poll = this::poll;
     private long lastStick;
+    private float downX, downY;
+    private boolean swiping;
 
     private static final class Row {
-        String addr, type;
-        TextView value;
-        CheckBox check;
+        String addr, type, note;
+        TextView value, noteView;
+        TrImage lock;
         View view;
-        boolean busy;
     }
 
     /** The host has the trainer (this build's host always does; a launcher compiled against one without it hides the page's work) */
@@ -72,9 +86,10 @@ public final class TrainerPanel extends FrameLayout {
         try { return Native.trainerAvailable() == 1; } catch (Throwable e) { return false; }
     }
 
-    public TrainerPanel(Activity activity) {
+    public TrainerPanel(Activity activity, int widthPx) {
         super(activity);
         a = activity;
+        this.widthPx = widthPx > 0 ? widthPx : a.getResources().getDisplayMetrics().widthPixels;
         int dp = Look.dp(a, 1);
         scrim = new View(a);
         scrim.setBackgroundColor(Look.SCRIM);
@@ -88,8 +103,11 @@ public final class TrainerPanel extends FrameLayout {
         sheet.setElevation(16 * dp);
         sheet.setPadding(14 * dp, 12 * dp, 14 * dp, 10 * dp);
         sheet.setClickable(true);
-        addView(sheet, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        LayoutParams sl = new LayoutParams(this.widthPx, ViewGroup.LayoutParams.MATCH_PARENT);
+        sl.gravity = Gravity.START;
+        addView(sheet, sl);
 
+        // The header: back, the title, the type chip next to it, and the Addresses chip after the type
         LinearLayout head = new LinearLayout(a);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -101,68 +119,92 @@ public final class TrainerPanel extends FrameLayout {
         back.setFocusable(true);
         back.setClickable(true);
         back.setContentDescription(Tr.t("Back"));
-        back.setOnClickListener(v -> close());
+        back.setOnClickListener(v -> back());
         head.addView(back, new LinearLayout.LayoutParams(36 * dp, 32 * dp));
-        TrText title = new TrText(a);
+        title = new TrText(a);
         title.setText("Trainer");
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         title.setTextColor(Look.TEXT);
+        title.setIncludeFontPadding(false);
         title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         title.setPadding(12 * dp, 0, 0, 0);
-        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        head.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        typeBtn = new TrText(a);
+        typeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        typeBtn.setIncludeFontPadding(false);
+        typeBtn.setSingleLine(true);
+        typeBtn.setGravity(Gravity.CENTER);
+        typeBtn.setTextColor(Look.TEXT);
+        typeBtn.setBackground(Look.round(Look.ROW, 6 * dp));
+        typeBtn.setPadding(8 * dp, 0, 8 * dp, 0);
+        typeBtn.setMinHeight(0);
+        typeBtn.setFocusable(true);
+        typeBtn.setClickable(true);
+        typeBtn.setOnClickListener(v -> typeMenu());
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tl.leftMargin = 6 * dp;
+        head.addView(typeBtn, tl);
+        addressesBtn = new TrText(a);
+        addressesBtn.setText("Addresses");
+        addressesBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        addressesBtn.setIncludeFontPadding(false);
+        addressesBtn.setSingleLine(true);
+        addressesBtn.setGravity(Gravity.CENTER);
+        addressesBtn.setTextColor(Look.TEXT);
+        addressesBtn.setBackground(Look.round(Look.ROW, 6 * dp));
+        addressesBtn.setPadding(8 * dp, 0, 8 * dp, 0);
+        addressesBtn.setMinHeight(0);
+        addressesBtn.setFocusable(true);
+        addressesBtn.setClickable(true);
+        addressesBtn.setContentDescription(Tr.t("Addresses"));
+        addressesBtn.setOnClickListener(v -> showPage(1, true));
+        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        al.leftMargin = 6 * dp;
+        head.addView(addressesBtn, al);
+        View spacer = new View(a);
+        head.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1));
         sheet.addView(head);
 
-        ScrollView scroll = new ScrollView(a);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setVerticalFadingEdgeEnabled(true);
-        scroll.setFadingEdgeLength(20 * dp);
+        pagesHost = new FrameLayout(a);
+        sheet.addView(pagesHost, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+        // ---- The search page ----
+        searchScroll = new ScrollView(a);
+        searchScroll.setVerticalScrollBarEnabled(false);
+        searchScroll.setVerticalFadingEdgeEnabled(true);
+        searchScroll.setFadingEdgeLength(20 * dp);
         content = new LinearLayout(a);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(0, 10 * dp, 0, 10 * dp);
-        scroll.addView(content);
-        sheet.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        searchScroll.addView(content);
 
-        // The type: five a row, the chosen one in the peanut brown
-        content.addView(heading("Find a value"));
-        LinearLayout row1 = new LinearLayout(a), row2 = new LinearLayout(a);
-        row1.setOrientation(LinearLayout.HORIZONTAL); row2.setOrientation(LinearLayout.HORIZONTAL);
-        for (int i = 0; i < TYPES.length; i++) {
-            final int at = i;
-            Button b = new TrButton(a);
-            b.setText(TYPES[i]);
-            b.setAllCaps(false);
-            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-            b.setMinHeight(0); b.setMinWidth(0);
-            b.setPadding(2 * dp, 6 * dp, 2 * dp, 6 * dp);
-            b.setOnClickListener(v -> selectType(at));
-            types[i] = b;
-            (i < 5 ? row1 : row2).addView(b, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        }
-        content.addView(row1);
-        content.addView(row2);
-        paintTypes();
-
-        LinearLayout values = new LinearLayout(a);
-        values.setOrientation(LinearLayout.HORIZONTAL);
         value = edit("Value");
-        value2 = edit("To (range, optional)");
-        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-        vl.rightMargin = 6 * dp;
-        values.addView(value, vl);
-        values.addView(value2, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        content.addView(values, space(6 * dp));
+        value2 = edit("Value after the change");
+        content.addView(value, space(6 * dp));
+        content.addView(value2, space(6 * dp));
 
+        // Search and Clear in one row, 3 : 2
         searchBtn = button("Search", 15);
         searchBtn.setOnClickListener(v -> search());
-        content.addView(searchBtn, space(8 * dp));
+        clearBtn = button("Clear", 15);
+        clearBtn.setTextColor(Look.TEXT);
+        clearBtn.setBackground(Look.round(Look.ROW, 10 * dp));
+        clearBtn.setOnClickListener(v -> clearAll());
+        LinearLayout searchRow = new LinearLayout(a);
+        searchRow.setOrientation(LinearLayout.HORIZONTAL);
+        searchRow.addView(searchBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3));
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2);
+        cl.leftMargin = 6 * dp;
+        searchRow.addView(clearBtn, cl);
+        content.addView(searchRow, space(8 * dp));
 
         TrText refineNote = new TrText(a);
         refineNote.setText("After a search, keep only the values that changed, stayed, rose or fell.");
         refineNote.setTextColor(Look.QUIET);
         refineNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         content.addView(refineNote, space(8 * dp));
-        LinearLayout refines = new LinearLayout(a);
-        refines.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout refines1 = new LinearLayout(a), refines2 = new LinearLayout(a);
+        refines1.setOrientation(LinearLayout.HORIZONTAL); refines2.setOrientation(LinearLayout.HORIZONTAL);
         String[] names = {"Changed", "Unchanged", "Increased", "Decreased"};
         for (int i = 0; i < refine.length; i++) {
             final int mode = i + 2;   // Changed..Decreased
@@ -170,10 +212,11 @@ public final class TrainerPanel extends FrameLayout {
             b.setOnClickListener(v -> refine(mode));
             refine[i] = b;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-            if (i < refine.length - 1) lp.rightMargin = 4 * dp;
-            refines.addView(b, lp);
+            if (i % 2 == 0) lp.rightMargin = 4 * dp;
+            (i < 2 ? refines1 : refines2).addView(b, lp);
         }
-        content.addView(refines);
+        content.addView(refines1);
+        content.addView(refines2, space(4 * dp));
 
         LinearLayout state = new LinearLayout(a);
         state.setOrientation(LinearLayout.HORIZONTAL);
@@ -198,56 +241,70 @@ public final class TrainerPanel extends FrameLayout {
         hitsLabel = label("Results", 15, Look.TAN);
         hitsLabel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         resultsHead.addView(hitsLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        clearBtn = smallButton("Clear");
-        clearBtn.setOnClickListener(v -> {
-            try { Native.trainerClearResults(); } catch (Throwable ignored) {}
-            page = 0; forceRows(); refreshNow();
-        });
-        resultsHead.addView(clearBtn);
-        prevBtn = smallButton("‹");
-        prevBtn.setOnClickListener(v -> { if (page > 0) { page--; forceRows(); refreshNow(); } });
-        resultsHead.addView(prevBtn);
-        pageLabel = label("", 12, Look.QUIET);
-        pageLabel.setMinWidth(48 * dp);
-        resultsHead.addView(pageLabel);
-        nextBtn = smallButton("›");
-        nextBtn.setOnClickListener(v -> { page++; forceRows(); refreshNow(); });
-        resultsHead.addView(nextBtn);
         content.addView(resultsHead, space(12 * dp));
         resultsBox = new LinearLayout(a);
         resultsBox.setOrientation(LinearLayout.VERTICAL);
         content.addView(resultsBox);
-
-        LinearLayout watchedHead = new LinearLayout(a);
-        watchedHead.setOrientation(LinearLayout.HORIZONTAL);
-        watchedHead.setGravity(Gravity.CENTER_VERTICAL);
-        frozenLabel = label("Watched addresses", 15, Look.TAN);
-        frozenLabel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        watchedHead.addView(frozenLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        addBtn = smallButton("Add address");
-        addBtn.setOnClickListener(v -> addDialog());
-        watchedHead.addView(addBtn);
-        unfreezeBtn = smallButton("Unfreeze all");
-        unfreezeBtn.setOnClickListener(v -> {
-            try { Native.trainerUnfreezeAll(); } catch (Throwable ignored) {}
-            forceWatched(); refreshNow();
-        });
-        watchedHead.addView(unfreezeBtn);
-        content.addView(watchedHead, space(14 * dp));
-        frozenBox = new LinearLayout(a);
-        frozenBox.setOrientation(LinearLayout.VERTICAL);
-        content.addView(frozenBox);
 
         TrText note = new TrText(a);
         note.setText("Only the game's data and heap are searched or written: its code and the app's own memory are never touched. A frozen value is written after each shown frame.");
         note.setTextColor(Look.QUIET);
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         content.addView(note, space(14 * dp));
+        pagesHost.addView(searchScroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        // ---- The addresses page ----
+        addressScroll = new ScrollView(a);
+        addressScroll.setVerticalScrollBarEnabled(false);
+        addressScroll.setVerticalFadingEdgeEnabled(true);
+        addressScroll.setFadingEdgeLength(20 * dp);
+        addressContent = new LinearLayout(a);
+        addressContent.setOrientation(LinearLayout.VERTICAL);
+        addressContent.setPadding(0, 10 * dp, 0, 10 * dp);
+        addressScroll.addView(addressContent);
+        frozenLabel = label("Watched addresses", 15, Look.TAN);
+        frozenLabel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        addressContent.addView(frozenLabel);
+        LinearLayout watchBtns = new LinearLayout(a);
+        watchBtns.setOrientation(LinearLayout.HORIZONTAL);
+        addBtn = smallButton("Add address");
+        addBtn.setOnClickListener(v -> addDialog());
+        watchBtns.addView(addBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        unfreezeBtn = smallButton("Unfreeze all");
+        unfreezeBtn.setOnClickListener(v -> {
+            try { Native.trainerUnfreezeAll(); } catch (Throwable ignored) {}
+            forceWatched(); refreshNow();
+        });
+        LinearLayout.LayoutParams ul = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        ul.leftMargin = 4 * dp;
+        watchBtns.addView(unfreezeBtn, ul);
+        addressContent.addView(watchBtns, space(6 * dp));
+        frozenBox = new LinearLayout(a);
+        frozenBox.setOrientation(LinearLayout.VERTICAL);
+        addressContent.addView(frozenBox, space(10 * dp));
+        TrText noteRun = new TrText(a);
+        noteRun.setText("Notes stay for this run only.");
+        noteRun.setTextColor(Look.QUIET);
+        noteRun.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        addressContent.addView(noteRun, space(14 * dp));
+        addressScroll.setVisibility(GONE);
+        pagesHost.addView(addressScroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        TextWatcher tw = new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) { updateSearchEnabled(); }
+        };
+        value.addTextChangedListener(tw);
+        value2.addTextChangedListener(tw);
+
+        paintType();
+        paintSearch();
+        paintPage();
         setVisibility(GONE);
     }
 
-    /** The row a game menu opens: the game menu closes first, then this page slides in from the left */
+    /** The row a game menu opens: the game menu closes first, then this page slides in from the left, the game menu's width */
     public void open(boolean pad) {
         if (open) return;
         if (!available()) {
@@ -255,6 +312,7 @@ public final class TrainerPanel extends FrameLayout {
             return;
         }
         open = true;
+        showPage(0, false);
         setVisibility(VISIBLE);
         bringToFront();
         int w = width();
@@ -278,20 +336,112 @@ public final class TrainerPanel extends FrameLayout {
         scrim.animate().alpha(0f).setDuration(Look.CLOSE_MS).setInterpolator(Look.IN).start();
     }
 
-    public boolean isOpen() { return open; }
-
-    private int width() {
-        int w = sheet.getWidth();
-        return w > 0 ? w : a.getResources().getDisplayMetrics().widthPixels;
+    /** B, Back or the header's arrow: the addresses page goes back to the search page, the search page closes the Trainer */
+    public void back() {
+        if (currentPage == 1) showPage(0, true);
+        else close();
     }
 
-    // ---- The controller: D-pad or stick moves the focus, A presses, B or Back closes ----
+    public boolean isOpen() { return open; }
+
+    private int width() { return widthPx; }
+
+    /** A new width (the screen's size changed: InGamePanel.menuWidth), as the game menu's */
+    public void width(int px) {
+        if (px <= 0 || px == widthPx) return;
+        widthPx = px;
+        ViewGroup.LayoutParams lp = sheet.getLayoutParams();
+        lp.width = px;
+        sheet.setLayoutParams(lp);
+        if (!open) sheet.setTranslationX(-px);
+    }
+
+    // ---- The two pages: the search and the addresses, a left or right swipe or the Addresses button ----
+
+    private void showPage(int to, boolean animate) {
+        if (to != 0 && to != 1) return;
+        View from = currentPage == 0 ? searchScroll : addressScroll;
+        View toView = to == 0 ? searchScroll : addressScroll;
+        if (to == currentPage) {
+            from.setVisibility(View.VISIBLE);
+            from.setTranslationX(0f);
+            paintPage();
+            return;
+        }
+        searchScroll.animate().cancel();
+        addressScroll.animate().cancel();
+        toView.setVisibility(View.VISIBLE);
+        int w = pagesHost.getWidth();
+        if (w <= 0) w = widthPx;
+        if (!animate) {
+            from.setVisibility(View.GONE);
+            from.setTranslationX(0f);
+            toView.setTranslationX(0f);
+            currentPage = to;
+            paintPage();
+            return;
+        }
+        float dir = to > currentPage ? 1f : -1f;
+        toView.setTranslationX(dir * w);
+        from.animate().translationX(-dir * w).setDuration(PAGE_MS).setInterpolator(Look.OUT)
+                .withEndAction(() -> { if (currentPage == to) { from.setVisibility(View.GONE); from.setTranslationX(0f); } }).start();
+        toView.animate().translationX(0f).setDuration(PAGE_MS).setInterpolator(Look.OUT).start();
+        currentPage = to;
+        paintPage();
+    }
+
+    private void paintPage() {
+        boolean addresses = currentPage == 1;
+        title.setText(addresses ? "Addresses" : "Trainer");
+        typeBtn.setVisibility(addresses ? GONE : VISIBLE);
+        addressesBtn.setVisibility(addresses ? GONE : VISIBLE);
+        paintSearch();
+    }
+
+    @Override public boolean onInterceptTouchEvent(MotionEvent ev) {
+        if (!open) return false;
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                downX = ev.getRawX(); downY = ev.getRawY(); swiping = false;
+                break;
+            case MotionEvent.ACTION_MOVE: {
+                float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
+                if (!swiping && Math.abs(dx) > Look.dp(a, 24) && Math.abs(dx) > Math.abs(dy) * 1.5f) { swiping = true; return true; }
+                break;
+            }
+            default:
+                swiping = false;
+                break;
+        }
+        return false;
+    }
+
+    @Override public boolean onTouchEvent(MotionEvent ev) {
+        if (!open || !swiping) return super.onTouchEvent(ev);
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_UP: {
+                float dx = ev.getRawX() - downX;
+                int threshold = Look.dp(a, 56);
+                if (dx < -threshold && currentPage == 0) showPage(1, true);
+                else if (dx > threshold && currentPage == 1) showPage(0, true);
+                swiping = false;
+                return true;
+            }
+            case MotionEvent.ACTION_CANCEL:
+                swiping = false;
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    // ---- The controller: D-pad or stick moves the focus, A presses, B or Back goes back ----
 
     /** InGamePanel.menuKey while this page is open: true when taken (every gamepad key is: the game gets none) */
     public boolean padKey(KeyEvent e, int confirm, int back) {
         int k = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
-        if (k == back || k == KeyEvent.KEYCODE_BACK) { if (down && e.getRepeatCount() == 0) close(); return true; }
+        if (k == back || k == KeyEvent.KEYCODE_BACK) { if (down && e.getRepeatCount() == 0) back(); return true; }
         if (k == confirm) { if (down && e.getRepeatCount() == 0) tapFocused(); return true; }
         int code = dpad(k);
         if (code != 0) { if (down) sendKey(code); return true; }
@@ -338,29 +488,95 @@ public final class TrainerPanel extends FrameLayout {
 
     private void search() {
         if (TrainerScan.busy()) { say("A search is still running."); return; }
+        if (searched) {
+            String v2 = value2.getText().toString().trim();
+            if (v2.isEmpty()) { say("Enter the value after the change."); return; }
+            int r;
+            try { r = Native.trainerRefine(0, v2, ""); }
+            catch (Throwable e) { say("The trainer is not in this build."); return; }
+            if (r < 0) { say(String.format(Tr.t("Check the value for %s."), scanType)); return; }
+            forceRows();
+            refreshNow();
+            return;
+        }
         String t = TYPES[selectedType];
-        String v1 = value.getText().toString().trim(), v2 = value2.getText().toString().trim();
-        int mode = v2.isEmpty() ? 0 : 1;
+        String v1 = value.getText().toString().trim();
+        if (v1.isEmpty()) return;
         int run;
-        try { run = Native.trainerStart(t, mode, v1, v2); }
+        try { run = Native.trainerStart(t, 0, v1, ""); }
         catch (Throwable e) { say("The trainer is not in this build."); return; }
         if (run <= 0) { say(String.format(Tr.t("Check the value for %s."), t)); return; }
         scanType = t;
-        page = 0;
         forceRows();
+        searched = true;
+        scanning = true;
+        paintSearch();
         TrainerScan.start(run);
         refreshNow();
     }
 
     private void refine(int mode) {
         try {
-            if (Native.trainerRefine(mode, "", "") >= 0) { page = 0; forceRows(); }
+            if (Native.trainerRefine(mode, "", "") >= 0) forceRows();
         } catch (Throwable ignored) {}
         refreshNow();
     }
 
-    private void forceRows() { shownHits = -1; shownPage = -1; }
+    /** Clear: forget the candidates and both fields, and start over from the first value */
+    private void clearAll() {
+        try { Native.trainerClearResults(); } catch (Throwable ignored) {}
+        searched = false;
+        scanning = false;
+        value.setText("");
+        value2.setText("");
+        forceRows();
+        paintSearch();
+        refreshNow();
+    }
+
+    private void updateSearchEnabled() {
+        boolean text = searched ? !value2.getText().toString().trim().isEmpty() : !value.getText().toString().trim().isEmpty();
+        boolean ok = !scanning && text;
+        searchBtn.setEnabled(ok);
+        searchBtn.setTextColor(ok ? Look.YELLOW : Look.QUIET);
+        searchBtn.setBackground(Look.round(ok ? Look.PEANUT : Look.ROW, 10 * Look.dp(a, 1)));
+        boolean canClear = searched || !value.getText().toString().trim().isEmpty() || !value2.getText().toString().trim().isEmpty();
+        clearBtn.setEnabled(canClear);
+        clearBtn.setTextColor(canClear ? Look.TEXT : Look.QUIET);
+    }
+
+    /** The search button and the fields' roles: before the first search the value, after it the value after the change */
+    private void paintSearch() {
+        searchBtn.setText(searched ? "Search again" : "Search");
+        value.setEnabled(!searched);
+        value2.setEnabled(searched);
+        typeBtn.setEnabled(!searched);
+        typeBtn.setAlpha(searched ? 0.5f : 1f);
+        updateSearchEnabled();
+    }
+
+    private void forceRows() { shownHits = -1; }
     private void forceWatched() { shownFrozen = -1; }
+
+    // ---- The type: a chip beside the title that opens a dropdown ----
+
+    private void typeMenu() {
+        if (searched) return;
+        PopupMenu pm = new PopupMenu(a, typeBtn);
+        Menu menu = pm.getMenu();
+        for (int i = 0; i < TYPES.length; i++) {
+            MenuItem it = menu.add(Menu.NONE, i, i, TYPES[i]);
+            it.setCheckable(true);
+            it.setChecked(i == selectedType);
+        }
+        pm.setOnMenuItemClickListener(it -> { selectedType = it.getItemId(); paintType(); return true; });
+        pm.show();
+    }
+
+    private void paintType() {
+        typeBtn.setText(TYPES[selectedType] + "  ▾");
+        typeBtn.setContentDescription(Tr.t("Type") + " " + TYPES[selectedType]);
+    }
 
     // ---- Polling the host ----
 
@@ -381,11 +597,10 @@ public final class TrainerPanel extends FrameLayout {
         } catch (Throwable e) {
             state = "error";
         }
-        boolean scanning = "scanning".equals(state);
-        searchBtn.setEnabled(!scanning);
+        scanning = "scanning".equals(state);
+        paintSearch();
         cancelBtn.setVisibility(scanning ? VISIBLE : GONE);
         for (Button b : refine) b.setEnabled(!scanning && hits > 0);
-        clearBtn.setEnabled(hits > 0);
         if (scanning) {
             int pct = total > 0 ? (int) Math.min(100, scanned * 100 / total) : 0;
             status.setText(String.format(Locale.US, Tr.t("Searching: %s of %s - %s found"), pct + "%", mb(total),
@@ -404,27 +619,20 @@ public final class TrainerPanel extends FrameLayout {
         }
         status.setTextColor("error".equals(state) ? Look.BAD : Look.QUIET);
 
-        int pages = Math.max(1, (hits + PER_PAGE - 1) / PER_PAGE);
-        if (page >= pages) page = pages - 1;
-        if (page < 0) page = 0;
-        pageLabel.setText(String.format(Locale.US, "%d / %d", page + 1, pages));
-        prevBtn.setEnabled(page > 0);
-        nextBtn.setEnabled(page + 1 < pages);
-
-        // The candidates: rebuild the page only when its count or number changed, else update the values in place
+        // The candidates: rebuild the list only when its count changed, else update the values in place
         List<String[]> lines = rows(hits > 0);
         if (hits == 0) {
             if (!rows.isEmpty() || resultsBox.getChildCount() > 0) { rows.clear(); resultsBox.removeAllViews(); }
-            shownHits = 0; shownPage = page;
-        } else if (shownHits != hits || shownPage != page || rows.size() != lines.size()) {
+            shownHits = 0;
+        } else if (shownHits != hits || rows.size() != lines.size()) {
             buildResults(lines);
-            shownHits = hits; shownPage = page;
+            shownHits = hits;
         } else {
             updateResults(lines);
         }
         hitsLabel.setText(hits == 0 ? Tr.t("Results: none yet") : String.format(Locale.US, Tr.t("Results: %s"), String.format(Locale.US, "%,d", hits)));
 
-        // The watched addresses
+        // The addresses
         List<String[]> w = watched();
         if (shownFrozen != w.size() || watched.size() != w.size()) {
             buildWatched(w);
@@ -442,7 +650,7 @@ public final class TrainerPanel extends FrameLayout {
         List<String[]> out = new ArrayList<>();
         if (!any) return out;
         String t;
-        try { t = text(Native.trainerRows(page, PER_PAGE)); } catch (Throwable e) { return out; }
+        try { t = text(Native.trainerRows(0, RESULT_ROWS)); } catch (Throwable e) { return out; }
         for (String line : t.split("\n")) {
             if (line.isEmpty()) continue;
             String[] f = line.split("\t", -1);
@@ -458,7 +666,7 @@ public final class TrainerPanel extends FrameLayout {
         for (String line : t.split("\n")) {
             if (line.isEmpty()) continue;
             String[] f = line.split("\t", -1);
-            if (f.length >= 5) out.add(f);
+            if (f.length >= 6) out.add(f);
         }
         return out;
     }
@@ -467,7 +675,7 @@ public final class TrainerPanel extends FrameLayout {
         rows.clear();
         resultsBox.removeAllViews();
         for (String[] f : lines) {
-            Row r = row(f[0], f[1], f[2], "1".equals(f[3]));
+            Row r = row(f[0], f[1], f[2], "1".equals(f[3]), f.length >= 6 ? f[5] : "", false);
             r.type = scanType;
             resultsBox.addView(r.view);
             rows.add(r);
@@ -480,8 +688,9 @@ public final class TrainerPanel extends FrameLayout {
             String[] f = lines.get(i);
             r.value.setText(f[2]);
             boolean fz = "1".equals(f[3]);
-            if (r.check.isChecked() != fz) { r.busy = true; r.check.setChecked(fz); r.busy = false; }
-            r.check.setTextColor(fz ? Look.YELLOW : Look.QUIET);
+            r.value.setTextColor(fz ? Look.YELLOW : Look.QUIET);
+            r.lock.setVisibility(fz ? VISIBLE : GONE);
+            if (f.length >= 6) r.note = f[5];
         }
     }
 
@@ -489,7 +698,7 @@ public final class TrainerPanel extends FrameLayout {
         watched.clear();
         frozenBox.removeAllViews();
         for (String[] f : lines) {
-            Row r = row(f[0], f[1], f[3], "1".equals(f[4]));
+            Row r = row(f[0], f[1], f[3], "1".equals(f[4]), f[5], true);
             r.type = f[2];
             frozenBox.addView(r.view);
             watched.add(r);
@@ -502,84 +711,120 @@ public final class TrainerPanel extends FrameLayout {
             String[] f = lines.get(i);
             r.value.setText(f[3]);
             boolean fz = "1".equals(f[4]);
-            if (r.check.isChecked() != fz) { r.busy = true; r.check.setChecked(fz); r.busy = false; }
-            r.check.setTextColor(fz ? Look.YELLOW : Look.QUIET);
+            r.value.setTextColor(fz ? Look.YELLOW : Look.QUIET);
+            r.lock.setVisibility(fz ? VISIBLE : GONE);
+            r.note = f[5];
+            if (r.noteView != null) {
+                r.noteView.setText(r.note);
+                r.noteView.setVisibility(r.note.isEmpty() ? GONE : VISIBLE);
+            }
         }
     }
 
-    // ---- One row of results or watched addresses ----
+    // ---- One row of a result or a watched address ----
 
-    private Row row(String addr, String name, String valueText, boolean frozen) {
+    private Row row(String addr, String name, String valueText, boolean frozen, String note, boolean watchedRow) {
         int dp = Look.dp(a, 1);
         Row r = new Row();
         r.addr = addr;
+        r.note = note == null ? "" : note;
         LinearLayout box = new LinearLayout(a);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setPadding(8 * dp, 2 * dp, 4 * dp, 2 * dp);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(8 * dp, 4 * dp, 6 * dp, 4 * dp);
         box.setBackground(Look.round(Look.ROW, 6 * dp));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bl.bottomMargin = 3 * dp;
         box.setLayoutParams(bl);
+        box.setFocusable(true);
+        box.setClickable(true);
+        box.setContentDescription(name + " " + valueText);
+        box.setOnClickListener(v -> modifyDialog(r.addr, name, r.type, r.value.getText().toString(), r.note, frozen));
+        LinearLayout top = new LinearLayout(a);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        r.lock = new TrImage(a);
+        r.lock.setImageResource(R.drawable.ic_lock);
+        r.lock.setImageTintList(ColorStateList.valueOf(Look.YELLOW));
+        r.lock.setContentDescription(Tr.t("Freeze"));
+        r.lock.setVisibility(frozen ? VISIBLE : GONE);
+        int ls = Look.dp(a, 14);
+        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(ls, ls);
+        ll.rightMargin = 4 * dp;
+        top.addView(r.lock, ll);
         TrText n = new TrText(a);
         n.setText(name);
         n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         n.setTextColor(Look.TEXT);
         n.setSingleLine(true);
-        box.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3));
+        top.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3));
         r.value = new TrText(a);
         r.value.setText(valueText);
         r.value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         r.value.setTextColor(frozen ? Look.YELLOW : Look.QUIET);
         r.value.setGravity(Gravity.END);
         r.value.setSingleLine(true);
-        box.addView(r.value, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2));
-        r.check = new TrCheck(a);
-        r.check.setText("Freeze");
-        r.check.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        r.check.setTextColor(frozen ? Look.YELLOW : Look.QUIET);
-        r.check.setPadding(4 * dp, 0, 2 * dp, 0);
-        r.busy = true;
-        r.check.setChecked(frozen);
-        r.busy = false;
-        r.check.setOnCheckedChangeListener((v, has) -> {
-            if (r.busy) return;
-            int rc = -1;
-            try { rc = Native.trainerFreeze(r.addr, r.type, has); } catch (Throwable ignored) {}
-            if (rc != 0) {
-                r.busy = true; r.check.setChecked(!has); r.busy = false;
-                say("Could not change that address.");
-            }
-            forceWatched();
-            refreshNow();
-        });
-        box.addView(r.check);
-        Button write = smallButton("Write");
-        write.setOnClickListener(v -> writeDialog(r.addr, name, r.type, r.value.getText().toString()));
-        box.addView(write);
+        top.addView(r.value, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2));
+        box.addView(top);
+        if (watchedRow) {
+            r.noteView = new TrText(a);
+            r.noteView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            r.noteView.setTextColor(Look.QUIET);
+            r.noteView.setMaxLines(2);
+            r.noteView.setEllipsize(TextUtils.TruncateAt.END);
+            r.noteView.setText(r.note);
+            r.noteView.setVisibility(r.note.isEmpty() ? GONE : VISIBLE);
+            box.addView(r.noteView);
+        }
         r.view = box;
         return r;
     }
 
-    // ---- Writing and watching an address ----
+    // ---- Writing, watching and notes ----
 
-    private void writeDialog(String addr, String name, String type, String now) {
+    /** A row's dialog: its value, its address, its note and its freeze, in one place */
+    private void modifyDialog(String addr, String name, String type, String now, String note, boolean frozen) {
+        int dp = Look.dp(a, 1);
         Sheet db = new Sheet(a);
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        TrText label = new TrText(a);
-        label.setText(name + " (" + type + ")");
-        label.setTextColor(Look.QUIET);
-        box.addView(label);
         TrEdit e = edit("Value");
         e.setText(now);
         e.setSelection(0, e.getText().length());
         box.addView(e);
+        TrText label = new TrText(a);
+        label.setText(name + " (" + type + ")");
+        label.setTextColor(Look.QUIET);
+        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ll.topMargin = 6 * dp;
+        box.addView(label, ll);
+        TrEdit nt = edit("Note (optional)");
+        nt.setText(note == null ? "" : note);
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nl.topMargin = 12 * dp;
+        box.addView(nt, nl);
+        TrCheck freeze = new TrCheck(a);
+        freeze.setText("Freeze");
+        freeze.setTextColor(Look.TEXT);
+        freeze.setChecked(frozen);
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fl.topMargin = 8 * dp;
+        fl.gravity = Gravity.START;
+        box.addView(freeze, fl);
         AlertDialog d = db.setTitle("Write a value").setView(box)
                 .setPositiveButton("Write", (x, w) -> {
                     int rc = -1;
                     try { rc = Native.trainerWrite(addr, type, e.getText().toString()); } catch (Throwable ignored) {}
                     if (rc != 0) say("Could not write that value.");
+                    else {
+                        int nr = -1;
+                        try { nr = Native.trainerNote(addr, type, nt.getText().toString().trim()); } catch (Throwable ignored) {}
+                        if (nr != 0) say("Could not save that note.");
+                        int fr = -1;
+                        try { fr = Native.trainerFreeze(addr, type, freeze.isChecked()); } catch (Throwable ignored) {}
+                        if (fr != 0) say("Could not change the freeze.");
+                    }
+                    forceWatched();
+                    forceRows();
                     refreshNow();
                 }).setNegativeButton("Cancel", null).create();
         d.show();
@@ -598,36 +843,29 @@ public final class TrainerPanel extends FrameLayout {
         box.addView(addr);
         TrEdit val = edit("Value (empty: the value now)");
         box.addView(val);
+        TrEdit nt = edit("Note (optional)");
+        box.addView(nt);
         AlertDialog d = db.setTitle("Watch an address").setView(box)
                 .setPositiveButton("Add", (x, w) -> {
                     int rc = -1;
                     try { rc = Native.trainerAdd(addr.getText().toString(), TYPES[selectedType], val.getText().toString()); } catch (Throwable ignored) {}
                     if (rc != 0) say("That address is not in the game's data or heap.");
-                    forceWatched(); refreshNow();
+                    else {
+                        String text = nt.getText().toString().trim();
+                        if (!text.isEmpty()) {
+                            int nr = -1;
+                            try { nr = Native.trainerNote(addr.getText().toString(), TYPES[selectedType], text); } catch (Throwable ignored) {}
+                            if (nr != 0) say("Could not save that note.");
+                        }
+                    }
+                    forceWatched();
+                    refreshNow();
                 }).setNegativeButton("Cancel", null).create();
         d.show();
         addr.requestFocus();
     }
 
     // ---- Small builders ----
-
-    private void selectType(int i) {
-        if (i < 0 || i >= TYPES.length) return;
-        selectedType = i;
-        paintTypes();
-    }
-
-    private void paintTypes() {
-        int dp = Look.dp(a, 1);
-        for (int i = 0; i < types.length; i++) {
-            Button b = types[i];
-            if (b == null) continue;
-            boolean on = i == selectedType;
-            b.setBackground(Look.round(on ? Look.PEANUT : Look.ROW, 6 * dp));
-            b.setTextColor(on ? Look.YELLOW : Look.TEXT);
-            b.setContentDescription("Type " + TYPES[i]);
-        }
-    }
 
     private TrEdit edit(String hint) {
         int dp = Look.dp(a, 1);
@@ -675,13 +913,6 @@ public final class TrainerPanel extends FrameLayout {
         t.setText(text);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         t.setTextColor(color);
-        return t;
-    }
-
-    private TextView heading(String text) {
-        TextView t = label(text, 15, Look.TAN);
-        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        t.setPadding(0, 8 * Look.dp(a, 1), 0, 5 * Look.dp(a, 1));
         return t;
     }
 

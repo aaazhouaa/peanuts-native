@@ -18,6 +18,7 @@
 #define TR_MAX_CAND 200000u
 #define TR_MAX_FROZEN 128
 #define TR_MAX_RANGE 96
+#define TR_NOTE_MAX 64
 #define TR_CHUNK (1u << 20)
 #define TR_STEP_BYTES (8u << 20)
 
@@ -33,7 +34,7 @@ enum { TR_IDLE, TR_SCANNING, TR_DONE, TR_CANCELLED, TR_ERROR };
 
 typedef struct { uint64_t a, b; int kind; module_t *m; } tr_range;   // 0 main, 1 another module, 2 the heap
 typedef struct { uint64_t addr, last; } tr_cand;
-typedef struct { uint64_t addr; uint8_t type; uint64_t value; uint8_t on; } tr_frozen;
+typedef struct { uint64_t addr; uint8_t type; uint64_t value; uint8_t on; char note[TR_NOTE_MAX]; } tr_frozen;
 
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 static tr_range g_range[TR_MAX_RANGE]; static int g_nrange;
@@ -214,6 +215,19 @@ static int tr_frozen_index(uint64_t addr) {
     return -1;
 }
 
+// A note as a row can carry it: no tab or line break, at most TR_NOTE_MAX-1 bytes of UTF-8
+static void tr_note_copy(char *dst, const char *src) {
+    size_t n = 0;
+    while (src && *src) {
+        unsigned char c = (unsigned char)*src;
+        size_t len = c < 0x80 ? 1 : (c >> 5) == 0x6 ? 2 : (c >> 4) == 0xE ? 3 : (c >> 3) == 0x1E ? 4 : 1;
+        if (n + len + 1 > TR_NOTE_MAX) break;   // a whole UTF-8 character, never half of one
+        for (size_t i = 0; i < len && src[i]; i++) dst[n++] = (src[i] == '\t' || src[i] == '\r' || src[i] == '\n') ? ' ' : src[i];
+        src += len;
+    }
+    dst[n] = 0;
+}
+
 static void tr_append(char *out, size_t cap, size_t *len, const char *fmt, ...) {
     va_list ap; va_start(ap, fmt);
     int n;
@@ -387,8 +401,8 @@ __attribute__((visibility("default"))) size_t nxhost_trainer_rows(int page, int 
         if (g_type && !tr_read(g_cand[i].addr, g_type->size, &cur)) tr_fmt(g_type, cur, value, sizeof value);
         else snprintf(value, sizeof value, "?");
         int fi = tr_frozen_index(g_cand[i].addr);
-        tr_append(out, cap, &len, "0x%llx\t%s\t%s\t%d\t%zu\n", (unsigned long long)g_cand[i].addr, name, value,
-                  fi >= 0 && g_frozen[fi].on ? 1 : 0, i);
+        tr_append(out, cap, &len, "0x%llx\t%s\t%s\t%d\t%zu\t%s\n", (unsigned long long)g_cand[i].addr, name, value,
+                  fi >= 0 && g_frozen[fi].on ? 1 : 0, i, fi >= 0 ? g_frozen[fi].note : "");
     }
     pthread_mutex_unlock(&g_mu);
     return len;
@@ -405,8 +419,8 @@ __attribute__((visibility("default"))) size_t nxhost_trainer_frozen(char *out, s
         tr_name(g_frozen[i].addr, name, sizeof name);
         if (!tr_read(g_frozen[i].addr, g_types[g_frozen[i].type].size, &cur)) tr_fmt(&g_types[g_frozen[i].type], cur, value, sizeof value);
         else snprintf(value, sizeof value, "?");
-        tr_append(out, cap, &len, "0x%llx\t%s\t%s\t%s\t%d\n", (unsigned long long)g_frozen[i].addr, name,
-                  g_types[g_frozen[i].type].name, value, g_frozen[i].on ? 1 : 0);
+        tr_append(out, cap, &len, "0x%llx\t%s\t%s\t%s\t%d\t%s\n", (unsigned long long)g_frozen[i].addr, name,
+                  g_types[g_frozen[i].type].name, value, g_frozen[i].on ? 1 : 0, g_frozen[i].note);
     }
     pthread_mutex_unlock(&g_mu);
     return len;
@@ -443,12 +457,12 @@ __attribute__((visibility("default"))) int nxhost_trainer_freeze(const char *add
         else {
             if (fi < 0) {
                 if (g_nfrozen >= TR_MAX_FROZEN) { ok = -1; snprintf(g_msg, sizeof g_msg, "the frozen list is full"); }
-                else fi = g_nfrozen++;
+                else { fi = g_nfrozen++; memset(&g_frozen[fi], 0, sizeof g_frozen[fi]); }
             }
-            if (ok == 0) g_frozen[fi] = (tr_frozen){addr, (uint8_t)tr_type_index(t), cur, 1};
+            if (ok == 0) { tr_frozen *e = &g_frozen[fi]; e->addr = addr; e->type = (uint8_t)tr_type_index(t); e->value = cur; e->on = 1; }
         }
     } else if (fi >= 0) {
-        g_frozen[fi] = g_frozen[--g_nfrozen];
+        g_frozen[fi].on = 0;   // unfreezing keeps the address and its note on the page
     }
     pthread_mutex_unlock(&g_mu);
     return ok;
@@ -475,10 +489,34 @@ __attribute__((visibility("default"))) int nxhost_trainer_add(const char *addr_t
         int was_on = fi >= 0 ? g_frozen[fi].on : 0;
         if (fi < 0) {
             if (g_nfrozen >= TR_MAX_FROZEN) { ok = -1; snprintf(g_msg, sizeof g_msg, "the frozen list is full"); }
-            else fi = g_nfrozen++;
+            else { fi = g_nfrozen++; memset(&g_frozen[fi], 0, sizeof g_frozen[fi]); }
         }
-        if (ok == 0) g_frozen[fi] = (tr_frozen){addr, (uint8_t)tr_type_index(t), value, (uint8_t)was_on};
+        if (ok == 0) { tr_frozen *e = &g_frozen[fi]; e->addr = addr; e->type = (uint8_t)tr_type_index(t); e->value = value; e->on = (uint8_t)was_on; }
     }
+    pthread_mutex_unlock(&g_mu);
+    return ok;
+}
+
+__attribute__((visibility("default"))) int nxhost_trainer_note(const char *addr_text, const char *type_text, const char *note) {
+    const tr_type *t = tr_type_find(type_text);
+    if (!t) return -1;
+    uint64_t addr = 0;
+    if (tr_parse_addr(addr_text, &addr)) return -1;
+    pthread_mutex_lock(&g_mu);
+    tr_ranges();
+    int fi = tr_frozen_index(addr);
+    int ok = 0;
+    if (fi < 0) {
+        uint64_t cur = 0;
+        if (g_nfrozen >= TR_MAX_FROZEN) { ok = -1; snprintf(g_msg, sizeof g_msg, "the frozen list is full"); }
+        else if (tr_read(addr, t->size, &cur)) ok = -1;
+        else {
+            fi = g_nfrozen++;
+            memset(&g_frozen[fi], 0, sizeof g_frozen[fi]);
+            g_frozen[fi].addr = addr; g_frozen[fi].type = (uint8_t)tr_type_index(t); g_frozen[fi].value = cur; g_frozen[fi].on = 0;
+        }
+    }
+    if (ok == 0) { g_frozen[fi].type = (uint8_t)tr_type_index(t); tr_note_copy(g_frozen[fi].note, note); }
     pthread_mutex_unlock(&g_mu);
     return ok;
 }
@@ -491,7 +529,7 @@ __attribute__((visibility("default"))) void nxhost_trainer_clear_results(void) {
 
 __attribute__((visibility("default"))) void nxhost_trainer_unfreeze_all(void) {
     pthread_mutex_lock(&g_mu);
-    g_nfrozen = 0;
+    for (int i = 0; i < g_nfrozen; i++) g_frozen[i].on = 0;   // the addresses stay on the page
     pthread_mutex_unlock(&g_mu);
 }
 

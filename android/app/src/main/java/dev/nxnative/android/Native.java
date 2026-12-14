@@ -211,6 +211,8 @@ final class Native {
     static native int trainerWrite(String addr, String type, String value);
     static native int trainerFreeze(String addr, String type, boolean on);
     static native int trainerAdd(String addr, String type, String value);
+    /** Sets or clears a watched address's note (tabs and line breaks become spaces); an address not watched yet is watched now */
+    static native int trainerNote(String addr, String type, String note);
     static native void trainerClearResults();
     static native void trainerUnfreezeAll();
     // PEANUTS end
