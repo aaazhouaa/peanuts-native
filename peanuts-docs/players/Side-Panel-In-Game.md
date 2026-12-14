@@ -34,10 +34,25 @@ While Preparing shaders shows, during a shader preparation and while the game's 
 - **Back to the game** closes the menu.
 - **Pause the game**: freezes the game until you tap the screen (or press A or Start on a gamepad). While paused, the game's clock, graphics, threads and audio are suspended.
 - **Quick menu** opens the quick menu; B there comes back to this row.
+- **Trainer** opens the in-game Trainer over the game; the game keeps running behind it. See [Trainer](#trainer).
 - **Back up the save**: copies the save the game runs on while it runs, to where **Back up saves** puts its copies ([Saves](faq/saves-and-users.md#where-are-my-saves-and-can-i-import-one)). The row shows when the newest copy was made. If the game saves during the copy, the copy is tried again; the save itself is only read.
 - **Button mapping**: the game's mapping; it applies at the next start.
 - **Share log**: this run's log so far.
 - **Stop the game**: asks once in the menu, **Keep playing** first. Unsaved progress is lost, and the log stays for **Share log**. A game that has not saved keeps its progress only in memory, also while paused or in the background, so stopping it then loses it.
+
+### Trainer
+
+**Trainer**, under **Quick menu**, opens a page over the game for changing a value the game shows. The game keeps running behind it; B, Back, Home or the back arrow closes it.
+
+1. Choose the value's type, for example **u32** for a whole number or **f32** for a decimal one.
+2. Type the value the game shows and tap **Search**. A second value (**To**) searches a range instead. The page counts what it finds as it searches; **Stop** keeps what it found so far.
+3. If too much is found, change the value in the game and tap **Changed**, **Unchanged**, **Increased** or **Decreased** to keep only the addresses that followed. Repeat until the list is short.
+4. A result row shows its address, its value now and a **Freeze** switch; **Write** sets a value once.
+5. **Add address** watches an address you know, as `0x…`, `main+0x…` or `heap+0x…`, with the chosen type. **Unfreeze all** clears the watched list.
+
+Closing the page stops a search still running; what it found stays for the next opening.
+
+The Trainer reads and writes the game's data and heap only, never its code; code cheats stay in the **Cheats** tab's files. It searches the heap as it is when the search starts, so a value the game moves first can be found by a new search. Up to 200,000 results are kept and up to 128 addresses watched. The engine's rules are in [the Trainer reference](../reference/trainer.md).
 
 ## The quick menu's tabs
 

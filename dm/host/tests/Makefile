@@ -1015,6 +1015,14 @@ peanuts-yieldpace: $(B)/t_peanuts_yieldpace
 peanuts-host: peanuts-yieldpace
 $(B)/t_peanuts_yieldpace: t_peanuts_yieldpace.c ../hle_thread.c ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Wno-format -Wno-unused-function -Wno-unused-variable $(PN_ASIF) -I.. $(GINC) -o $@ t_peanuts_yieldpace.c -lpthread -lm
+# t_trainer: the in-game Trainer's engine (dm/peanuts/peanuts_trainer.c) over fake modules and heap: exact and range searches, the refinements,
+# writes and their refusals, watched and frozen addresses, the manual address forms and the types
+.PHONY: peanuts-trainer
+peanuts-trainer: $(B)/t_trainer
+	$(B)/t_trainer
+peanuts-host: peanuts-trainer
+$(B)/t_trainer: t_trainer.c ../../peanuts/peanuts_trainer.c ../../peanuts/peanuts_trainer.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function $(PN_ASIF) -Istub_android -I.. $(GINC) -o $@ t_trainer.c -lpthread -lm
 # t_cheats_android: t_cheats.c built as if for Android (its case "code cheats on Android": dm/peanuts/peanuts_cheats.inc, main's code written with the game's threads
 # stopped: compare before write, put back on off, a rewritten site refused, a key flip, threads that do not stop, a thread inside, reload), over t_peanuts_cheats_plat.c
 .PHONY: peanuts-cheats

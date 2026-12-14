@@ -534,3 +534,11 @@ check and the upstream edit list are gone with it.
   `BottomScreen.onPop` counter wiring and `BackgroundFlow`'s drift (the themes' field, `place`, stays). A tap on the background still reaches the view
   (`MainActivity.backgroundTaps`, `BottomPanel`) and the chosen theme answers it (Winter's puff). Peanuts cracked keeps the taps counted before
   (`Cracked.taps`). Tests `peanuts/tests/test_bottom_screen_peanuts.py`, `peanuts/tests/test_themes.py`.
+- 2026-12-14 (the in-game Trainer): the left game menu has a **Trainer** row under **Quick menu**; it opens a full page over the running game (the game keeps
+  running behind it) for finding a value in the game's data and heap, narrowing the candidates, writing one and freezing addresses. The page is
+  `android/app/src/main/java/dev/nxnative/android/TrainerPanel.java` + `TrainerScan.java`; the engine is `dm/peanuts/peanuts_trainer.c`
+  (`nxhost_trainer_*`, the JNI in `Native.java` / `nxlaunch.c`), stepped from a worker thread and writing frozen values from `peanuts_tick`. It reads and
+  writes only main's and the other modules' data and bss plus the opened heap; code stays the cheat engine's. Limits: aligned slots, 200,000 candidates,
+  128 watched addresses, no alias or stack search. The page's words are in `android/app/src/main/assets/i18n/zh.tsv` as the rest of the app, and the type row
+  starts with u32, s32 and f32. Tests: `dm/host/tests/t_trainer.c`, `dm/tools/tests/test_android_trainer.py`; the engine's unit test
+  and the wiring test pass in this container, a device run is still to do.

@@ -2790,3 +2790,40 @@ with mod kit %s	带 Mod 套件 %s
 − (Select)	−（Select）
 ▲%d° peak	▲%d° 峰值
 Weak connection	连接较弱
+Trainer	修改器
+Find a value	查找数值
+To (range, optional)	上限（范围，可选）
+Search	搜索
+After a search, keep only the values that changed, stayed, rose or fell.	搜索后，只保留发生变化、未变化、增加或减少的数值。
+Unchanged	无变化
+Increased	增加
+Decreased	减少
+Type a value the game shows, then Search.	输入游戏里显示的数值，然后点搜索。
+Results	结果
+Results: none yet	结果：暂无
+Results: %s	结果：%s
+Watched addresses	监视地址
+Watched addresses: %s	监视地址：%s
+Add address	添加地址
+Unfreeze all	全部解冻
+Freeze	冻结
+Write	写入
+Only the game's data and heap are searched or written: its code and the app's own memory are never touched. A frozen value is written after each shown frame.	只搜索和写入游戏的数据与堆，不触碰它的代码和应用自身的内存。冻结的数值会在每帧显示后写回。
+Searching: %s of %s - %s found	搜索中：%s（共 %s） - 已找到 %s
+Stopped: %s found	已停止：找到 %s 个
+%s found	找到 %s 个
+Nothing found.	没有找到。
+No game memory to search yet.	游戏还没有可搜索的内存。
+Too many results: narrow the value.	结果太多，请缩小数值范围。
+The trainer could not search.	修改器无法搜索。
+A search is still running.	搜索仍在进行。
+The trainer is not in this build.	此版本不包含修改器。
+Check the value for %s.	请检查 %s 的数值。
+Could not change that address.	无法修改该地址。
+Could not write that value.	无法写入该数值。
+That address is not in the game's data or heap.	该地址不在游戏的数据或堆中。
+Write a value	写入数值
+Watch an address	监视地址
+Type: %s. Address: 0x<hex>, main+<offset> or heap+<offset>	类型：%s。地址：0x<hex>、main+<offset> 或 heap+<offset>
+0x<hex> / main+<offset> / heap+<offset>	0x 地址 / main+偏移 / heap+偏移
+Value (empty: the value now)	数值（留空则取当前值）

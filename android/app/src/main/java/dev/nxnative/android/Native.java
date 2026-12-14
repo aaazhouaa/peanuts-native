@@ -192,6 +192,28 @@ final class Native {
      *  back. The entries now loaded, -1 the file could not be read (the old list stays), -2 not in this host */
     static native int cheatsReload();
     // PEANUTS end
+    // PEANUTS begin: the in-game Trainer (dm/peanuts/peanuts_trainer.c, opened from the game menu's Trainer row)
+    /** 1 when the running host has the trainer, 0 otherwise */
+    static native int trainerAvailable();
+    /** The current search: "state\tscanned\ttotal\thits\trun\tmessage" as UTF-8; state idle, scanning, done, cancelled or error */
+    static native byte[] trainerStatus();
+    /** Starts a search: type u8, u16, u32, u64, s8, s16, s32, s64, f32 or f64; mode 0 exact (v1) or 1 range (v1..v2). The run id, or -1 */
+    static native int trainerStart(String type, int mode, String v1, String v2);
+    /** One slice of the running scan: 0 running, 1 done, 2 another run (or none) is current */
+    static native int trainerStep(int run);
+    static native int trainerCancel(int run);
+    /** Narrows the candidates: 0 exact, 1 range, 2 changed, 3 unchanged, 4 increased, 5 decreased. The candidates left, or -1 */
+    static native int trainerRefine(int mode, String v1, String v2);
+    /** A page of candidates as UTF-8 lines: addrHex, name, value, frozen (0|1), index */
+    static native byte[] trainerRows(int page, int perPage);
+    /** The watched addresses as UTF-8 lines: addrHex, name, type, value, frozen (0|1) */
+    static native byte[] trainerFrozen();
+    static native int trainerWrite(String addr, String type, String value);
+    static native int trainerFreeze(String addr, String type, boolean on);
+    static native int trainerAdd(String addr, String type, String value);
+    static native void trainerClearResults();
+    static native void trainerUnfreezeAll();
+    // PEANUTS end
     /** Game resolution while the game runs, for a game with graphics_scale rows (Profile.resolutionLive): the graphics scale (0-2, -1 following the operation mode) and the operation mode
      *  (0 handheld, 1 console, -1 the profile's own); the host posts the console's change notifications and the game queries them again (hle_oe.c nxhost_graphics_mode_set). False when this host has no such call */
     static native boolean graphicsModeSet(int scale, int opmode);

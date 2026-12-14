@@ -767,6 +767,101 @@ JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_Native_cheatStatusUtf8(JN
 }
 JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_cheatsReload(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_cheats_reload ? nxhost_cheats_reload() : -2; }
 // PEANUTS end
+// PEANUTS begin: the in-game Trainer (dm/peanuts/peanuts_trainer.c, Native.trainer*): a stepped search over the game's own data, a write and a frozen list.
+// A host without it: trainerAvailable 0, no text, -1 from the actions
+#pragma weak nxhost_trainer_available
+int nxhost_trainer_available(void);
+#pragma weak nxhost_trainer_status
+size_t nxhost_trainer_status(char *out, size_t cap);
+#pragma weak nxhost_trainer_start
+int nxhost_trainer_start(const char *type, int mode, const char *v1, const char *v2);
+#pragma weak nxhost_trainer_step
+int nxhost_trainer_step(int run);
+#pragma weak nxhost_trainer_cancel
+int nxhost_trainer_cancel(int run);
+#pragma weak nxhost_trainer_refine
+int nxhost_trainer_refine(int mode, const char *v1, const char *v2);
+#pragma weak nxhost_trainer_rows
+size_t nxhost_trainer_rows(int page, int per_page, char *out, size_t cap);
+#pragma weak nxhost_trainer_frozen
+size_t nxhost_trainer_frozen(char *out, size_t cap);
+#pragma weak nxhost_trainer_write
+int nxhost_trainer_write(const char *addr, const char *type, const char *value);
+#pragma weak nxhost_trainer_freeze
+int nxhost_trainer_freeze(const char *addr, const char *type, int on);
+#pragma weak nxhost_trainer_add
+int nxhost_trainer_add(const char *addr, const char *type, const char *value);
+#pragma weak nxhost_trainer_clear_results
+void nxhost_trainer_clear_results(void);
+#pragma weak nxhost_trainer_unfreeze_all
+void nxhost_trainer_unfreeze_all(void);
+typedef size_t (*trainer_text_fn)(char *, size_t);
+static jbyteArray trainer_text(JNIEnv *env, trainer_text_fn fn) {
+    if (!fn) return jbytes(env, "");
+    size_t cap = 4096; char *b = malloc(cap); if (!b) return jbytes(env, "");
+    b[0] = 0;
+    size_t n = fn(b, cap);
+    if (n + 1 > cap) { char *g = realloc(b, n + 1); if (g) { b = g; fn(b, n + 1); } }
+    jbyteArray a = jbytes(env, b); free(b); return a;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerAvailable(JNIEnv *env, jclass cls) {
+    (void)env; (void)cls; return nxhost_trainer_available ? nxhost_trainer_available() : 0;
+}
+JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_Native_trainerStatus(JNIEnv *env, jclass cls) { (void)cls; return trainer_text(env, nxhost_trainer_status); }
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerStart(JNIEnv *env, jclass cls, jstring type, jint mode, jstring v1, jstring v2) {
+    (void)cls; if (!nxhost_trainer_start || !type || !v1 || !v2) return -1;
+    char *t = jstr(env, type), *a = jstr(env, v1), *b = jstr(env, v2);
+    int r = t && a && b ? nxhost_trainer_start(t, mode, a, b) : -1;
+    free(t); free(a); free(b); return r;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerStep(JNIEnv *env, jclass cls, jint run) {
+    (void)env; (void)cls; return nxhost_trainer_step ? nxhost_trainer_step(run) : 2;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerCancel(JNIEnv *env, jclass cls, jint run) {
+    (void)env; (void)cls; return nxhost_trainer_cancel ? nxhost_trainer_cancel(run) : -1;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerRefine(JNIEnv *env, jclass cls, jint mode, jstring v1, jstring v2) {
+    (void)cls; if (!nxhost_trainer_refine || !v1 || !v2) return -1;
+    char *a = jstr(env, v1), *b = jstr(env, v2);
+    int r = a && b ? nxhost_trainer_refine(mode, a, b) : -1;
+    free(a); free(b); return r;
+}
+JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_Native_trainerRows(JNIEnv *env, jclass cls, jint page, jint per) {
+    (void)cls;
+    size_t (*fn)(int, int, char *, size_t) = nxhost_trainer_rows;
+    if (!fn) return jbytes(env, "");
+    size_t cap = 8192; char *b = malloc(cap); if (!b) return jbytes(env, "");
+    b[0] = 0;
+    size_t n = fn(page, per, b, cap);
+    if (n + 1 > cap) { char *g = realloc(b, n + 1); if (g) { b = g; fn(page, per, b, n + 1); } }
+    jbyteArray a = jbytes(env, b); free(b); return a;
+}
+JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_Native_trainerFrozen(JNIEnv *env, jclass cls) { (void)cls; return trainer_text(env, nxhost_trainer_frozen); }
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerWrite(JNIEnv *env, jclass cls, jstring addr, jstring type, jstring value) {
+    (void)cls; if (!nxhost_trainer_write || !addr || !type || !value) return -1;
+    char *a = jstr(env, addr), *t = jstr(env, type), *v = jstr(env, value);
+    int r = a && t && v ? nxhost_trainer_write(a, t, v) : -1;
+    free(a); free(t); free(v); return r;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerFreeze(JNIEnv *env, jclass cls, jstring addr, jstring type, jboolean on) {
+    (void)cls; if (!nxhost_trainer_freeze || !addr || !type) return -1;
+    char *a = jstr(env, addr), *t = jstr(env, type);
+    int r = a && t ? nxhost_trainer_freeze(a, t, on ? 1 : 0) : -1;
+    free(a); free(t); return r;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_trainerAdd(JNIEnv *env, jclass cls, jstring addr, jstring type, jstring value) {
+    (void)cls; if (!nxhost_trainer_add || !addr || !type || !value) return -1;
+    char *a = jstr(env, addr), *t = jstr(env, type), *v = jstr(env, value);
+    int r = a && t && v ? nxhost_trainer_add(a, t, v) : -1;
+    free(a); free(t); free(v); return r;
+}
+JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_trainerClearResults(JNIEnv *env, jclass cls) {
+    (void)env; (void)cls; if (nxhost_trainer_clear_results) nxhost_trainer_clear_results();
+}
+JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_trainerUnfreezeAll(JNIEnv *env, jclass cls) {
+    (void)env; (void)cls; if (nxhost_trainer_unfreeze_all) nxhost_trainer_unfreeze_all();
+}
+// PEANUTS end
 // Game resolution of a game that sizes its scenes by the graphics scale, live from the in-game panel (Native.graphicsModeSet): the host changes the scale and operation mode
 // and posts the console's notifications (300, 30 / 31), which the game answers by querying them again
 #pragma weak nxhost_graphics_mode_set
