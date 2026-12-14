@@ -541,6 +541,7 @@ check and the upstream edit list are gone with it.
   writes only main's and the other modules' data and bss plus the opened heap; code stays the cheat engine's. Limits: aligned slots, 200,000 candidates,
   128 watched addresses, no alias or stack search. The page's words are in `android/app/src/main/assets/i18n/zh.tsv` as the rest of the app; the type chip
   sits beside the title and opens a dropdown (u32, s32 and f32 first), after the first search the button becomes Search again and uses the value after the
-  change, Search and Clear share a 3:2 row, and a left swipe or the Addresses button opens the addresses page. A row opens one dialog with its value,
-  address, note and freeze (bottom left); a frozen address has a lock before it, and unfreezing keeps it in the list. Tests: `dm/host/tests/t_trainer.c`, `dm/tools/tests/test_android_trainer.py`; the engine's unit test
+  change, Search and Clear share a 3:2 row, and a left swipe or the Address table chip opens the address table. A row opens one dialog at the screen's left
+  edge, as wide as the menu, with its value, address, note and freeze (bottom left); a frozen address has a lock before it, and unfreezing keeps it in
+  the list. Tests: `dm/host/tests/t_trainer.c`, `dm/tools/tests/test_android_trainer.py`; the engine's unit test
   and the wiring test pass in this container, a device run is still to do.

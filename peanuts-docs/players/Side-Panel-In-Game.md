@@ -47,8 +47,8 @@ While Preparing shaders shows, during a shader preparation and while the game's 
 1. Tap the type chip beside the title to open its dropdown and choose the value's type, for example **u32** for a whole number or **f32** for a decimal one. The common types come first.
 2. Type the value the game shows and tap **Search**. The page counts what it finds as it searches; **Stop** keeps what it found so far. **Clear**, beside Search, empties both fields and starts over.
 3. Change the value in the game, type the new value in **Value after the change**, and tap **Search again**: only the addresses that now hold that value stay. **Changed**, **Unchanged**, **Increased** and **Decreased** narrow by how the value moved instead.
-4. A result row shows its address and value; a frozen one has a lock before the address. Tap the row for one dialog: its value, its address, its note, and **Freeze** at the bottom left. **Write** applies the value, the note and the freeze together.
-5. **Addresses**, the chip after the type beside the title, or a left swipe opens the addresses page: every written, frozen or added address, with a note and a lock on a frozen one. Tapping a row opens the same dialog. A right swipe or Back returns; Home moves to the game.
+4. A result row shows its address and value; a frozen one has a lock before the address. Tap the row for one dialog at the screen's left edge, as wide as the menu: its value, its address, its note, and **Freeze** at the bottom left. **Write** applies the value, the note and the freeze together.
+5. **Address table**, the chip at the header's right, or a left swipe opens the address table: every written, frozen or added address, with a note and a lock on a frozen one. Tapping a row opens the same dialog. A right swipe or Back returns; Home moves to the game.
 6. **Add address** watches an address you know, as `0x…`, `main+0x…` or `heap+0x…`, with the chosen type. **Unfreeze all** unfreezes every address and keeps them all in the list. Notes and addresses stay for this run only.
 
 Closing the page stops a search still running; what it found stays for the next opening.

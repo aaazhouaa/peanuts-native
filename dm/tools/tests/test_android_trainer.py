@@ -57,11 +57,17 @@ class Wiring(unittest.TestCase):
         self.assertIn('new TrButton(', page, 'the buttons go through the dictionary')
         self.assertIn('new TrCheck(', page, 'the freeze switch goes through the dictionary')
         self.assertIn('typeMenu()', page, 'the type chip opens a dropdown')
-        self.assertIn('showPage(1, true)', page, 'the Addresses chip and a left swipe open the addresses page')
-        self.assertIn('addressesBtn = new TrText(a);', page, 'the Addresses chip is in the header')
+        self.assertIn('showPage(1, true)', page, 'the Address table chip and a left swipe open the addresses page')
+        self.assertIn('addressesBtn = new TrText(a);', page, 'the Address table chip is in the header')
         self.assertIn('head.addView(addressesBtn, al);', page)
+        self.assertIn('addressesBtn.setText("Address table");', page)
+        self.assertIn('numberInput(value);', page, 'the value field opens a numeric keyboard')
+        self.assertIn('numberInput(value2);', page, 'the changed value field opens a numeric keyboard')
+        self.assertIn('numberInput(e);', page, 'the row dialog value field opens a numeric keyboard')
+        self.assertNotIn('hitsLabel', page, 'the results count is gone')
         self.assertLess(page.index('head.addView(title'), page.index('head.addView(typeBtn, tl);'), 'the type chip is next to the title')
-        self.assertLess(page.index('head.addView(typeBtn, tl);'), page.index('head.addView(addressesBtn, al);'), 'the Addresses chip follows the type')
+        self.assertLess(page.index('head.addView(typeBtn, tl);'), page.index('head.addView(spacer'), 'the spacer follows the type')
+        self.assertLess(page.index('head.addView(spacer'), page.index('head.addView(addressesBtn, al);'), 'the Address table chip sits at the right')
         for gone in ('prevBtn', 'nextBtn', 'pageLabel'):
             self.assertNotIn(gone, page, f'the result pagination ({gone}) is gone')
         self.assertIn('modifyDialog(', page, 'a row opens the modification dialog')
@@ -80,9 +86,9 @@ class Wiring(unittest.TestCase):
     def test_chinese(self):
         tsv = (REPO / 'android/app/src/main/assets/i18n/zh.tsv').read_text(encoding='utf-8')
         for en, zh in (('Trainer', '修改器'), ('Search', '搜索'), ('Freeze', '冻结'), ('Write', '写入'),
-                       ('Results', '结果'), ('Watched addresses', '监视地址'), ('Add address', '添加地址'),
+                       ('Watched addresses', '监视地址'), ('Add address', '添加地址'),
                        ('Search again', '再次搜索'), ('Value after the change', '改变后的数值'), ('Type', '类型'),
-                       ('Addresses', '地址')):
+                       ('Address table', '地址表')):
             self.assertIn(f'{en}\t{zh}', tsv, f'the Chinese for {en}')
 
     def test_game_menu_row(self):

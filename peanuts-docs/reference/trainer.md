@@ -40,22 +40,22 @@ the scroll. The search is stepped from the launcher's worker thread, about 8 MiB
 A write is one value of the shown type at a data address. The host writes the heap through `dm_guest_heap_write` (under the map lock, so a concurrent
 `SetHeapSize` cannot remove the span under the copy) and a module's data through `dm_guest_write_prepare` and a copy. A write into code, read-only data
 or the key page is refused; a heap address the heap has since lost is refused. A written address is also watched (off unless it was already watched),
-so it shows on the addresses page. A frozen address has a lock before it; clicking a row opens one dialog with its value, its address, its note and its
-**Freeze** switch at the bottom left. Unfreezing keeps the address and its note on the page; **Unfreeze all** unfreezes every address and keeps them
-all there. Notes are kept for this run only, like the addresses themselves.
+so it shows on the address table. A frozen address has a lock before it; clicking a row opens one dialog at the screen's left edge, as wide as the
+side menu, with its value, its address, its note and its **Freeze** switch at the bottom left. Unfreezing keeps the address and its note in the table;
+**Unfreeze all** unfreezes every address and keeps them all there. Notes are kept for this run only, like the addresses themselves.
 
-## The addresses page
+## The address table
 
-The **Addresses** chip after the type chip in the header, or a left swipe on the search page, opens the addresses page in the same panel: every
+The **Address table** chip at the header's right, or a left swipe on the search page, opens the address table in the same panel: every
 address written, frozen or added, with its value and its note; a frozen one has a lock before it. Clicking a row opens the same dialog as a result row
 (value, address, note, **Freeze** at the bottom left). **Add address** and **Unfreeze all** are at its top. A right swipe or Back returns to the search
-page; Home or a tap beside the panel closes the Trainer. The header reads **Addresses** there, and the type and Addresses chips are hidden.
+page; Home or a tap beside the panel closes the Trainer. The header reads **Address table** there, and the type and Address table chips are hidden.
 
 The watched list keeps up to 128 addresses. Adding one reads its value now (or writes the value the player gives); its **Freeze** switch turns the write
 back on. A frozen address is read and, when the game changed it, written back after every presented frame (`peanuts_tick` calls `pn_trainer_tick`), with
 a trylock so a long search step never holds the present thread. A value the game recomputes every frame can show through for a frame; multi-byte writes
-are not atomic against a running game, as in any trainer. An address whose heap span has gone is skipped until it is valid again. Unfreezing removes the
-address from the list.
+are not atomic against a running game, as in any trainer. An address whose heap span has gone is skipped until it is valid again. Unfreezing keeps the
+address and its note in the table.
 
 ## Addresses
 

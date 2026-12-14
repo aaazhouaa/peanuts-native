@@ -18,6 +18,8 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
@@ -38,7 +40,7 @@ import dev.peanuts.ui.Toasts;
 
 /**
  * PEANUTS: the in-game Trainer's page (the game menu's Trainer row, under Quick menu), as wide as the game menu: the search page and, a left swipe or
- * its Addresses button away, the addresses page with the values changed and watched. The game keeps running and stays visible beside it. The type is a
+ * its Address table chip away, the address table with the values changed and watched. The game keeps running and stays visible beside it. The type is a
  * chip beside the title that opens a dropdown. The first search is one exact value; after it the button reads Search again and searches the value after
  * the change, over the candidates found so far. Notes are kept for this run only.
  */
@@ -55,7 +57,7 @@ public final class TrainerPanel extends FrameLayout {
     private final FrameLayout pagesHost;
     private final ScrollView searchScroll, addressScroll;
     private final LinearLayout content, addressContent;
-    private final TextView status, hitsLabel, frozenLabel;
+    private final TextView status, frozenLabel;
     private final LinearLayout resultsBox, frozenBox;
     private final Button searchBtn, cancelBtn, clearBtn, addBtn, unfreezeBtn;
     private final TrText addressesBtn;
@@ -107,7 +109,7 @@ public final class TrainerPanel extends FrameLayout {
         sl.gravity = Gravity.START;
         addView(sheet, sl);
 
-        // The header: back, the title, the type chip next to it, and the Addresses chip after the type
+        // The header: back, the title, the type chip next to it, and the Address table chip at the right
         LinearLayout head = new LinearLayout(a);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -144,8 +146,10 @@ public final class TrainerPanel extends FrameLayout {
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.leftMargin = 6 * dp;
         head.addView(typeBtn, tl);
+        View spacer = new View(a);
+        head.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1));
         addressesBtn = new TrText(a);
-        addressesBtn.setText("Addresses");
+        addressesBtn.setText("Address table");
         addressesBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         addressesBtn.setIncludeFontPadding(false);
         addressesBtn.setSingleLine(true);
@@ -156,13 +160,11 @@ public final class TrainerPanel extends FrameLayout {
         addressesBtn.setMinHeight(0);
         addressesBtn.setFocusable(true);
         addressesBtn.setClickable(true);
-        addressesBtn.setContentDescription(Tr.t("Addresses"));
+        addressesBtn.setContentDescription(Tr.t("Address table"));
         addressesBtn.setOnClickListener(v -> showPage(1, true));
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         al.leftMargin = 6 * dp;
         head.addView(addressesBtn, al);
-        View spacer = new View(a);
-        head.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1));
         sheet.addView(head);
 
         pagesHost = new FrameLayout(a);
@@ -179,7 +181,9 @@ public final class TrainerPanel extends FrameLayout {
         searchScroll.addView(content);
 
         value = edit("Value");
+        numberInput(value);
         value2 = edit("Value after the change");
+        numberInput(value2);
         content.addView(value, space(6 * dp));
         content.addView(value2, space(6 * dp));
 
@@ -235,16 +239,9 @@ public final class TrainerPanel extends FrameLayout {
         state.addView(cancelBtn);
         content.addView(state, space(8 * dp));
 
-        LinearLayout resultsHead = new LinearLayout(a);
-        resultsHead.setOrientation(LinearLayout.HORIZONTAL);
-        resultsHead.setGravity(Gravity.CENTER_VERTICAL);
-        hitsLabel = label("Results", 15, Look.TAN);
-        hitsLabel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        resultsHead.addView(hitsLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        content.addView(resultsHead, space(12 * dp));
         resultsBox = new LinearLayout(a);
         resultsBox.setOrientation(LinearLayout.VERTICAL);
-        content.addView(resultsBox);
+        content.addView(resultsBox, space(12 * dp));
 
         TrText note = new TrText(a);
         note.setText("Only the game's data and heap are searched or written: its code and the app's own memory are never touched. A frozen value is written after each shown frame.");
@@ -356,7 +353,7 @@ public final class TrainerPanel extends FrameLayout {
         if (!open) sheet.setTranslationX(-px);
     }
 
-    // ---- The two pages: the search and the addresses, a left or right swipe or the Addresses button ----
+    // ---- The two pages: the search and the addresses, a left or right swipe or the Address table chip ----
 
     private void showPage(int to, boolean animate) {
         if (to != 0 && to != 1) return;
@@ -392,7 +389,7 @@ public final class TrainerPanel extends FrameLayout {
 
     private void paintPage() {
         boolean addresses = currentPage == 1;
-        title.setText(addresses ? "Addresses" : "Trainer");
+        title.setText(addresses ? "Address table" : "Trainer");
         typeBtn.setVisibility(addresses ? GONE : VISIBLE);
         addressesBtn.setVisibility(addresses ? GONE : VISIBLE);
         paintSearch();
@@ -630,7 +627,6 @@ public final class TrainerPanel extends FrameLayout {
         } else {
             updateResults(lines);
         }
-        hitsLabel.setText(hits == 0 ? Tr.t("Results: none yet") : String.format(Locale.US, Tr.t("Results: %s"), String.format(Locale.US, "%,d", hits)));
 
         // The addresses
         List<String[]> w = watched();
@@ -730,7 +726,9 @@ public final class TrainerPanel extends FrameLayout {
         r.note = note == null ? "" : note;
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(8 * dp, 4 * dp, 6 * dp, 4 * dp);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(8 * dp, 7 * dp, 6 * dp, 7 * dp);
+        box.setMinimumHeight(Look.dp(a, 42));
         box.setBackground(Look.round(Look.ROW, 6 * dp));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bl.bottomMargin = 3 * dp;
@@ -747,7 +745,7 @@ public final class TrainerPanel extends FrameLayout {
         r.lock.setImageTintList(ColorStateList.valueOf(Look.YELLOW));
         r.lock.setContentDescription(Tr.t("Freeze"));
         r.lock.setVisibility(frozen ? VISIBLE : GONE);
-        int ls = Look.dp(a, 14);
+        int ls = Look.dp(a, 16);
         LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(ls, ls);
         ll.rightMargin = 4 * dp;
         top.addView(r.lock, ll);
@@ -788,6 +786,7 @@ public final class TrainerPanel extends FrameLayout {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         TrEdit e = edit("Value");
+        numberInput(e);
         e.setText(now);
         e.setSelection(0, e.getText().length());
         box.addView(e);
@@ -811,7 +810,7 @@ public final class TrainerPanel extends FrameLayout {
         fl.gravity = Gravity.START;
         box.addView(freeze, fl);
         AlertDialog d = db.setTitle("Write a value").setView(box)
-                .setPositiveButton("Write", (x, w) -> {
+                .setPositiveButton("Write", (x, which) -> {
                     int rc = -1;
                     try { rc = Native.trainerWrite(addr, type, e.getText().toString()); } catch (Throwable ignored) {}
                     if (rc != 0) say("Could not write that value.");
@@ -826,8 +825,17 @@ public final class TrainerPanel extends FrameLayout {
                     forceWatched();
                     forceRows();
                     refreshNow();
-                }).setNegativeButton("Cancel", null).create();
-        d.show();
+                }).setNegativeButton("Cancel", null).show();
+        Window w = d.getWindow();
+        if (w != null) {   // at the screen's left edge, the side menu's width
+            WindowManager.LayoutParams lp = w.getAttributes();
+            lp.width = widthPx;
+            lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            lp.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+            lp.x = 0;
+            lp.horizontalMargin = 0;
+            w.setAttributes(lp);
+        }
         e.requestFocus();
     }
 
@@ -879,6 +887,11 @@ public final class TrainerPanel extends FrameLayout {
         e.setBackground(Look.round(Look.ROW, 6 * dp));
         e.setPadding(8 * dp, 6 * dp, 8 * dp, 6 * dp);
         return e;
+    }
+
+    /** Digits, a minus sign and a decimal point, so the keyboard opens numeric */
+    private static void numberInput(TrEdit e) {
+        e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_NUMBER_FLAG_SIGNED);
     }
 
     private Button button(String text, int size) {
