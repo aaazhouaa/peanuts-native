@@ -56,7 +56,9 @@ public final class SettingsPage {
     private static boolean direct;               // not wide: a section was opened from outside (go: Profile, Builds, About's search), so Back leaves Settings from it, not to the sections
     private static boolean atHub = true;         // not wide: Settings shows its sections, not one section's page (again when Settings is opened from Home: homeBuilt)
     private static LinearLayout hubPage;
-    private static final Map<String, LinearLayout> pages = new HashMap<>();   // each section's column, built once per lay()
+    private static final Map<String, LinearLayout> pages = new HashMap<>();   // the section columns built so far (page): only the one that shows is made at lay()
+    private static Map<String, Map<String, List<Item>>> placed = new LinkedHashMap<>();   // each section's rows by group, as lay() collected them
+    private static Map<String, List<Item>> loose = new LinkedHashMap<>();                 // whole cards (About), by section
     private static final List<View> entries = new ArrayList<>();              // the sidebar's entries (wide)
 
     /** One row Settings built, or a card of its own (About), with what followed it in its card (Library's line about keys and firmware) */
@@ -83,8 +85,8 @@ public final class SettingsPage {
         lastFocus.clear();
         explained = null;
         buildTag = null;
-        Map<String, Map<String, List<Item>>> placed = new LinkedHashMap<>();
-        Map<String, List<Item>> loose = new HashMap<>();   // whole cards (About), by section
+        placed = new LinkedHashMap<>();
+        loose = new HashMap<>();   // whole cards (About), by section
         for (Item it : collect(content)) {
             if (it.title == null) {
                 String sec = SettingsSections.ofHeading(it.heading).key;
@@ -99,9 +101,7 @@ public final class SettingsPage {
             rowIcon(it.view);
         }
         content.removeAllViews();
-        pages.clear();
-        for (SettingsSections.Section s : SettingsSections.ALL)
-            pages.put(s.key, column(a, s, placed.getOrDefault(s.key, new HashMap<>()), loose.getOrDefault(s.key, new ArrayList<>())));
+        pages.clear();   // a section's column is made when it shows (page), not at every build of Settings
         entries.clear();
         if (wide) sidebar(a, content);
         if (SettingsSections.section(current) == null) current = "library";
@@ -109,6 +109,7 @@ public final class SettingsPage {
         boolean hub = atHub;   // a phone turned on its side shows the sidebar; upright again, its list comes back unless a section was picked meanwhile
         if (!wide && hub) showHub(false);
         else show(current, false);
+        if (pages.get("library") == null) page("library");   // Library's folder rows are moved in their card by LibraryFolders, so that card stays made
         atHub = hub;
         if (wide && !content.isInTouchMode()) content.post(() -> {   // a controller: the focus starts on the selected section (a page that keeps its place moves it on after)
             if (pane != content) return;
@@ -143,6 +144,8 @@ public final class SettingsPage {
         explained = null;
         buildTag = null;
         pages.clear();
+        placed.clear();
+        loose.clear();
         entries.clear();
         rowIcons.clear();
         places.clear();
@@ -497,9 +500,9 @@ public final class SettingsPage {
         Haptics.play(v, Haptics.Word.CLICK);
         direct = false;
         show(key, true);
-        LinearLayout page = pages.get(key);
-        if (page != null && !page.isInTouchMode()) page.post(() -> {   // a controller: on the section's first row (its tile has gone with the sections)
-            for (View f : page.getFocusables(View.FOCUS_FORWARD)) if (!isIn(f, page.getChildAt(0))) { f.requestFocus(); return; }
+        LinearLayout p = page(key);
+        if (p != null && !p.isInTouchMode()) p.post(() -> {   // a controller: on the section's first row (its tile has gone with the sections)
+            for (View f : p.getFocusables(View.FOCUS_FORWARD)) if (!isIn(f, p.getChildAt(0))) { f.requestFocus(); return; }
         });
     }
 
@@ -707,21 +710,35 @@ public final class SettingsPage {
         return b;
     }
 
+    /**
+     * A section's column: made the first time it shows or is explained (lay builds only the section that shows, not the other nine). Its rows are lay()'s
+     * items, so a row keeps its listeners and the fields MainActivity and LibrarySettings hold it in
+     */
+    private static LinearLayout page(String key) {
+        LinearLayout p = pages.get(key);
+        if (p != null) return p;
+        SettingsSections.Section s = SettingsSections.section(key);
+        if (s == null || owner == null || pane == null) return null;
+        p = column(owner, s, placed.getOrDefault(key, new HashMap<>()), loose.getOrDefault(key, new ArrayList<>()));
+        pages.put(key, p);
+        return p;
+    }
+
     /** Another section shows: its page in the pane, scrolled to its top; animate when the player picked it */
     private static void show(String key, boolean animate) {
-        LinearLayout page = pages.get(key);
-        if (page == null || pane == null) return;
+        LinearLayout p = page(key);
+        if (p == null || pane == null) return;
         boolean changed = !key.equals(current) || (!wide && atHub);   // another section opens at its top; the same one built again stays where it was
         current = key;
         atHub = false;
-        if (page.getParent() != pane) {
+        if (p.getParent() != pane) {
             pane.removeAllViews();
-            if (page.getParent() instanceof ViewGroup) ((ViewGroup) page.getParent()).removeView(page);
-            pane.addView(page, PUi.fill());
+            if (p.getParent() instanceof ViewGroup) ((ViewGroup) p.getParent()).removeView(p);
+            pane.addView(p, PUi.fill());
         }
         for (View e : entries) style(e, e.getTag() instanceof Entry && key.equals(((Entry) e.getTag()).key));
         if (changed && pane.getParent() instanceof ScrollView) ((ScrollView) pane.getParent()).scrollTo(0, 0);
-        if (animate) Motion.enterPage(page, 1);
+        if (animate) Motion.enterPage(p, 1);
         if (changed) explainSection(key);
         dev.peanuts.ctl.Ctl.screen();
     }
@@ -736,18 +753,18 @@ public final class SettingsPage {
 
     /** The group's label scrolled to the top of the pane (the control interface); its card, null when the page has no such group */
     private static View scrollToGroup(String group) {
-        LinearLayout page = pages.get(current);
-        if (page == null || pane == null || !(pane.getParent() instanceof ScrollView)) return null;
+        LinearLayout p = page(current);
+        if (p == null || pane == null || !(pane.getParent() instanceof ScrollView)) return null;
         ScrollView sv = (ScrollView) pane.getParent();
-        for (int i = 0; i < page.getChildCount(); i++) {
-            View v = page.getChildAt(i);
+        for (int i = 0; i < p.getChildCount(); i++) {
+            View v = p.getChildAt(i);
             if (v instanceof TextView && v.isAccessibilityHeading() && group.equalsIgnoreCase(name((TextView) v))) {
                 sv.post(() -> {
                     android.graphics.Rect r = new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight());
                     sv.offsetDescendantRectToMyCoords(v, r);
                     sv.scrollTo(0, Math.max(0, r.top - PUi.dp(sv.getContext(), 8)));
                 });
-                return i + 1 < page.getChildCount() ? page.getChildAt(i + 1) : null;
+                return i + 1 < p.getChildCount() ? p.getChildAt(i + 1) : null;
             }
         }
         return null;
@@ -918,14 +935,14 @@ public final class SettingsPage {
     /** Where right from the sidebar lands in the page that shows: where the focus was last, else the item the page marks as its first (About: Check for
      *  updates), else the first one under the page's title */
     private static View pageTarget() {
-        LinearLayout page = pages.get(current);
-        if (page == null || !page.isShown()) return null;
+        LinearLayout p = page(current);
+        if (p == null || !p.isShown()) return null;
         View last = lastFocus.get(current);
-        if (last != null && last.isShown() && last.isFocusable() && isIn(last, page)) return last;
-        View d = byDefault(page);
+        if (last != null && last.isShown() && last.isFocusable() && isIn(last, p)) return last;
+        View d = byDefault(p);
         if (d != null) return d;
-        for (int i = 1; i < page.getChildCount(); i++) {   // child 0 is the page's title row (its search button)
-            View f = firstClickable(page.getChildAt(i));
+        for (int i = 1; i < p.getChildCount(); i++) {   // child 0 is the page's title row (its search button)
+            View f = firstClickable(p.getChildAt(i));
             if (f != null) return f;
         }
         return null;
@@ -1060,8 +1077,8 @@ public final class SettingsPage {
     /** The focus moved in the launcher's window: a row or a section's entry is explained */
     private static void focused(View now) {
         if (now == null || pane == null || !pane.isAttachedToWindow()) return;
-        LinearLayout page = pages.get(current);
-        if (wide && page != null && isIn(now, page)) lastFocus.put(current, now);   // right from the sidebar comes back here
+        LinearLayout p = page(current);
+        if (wide && p != null && isIn(now, p)) lastFocus.put(current, now);   // right from the sidebar comes back here
         focusedRow(now);
     }
 
@@ -1133,10 +1150,10 @@ public final class SettingsPage {
         e.place = "Settings";
         e.text = s.line;
         e.rows = new ArrayList<>();
-        LinearLayout page = pages.get(key);
-        if (page != null) for (int i = 0; i < page.getChildCount(); i++) {
-            if (!(page.getChildAt(i) instanceof LinearLayout)) continue;
-            LinearLayout card = (LinearLayout) page.getChildAt(i);
+        LinearLayout p = page(key);
+        if (p != null) for (int i = 0; i < p.getChildCount(); i++) {
+            if (!(p.getChildAt(i) instanceof LinearLayout)) continue;
+            LinearLayout card = (LinearLayout) p.getChildAt(i);
             for (int k = 0; k < card.getChildCount(); k++) {
                 View r = card.getChildAt(k);
                 Explained x = places.get(r);
@@ -1209,11 +1226,11 @@ public final class SettingsPage {
         List<View> rows = new ArrayList<>();
         List<String> titles = new ArrayList<>(), texts = new ArrayList<>();
         for (SettingsSections.Section s : SettingsSections.ALL) {   // in the order Settings shows them
-            LinearLayout page = pages.get(s.key);
-            if (page == null) continue;
-            for (int i = 0; i < page.getChildCount(); i++) {
-                if (!(page.getChildAt(i) instanceof LinearLayout)) continue;
-                LinearLayout card = (LinearLayout) page.getChildAt(i);
+            LinearLayout p = page(s.key);
+            if (p == null) continue;
+            for (int i = 0; i < p.getChildCount(); i++) {
+                if (!(p.getChildAt(i) instanceof LinearLayout)) continue;
+                LinearLayout card = (LinearLayout) p.getChildAt(i);
                 for (int k = 0; k < card.getChildCount(); k++) {
                     View r = card.getChildAt(k);
                     Explained x = places.get(r);

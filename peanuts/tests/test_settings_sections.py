@@ -207,7 +207,10 @@ class Wiring(unittest.TestCase):
         self.assertIn('dev.peanuts.ui.BottomScreen.home(this, () -> page(true));', between(main, 'private void buildHome(LinearLayout content) {', '\n    }\n'))
         # Back from Advanced builds Settings again (closeAdvanced), and lay() then shows the section it left
         self.assertIn('if (advancedOpen) closeAdvanced();', main)
-        self.assertIn('if (!wide && hub) showHub(false);\n        else show(current, false);\n        atHub = hub;', page)
+        self.assertIn('if (!wide && hub) showHub(false);\n        else show(current, false);', page)
+        # lay builds the section that shows (and library's card, which keeps LibraryFolders' rows), not the other nine
+        self.assertIn('if (pages.get("library") == null) page("library");', page)
+        self.assertNotIn('pages.put(s.key, column(', page)
 
     def test_controls_card_counts_controllers(self):
         """The phone's Controls card: how many controllers are connected, in words that fit a card (the Controllers row names each one)"""
