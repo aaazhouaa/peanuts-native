@@ -106,6 +106,7 @@ public final class BottomScreen {
     private static boolean ownerFocused = true;
     private static boolean pageFocused;                       // a page in a window of its own whose second screen is its own (LocalPage.secondScreen) has the focus
     private static boolean setup;                               // first run: no way around it to Settings
+    private static boolean cut;                                 // the next page here replaces the one showing at once (off Home), not by its fade
     private static final Set<String> pages = new HashSet<>();  // the app's other pages in front (AppScreens)
 
     private BottomScreen() {}
@@ -130,6 +131,7 @@ public final class BottomScreen {
         openSettings = settings;
         explain = null;
         watchFocus(a);
+        cut = true;   // the page showing gives way at once
         UI.post(BottomScreen::show);   // back from Settings or a game's page: the Settings hint again
     }
 
@@ -167,6 +169,7 @@ public final class BottomScreen {
         if (a != owner) return;
         openSettings = null;
         card = null; focused = null; building = null; explain = null;
+        cut = true;   // the page showing gives way at once: it is the previous page, not this one's entrance to fade from
         show();
     }
 
@@ -418,12 +421,16 @@ public final class BottomScreen {
         panel.setActive(on(d));
         BackgroundFlow.field(a.getDisplay(), d);
         Launch l = launch;
+        boolean once = cut;
+        cut = false;
+        if (once) panel.cutNext();   // the page showing gives way before the new one is drawn, not by a fade of its own
         if (l != null && l.page) panel.showLaunch(l.titleId, l.name, l.icon, "Starting the game");
         else if (!started && pageExplain != null) panel.showExplain(pageExplain);
         else if (started && building != null && card != null && card.kind == Card.K_BUILDING) panel.showBuild(building);
         else if (started && card != null && openSettings != null) panel.showCard(card);
         else if (started && explain != null && (openSettings == null || setup)) panel.showExplain(explain);   // Settings' row, or the setup's step on Home
         else panel.showLogo(started && openSettings != null && !setup);
+        if (once && panel.pageShown() != BottomPanel.LOGO) panel.clearCut();   // a page shows: nothing follows for the cut to keep
         if (!was) panel.appear();
         rooms();
     }

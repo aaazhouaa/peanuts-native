@@ -53,6 +53,7 @@ public final class BottomPanel extends Presentation {
     private boolean dimmed, active = true, pad = true;
     private Button settingsBtn;
     private int page = -1;
+    private boolean cut;   // the next page replaces the one showing at once, no fade (BottomScreen: the page a Home build gives way to)
     private View[] pages;
     private boolean hintOn;
     private boolean wide, tall, small;   // small: not wide, and no room for a card's second row of buttons
@@ -846,6 +847,15 @@ public final class BottomPanel extends Presentation {
         });
     }
 
+    /** The next page replaces the one showing at once: the page on screen is the previous one, not a page this one fades in over */
+    void cutNext() { cut = true; }
+
+    /** Nothing switched meanwhile (the same page shows): the next switch is its own fade again */
+    void clearCut() { cut = false; }
+
+    /** The page showing (LOGO, CARD, …) */
+    int pageShown() { return page; }
+
     /** Crossfade (cut under reduced motion); the incoming page rises a little */
     private void switchTo(int next) {
         if (pages == null || next == page) return;
@@ -854,10 +864,13 @@ public final class BottomPanel extends Presentation {
         View out = page >= 0 ? pages[page] : null;
         if (page == LAUNCH && next != LAUNCH) start.setAnimating(false);
         page = next;
-        boolean fade = (Motion.on() || next == LAUNCH && Motion.fades()) && stage.isShown();   // a game's start page fades in under reduced motion too
+        boolean cutNow = cut;
+        cut = cut && next == LOGO;   // the logo is the page a change gives way through: what follows it is cut too (no logo frame, no fade from the old page)
+        boolean fade = !cutNow && (Motion.on() || next == LAUNCH && Motion.fades()) && stage.isShown();   // a game's start page fades in under reduced motion too
         in.animate().cancel();
         in.setVisibility(View.VISIBLE);
-        if (out != null) {
+        if (cutNow) for (View v : pages) if (v != in) { v.animate().cancel(); v.setAlpha(1f); v.setVisibility(View.GONE); }   // a page a fade left half shown goes too
+        else if (out != null) {
             out.animate().cancel();
             if (fade) out.animate().alpha(0f).setDuration(Motion.EXIT).withLayer().withEndAction(() -> { if (pages != null && pages[page] != out) { out.setVisibility(View.GONE); out.setAlpha(1f); } });
             else { out.setAlpha(1f); out.setVisibility(View.GONE); }
