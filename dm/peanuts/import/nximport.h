@@ -41,6 +41,8 @@ NXIMPORT_API void nximport_name_language(int index);
 // ask for the count first). A title whose meta NCA cannot
 // be read (a collection's DLC whose title key the keys lack) is left out and the rest are returned; a file with no readable title fails.
 NXIMPORT_API int nximport_probe(const char *nsp_or_xci, NxImportInfo *out, int max, int *count);
+// Same as nximport_probe, allocating *out for all *count titles in one pass (caller frees *out).
+NXIMPORT_API int nximport_probe_all(const char *nsp_or_xci, NxImportInfo **out, int *count);
 // The control NACP's icon (English, else the first) of that title → a PNG file. title_id may be NULL for the first title that has one.
 NXIMPORT_API int nximport_icon(const char *file, const char *title_id, const char *out_png);
 // The base of base_title_id and its updates and add-ons found in the inputs → one .nup (packages base, update/<version>, addon/<title id>).

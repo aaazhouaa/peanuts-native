@@ -982,8 +982,11 @@ static int container_titles(NxContainer *c, NxTitle **out, int *count, int lenie
         if (!is_meta) continue;
         NxNca m; if (nx_nca_open(&m, c, e)) {
             if (c->kind == 2) continue;
-            if (!lenient) { meta_not_nca(c, e); goto fail; }
-            if (!skipped[0]) snprintf(skipped, sizeof skipped, "%s: %s", leaf_name(c->path), nximport_last_error());
+            meta_not_nca(c, e);
+            if (!lenient) goto fail;
+            if (!skipped[0]) { const char *why = nximport_last_error(), *fn = leaf_name(c->path);
+                if (strncmp(why, fn, strlen(fn))) snprintf(skipped, sizeof skipped, "%s: %s", fn, why);
+                else snprintf(skipped, sizeof skipped, "%s", why); }
             continue;
         }
         if (m.content_type != 1) { nx_nca_close(&m); continue; }

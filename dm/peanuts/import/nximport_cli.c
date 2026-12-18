@@ -154,11 +154,8 @@ int main(int argc, char **argv) {
     if (strcmp(cmd, "verify") && strcmp(cmd, "cat") && nximport_keys(keys)) return die("keys");
     if (!strcmp(cmd, "probe")) {
         for (; a < argc; a++) {
-            int n = 0; double t = now();
-            if (nximport_probe(argv[a], NULL, 0, &n)) { fprintf(stderr, "%s: %s\n", argv[a], nximport_last_error()); continue; }
-            NxImportInfo *info = calloc((size_t)n + 1, sizeof *info);
-            int cap = n; if (!info || nximport_probe(argv[a], info, cap, &n)) { free(info); fprintf(stderr, "%s: %s\n", argv[a], nximport_last_error()); continue; }
-            if (n > cap) n = cap;
+            NxImportInfo *info = NULL; int n = 0; double t = now();
+            if (nximport_probe_all(argv[a], &info, &n)) { fprintf(stderr, "%s: %s\n", argv[a], nximport_last_error()); continue; }
             printf("%s  (%d title%s, %.2fs)\n", argv[a], n, n == 1 ? "" : "s", now() - t);
             for (int i = 0; i < n; i++) printf("  title %s  app %s  kind %s  version %u  name \"%s\"  publisher \"%s\"\n", info[i].title_id, info[i].app_id, info[i].kind == 0 ? "base" : info[i].kind == 1 ? "update" : "dlc", info[i].version, info[i].name, info[i].publisher);
             for (int i = 0; i < n; i++) printf("  size %s  %llu  unpack %llu  check %llu\n", info[i].title_id, info[i].size, info[i].unpack, info[i].check);

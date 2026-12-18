@@ -39,10 +39,8 @@ JNIEXPORT jint JNICALL Java_dev_peanuts_importer_Native_keys(JNIEnv *env, jclass
 
 JNIEXPORT jstring JNICALL Java_dev_peanuts_importer_Native_probe(JNIEnv *env, jclass cls, jstring file) {
     const char *p = cstr(env, file); if (!p) return NULL;
-    int n = 0; NxImportInfo *info = NULL; jstring out = NULL;
-    if (!nximport_probe(p, NULL, 0, &n) && n > 0) info = calloc((size_t)n, sizeof *info);
-    if (info) { int cap = n; if (nximport_probe(p, info, cap, &n)) { free(info); info = NULL; } else if (n > cap) n = cap; }
-    if (info) {
+    NxImportInfo *info = NULL; int n = 0; jstring out = NULL;
+    if (!nximport_probe_all(p, &info, &n)) {
         char *b = NULL; size_t bn = 0, bc = 0; int bad = json_raw(&b, &bn, &bc, "[");
         char num[160];
         for (int i = 0; i < n && !bad; i++) {
