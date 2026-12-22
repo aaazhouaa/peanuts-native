@@ -39,6 +39,15 @@ def literals():
     for p in (REPO / 'android/app/src/main/res/values').glob('*.xml'):
         for m in re.finditer(r'>([^<>]+)<', p.read_text(encoding='utf-8')):
             out.add(m.group(1).replace("\\'", "'").replace('&amp;', '&').strip())
+    # The Advanced pages read their labels and descriptions from the APK's assets/advanced/: the same files, copied at build
+    for name in ('advanced_settings.tsv', 'env_switches.tsv'):
+        for line in (REPO / 'peanuts-docs/reference' / name).read_text(encoding='utf-8').splitlines():
+            if not line or line.startswith('#'):
+                continue
+            for cell in line.split('\t'):
+                cell = cell.strip()
+                if cell:
+                    out.add(cell)
     return out
 
 

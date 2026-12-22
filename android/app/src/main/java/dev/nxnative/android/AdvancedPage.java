@@ -110,7 +110,7 @@ final class AdvancedPage {
             for (AdvancedTable.Row r : AdvancedTable.visible(rows, titleId, true, "")) if (r.area.equals(area)) mine.add(r);
             if (mine.isEmpty()) continue;
             boolean isOpen = open.contains(area);
-            TextView h = Ui.section(a, (isOpen ? "▾ " : "▸ ") + area + " (" + mine.size() + ")");
+            TextView h = Ui.section(a, String.format(isOpen ? "▾ %s (%d)" : "▸ %s (%d)", area, mine.size()));
             h.setOnClickListener(v -> { if (!open.remove(area)) open.add(area); refresh.run(); });
             list.addView(h);
             if (!isOpen) continue;
