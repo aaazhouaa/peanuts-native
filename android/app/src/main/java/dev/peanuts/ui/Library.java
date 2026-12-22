@@ -518,7 +518,7 @@ public final class Library {
     /** Settings › Library › Rescan, a folder change: the folders are read again */
     static void rescan(Activity a) {
         if (current == null || current.a != a) return;
-        CompanionPort.resetNames(); catalogFetched = false;
+        catalogFetched = false;
         current.scan();
     }
 
@@ -583,9 +583,10 @@ public final class Library {
         scanning = true;
         render();
         new Thread(() -> { try {
-            List<LibraryScanner.Title> t = new LibraryScanner(a).scan();
+            LibraryScanner sc = new LibraryScanner(a);
+            List<LibraryScanner.Title> t = sc.scan();
             // a scanned game that is ready and not in upstream's list goes into it: its card is then Banana's own
-            List<Upstream.Entry> list = Upstream.games(a);
+            List<Upstream.Entry> list = sc.entries != null ? sc.entries : Upstream.games(a);
             staleGames(list, a);
             for (LibraryScanner.Title x : t) {
                 if (x.status != LibraryScanner.Status.READY || x.launch == null || x.packDir == null || listedIn(list, x)) continue;
@@ -607,6 +608,20 @@ public final class Library {
                 PackImportUi.scanned(a);   // a pack picked while Android made the process anew (GitHub issue #44) goes on now that the game is known
                 LibrarySettings.scanned();   // Settings › Library › Rescan says what it found
             });
+            // the catalog's names (network) refresh in the background: the scan itself only used the cached file
+            new Thread(() -> {
+                Map<String, String> fresh = CompanionPort.refreshNames(a);
+                if (fresh.isEmpty()) return;
+                UI.post(() -> {
+                    boolean renamed = false;
+                    for (LibraryScanner.Title x : t) {
+                        if (!x.nameFallback) continue;
+                        String n = fresh.get(x.titleId);
+                        if (n != null && !n.isEmpty() && !n.equals(x.name)) { x.name = n; renamed = true; }
+                    }
+                    if (renamed && current == this) { titles = t; gen++; render(); }
+                });
+            }, "peanuts-catalog-names").start();
             for (LibraryScanner.Title x : t) {   // the icons not kept yet (preloadIcons has the others), before anything slow: the catalog and the build ids below
                 if (icons.containsKey(x.titleId)) { LibraryScanner.keep(a, x); continue; }   // a .nup without an icon of its own gets this one beside it (issue #158)
                 File f = LibraryScanner.icon(a, x);

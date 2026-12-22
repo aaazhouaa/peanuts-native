@@ -6,6 +6,7 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -31,7 +32,11 @@ public final class Tr {
         final String english;
         final Pattern around;
         final String chinese;
-        Line(String english, Pattern around, String chinese) { this.english = english; this.around = around; this.chinese = chinese; }
+        final String prefix;        // the literal before the first placeholder; null when the line starts with one
+        final String[] literals;    // every literal part: a text must contain all of them to match
+        Line(String english, Pattern around, String chinese, String prefix, String[] literals) {
+            this.english = english; this.around = around; this.chinese = chinese; this.prefix = prefix; this.literals = literals;
+        }
     }
 
     private static final Pattern PLACEHOLDER = Pattern.compile("%(?:\\d+\\$)?[sd]");
@@ -40,6 +45,12 @@ public final class Tr {
     private static volatile boolean read;
     private static volatile Map<String, String> exact = Collections.emptyMap();
     private static volatile List<Line> lines = Collections.emptyList();
+
+    /** Text → its Chinese (or itself when no line matches): every page rebuild sets the same names and values again, so a lookup is done once */
+    private static final int MEMO_MAX = 4096;
+    private static final Map<String, String> memo = new LinkedHashMap<String, String>(256, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > MEMO_MAX; }
+    };
 
     /** The dictionary is read from here the first time a text is looked up in Chinese */
     public static void source(Source s) {
@@ -51,6 +62,7 @@ public final class Tr {
     public static void language(String l) {
         lang = "zh".equals(l) ? "zh" : "en";
         read = false;
+        synchronized (memo) { memo.clear(); }
     }
 
     public static boolean chinese() { return lang.equals("zh"); }
@@ -72,20 +84,29 @@ public final class Tr {
                     continue;
                 }
                 StringBuilder around = new StringBuilder();
+                List<String> lits = new ArrayList<>();
+                String prefix = null;
+                boolean atStart = true;
                 int last = 0, slots = 0;
                 do {
-                    around.append(Pattern.quote(en.substring(last, m.start()))).append(m.group().endsWith("d") ? "(\\d+)" : "(.+?)");
+                    String lit = en.substring(last, m.start());
+                    if (atStart) { atStart = false; if (!lit.isEmpty()) prefix = lit; }
+                    if (!lit.isEmpty()) lits.add(lit);
+                    around.append(Pattern.quote(lit)).append(m.group().endsWith("d") ? "(\\d+)" : "(.+?)");
                     last = m.end();
                     slots++;
                 } while (m.find());
-                around.append(Pattern.quote(en.substring(last)));
+                String tail = en.substring(last);
+                if (!tail.isEmpty()) lits.add(tail);
+                around.append(Pattern.quote(tail));
                 if (count(zh) != slots) throw new IOException("line " + n + ": " + slots + " placeholder(s) in the English, " + count(zh) + " in the Chinese");
-                withPlaceholders.add(new Line(en, Pattern.compile(around.toString()), zh));
+                withPlaceholders.add(new Line(en, Pattern.compile(around.toString()), zh, prefix, lits.toArray(new String[0])));
             }
         }
         withPlaceholders.sort((a, b) -> b.english.length() - a.english.length());   // the longest text first: "Imported %s and %s." before "Imported %s."
         exact = byText;
         lines = withPlaceholders;
+        synchronized (memo) { memo.clear(); }
         read = true;
     }
 
@@ -123,11 +144,26 @@ public final class Tr {
         String v = exact.get(s);
         if (v != null) return v;
         if (depth <= 0) return s;
-        for (Line l : lines) {
-            Matcher m = l.around.matcher(s);
-            if (m.matches()) return expand(l.chinese, m, depth - 1);   // a text the app joined from two texts: each of them has its own line too
+        if (depth == 3) {
+            synchronized (memo) {
+                String c = memo.get(s);
+                if (c != null) return c;
+            }
         }
-        return s;
+        String out = s;
+        for (Line l : lines) {
+            if (l.prefix != null && !s.startsWith(l.prefix)) continue;
+            if (!hasLiterals(s, l.literals)) continue;
+            Matcher m = l.around.matcher(s);
+            if (m.matches()) { out = expand(l.chinese, m, depth - 1); break; }   // a text the app joined from two texts: each of them has its own line too
+        }
+        if (depth == 3) synchronized (memo) { memo.put(s, out); }
+        return out;
+    }
+
+    private static boolean hasLiterals(String s, String[] literals) {
+        for (String l : literals) if (!s.contains(l)) return false;
+        return true;
     }
 
     /** As t(String); a CharSequence that is not a plain String (styled text, an editable) is left as it is */

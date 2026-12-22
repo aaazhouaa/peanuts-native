@@ -95,6 +95,8 @@ final class LibraryScanner {
     static final class Title {
         final String titleId;
         String name = "";
+        /** True when the name came from a fallback (catalog, profile, upstream list or the ID) rather than the game's own files: a background catalog refresh may name it */
+        boolean nameFallback;
         Source base;
         final List<Source> updates = new ArrayList<>(), dlcs = new ArrayList<>();
         /** The original base dumps (NSP/XCI) of a game whose base is a .nup made from them: the game no longer needs them to play or rebuild, only to take a
@@ -130,6 +132,8 @@ final class LibraryScanner {
     private final ImporterPort importer = ImporterPort.get();
     private final Map<String, JSONArray> cache = new HashMap<>();
     private boolean cacheDirty;
+    /** The upstream list the last scan read (with each entry's readiness), so its caller does not run Game.ready over every game a second time */
+    List<Upstream.Entry> entries;
 
     // Upstream's Add game has already identified these plaintext NSPs as usable in place.
     private final Set<String> directNsps = new HashSet<>();
@@ -138,16 +142,20 @@ final class LibraryScanner {
 
     /** The whole library, titles sorted by name (reads files and the network for names: off the main thread) */
     List<Title> scan() {
+        long t0 = System.currentTimeMillis();
         loadCache();
         List<Source> sources = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();   // a folder inside another of the lists (Switch and Switch/Updates): each file once
         List<Upstream.Entry> list = Upstream.games(ctx);
+        entries = list;
+        long tGames = System.currentTimeMillis();
         directNsps.clear();
         for (Upstream.Entry entry : list) {
             File game = new File(entry.gameDir);
             if (DumpLayout.plainNsp(game)) directNsps.add(canonical(game.getPath()));
         }
         for (File root : PeanutsPrefs.roots(ctx)) walk(root, sources, seen);
+        long tWalk = System.currentTimeMillis();
         // the user's own picks (the sheet's Choose… / Add…), probed like the scan's files
         for (Title t : groupPreview(sources)) {
             String up = PeanutsPrefs.chosenUpdate(ctx, t.titleId);
@@ -162,7 +170,7 @@ final class LibraryScanner {
             t.dlcs.removeIf(x -> !samePath(x.file.getPath(), t.base.file.getPath()));
         }
         Map<String, String> profiles = Upstream.profiles();
-        Map<String, String> catalogNames = CompanionPort.names(ctx);
+        Map<String, String> catalogNames = CompanionPort.namesCached(ctx);
         for (Title t : titles.values()) {
             // the home folder and what to launch
             if (t.base != null && t.base.isDirect()) { t.home = t.base.file.getParentFile(); t.launch = t.base.file; }
@@ -176,6 +184,7 @@ final class LibraryScanner {
             // the name
             t.name = t.base != null && !t.base.name.isEmpty() ? t.base.name : null;
             if (t.name == null) for (Source u : t.updates) if (!u.name.isEmpty()) { t.name = u.name; break; }
+            t.nameFallback = t.name == null;
             if (t.name == null) t.name = catalogNames.get(t.titleId);
             if (t.name == null) t.name = profiles.get(t.titleId);
             if (t.name == null) for (Upstream.Entry e : list) if (e.titleId.equals(t.titleId) && !e.name.isEmpty()) { t.name = e.name; break; }
@@ -198,6 +207,7 @@ final class LibraryScanner {
         }
         List<Title> out = new ArrayList<>(titles.values());
         Collections.sort(out, (a, b) -> a.name.compareToIgnoreCase(b.name));
+        Log.i("peanuts", "scan: " + out.size() + " games; games list " + (tGames - t0) + " ms, folders " + (tWalk - tGames) + " ms, total " + (System.currentTimeMillis() - t0) + " ms");
         return out;
     }
 

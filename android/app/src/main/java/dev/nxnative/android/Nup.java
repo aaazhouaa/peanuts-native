@@ -235,7 +235,8 @@ final class Nup {
 
     // ---- Opening ----
 
-    private static final Map<String, Nup> cache = new LinkedHashMap<>(16, 0.75f, true);   // least recently used first: an NSP's companions are opened beside it
+    private static final int CACHE_MAX = 64;   // a library of more .nup files re-read and re-hashed every TOC on each scan when this was 8
+    private static final Map<String, Nup> cache = new LinkedHashMap<>(CACHE_MAX, 0.75f, true);   // least recently used first: an NSP's companions are opened beside it
 
     /** The .nup checked (superblock, TOC SHA-256); cached by path (or picked document), size and time, so a card's checks do not hash the TOC again */
     static Nup open(File f) throws IOException {
@@ -251,7 +252,7 @@ final class Nup {
         }
         synchronized (cache) {
             cache.put(key, n);
-            while (cache.size() > 8) cache.remove(cache.keySet().iterator().next());
+            while (cache.size() > CACHE_MAX) cache.remove(cache.keySet().iterator().next());
         }
         return n;
     }
