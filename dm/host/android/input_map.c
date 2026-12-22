@@ -148,10 +148,10 @@ void nxin_touch_default_layout(nxin_touch *t) {
     t->n = 0;
     add(t, NXT_STICK, 0, 0, 0.13f, 0.60f, 0.15f, "L");
     add(t, NXT_DPAD, DM_BTN_UP | DM_BTN_DOWN | DM_BTN_LEFT | DM_BTN_RIGHT, 0, 0.28f, 0.83f, 0.11f, "+");
-    add(t, NXT_BUTTON, DM_BTN_A, 0, 0.935f, 0.55f, 0.065f, "A");
-    add(t, NXT_BUTTON, DM_BTN_B, 0, 0.87f, 0.69f, 0.065f, "B");
-    add(t, NXT_BUTTON, DM_BTN_X, 0, 0.87f, 0.41f, 0.065f, "X");
-    add(t, NXT_BUTTON, DM_BTN_Y, 0, 0.805f, 0.55f, 0.065f, "Y");
+    add(t, NXT_BUTTON, DM_BTN_A, 0, 0.87f, 0.69f, 0.065f, "A");
+    add(t, NXT_BUTTON, DM_BTN_B, 0, 0.935f, 0.55f, 0.065f, "B");
+    add(t, NXT_BUTTON, DM_BTN_X, 0, 0.805f, 0.55f, 0.065f, "X");
+    add(t, NXT_BUTTON, DM_BTN_Y, 0, 0.87f, 0.41f, 0.065f, "Y");
     add(t, NXT_STICK, 0, 1, 0.72f, 0.83f, 0.11f, "R");
     add(t, NXT_BUTTON, DM_BTN_ZL, 0, 0.05f, 0.10f, 0.065f, "ZL");
     add(t, NXT_BUTTON, DM_BTN_L, 0, 0.14f, 0.12f, 0.065f, "L");

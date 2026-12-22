@@ -232,6 +232,8 @@ public final class MainActivity extends Activity {
         else if (dev.peanuts.ui.BuildsPage.lay(this, content)) { gameBox = null; overlayRow = null; }   // PEANUTS: the Builds page in Home's place while it is open (dev.peanuts.ui.BuildsPage)
         else buildHome(content);
         backgroundTaps(frame);
+        // the window drawn whole: a page shorter than the one it replaced leaves the rest to the background, which with a still theme (Classic) never repaints it
+        content.getRootView().invalidate();
         if (settingsGame != null || settingsPage || advancedOpen) frame.post(() -> {   // a controller (not touch mode): the focus starts on the page's selected tab, else its first row (Home: refresh puts it on the first tile)
             if (frame.isInTouchMode() || getCurrentFocus() != null && frame.hasFocus()) return;
             View v = PadFocus.first(PadFocus.focusables(frame));

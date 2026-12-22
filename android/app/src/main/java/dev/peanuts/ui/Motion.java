@@ -193,6 +193,7 @@ final class Motion {
      * layer is smaller than the window; at most twelve pieces, and what is under the fold just shows. Never called for a page built again after a choice.
      */
     static void enterPage(ViewGroup column, int first) {
+        repaint(column);
         if (!enabled || first >= column.getChildCount()) return;
         column.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
@@ -205,6 +206,12 @@ final class Motion {
                 return true;
             }
         });
+    }
+
+    /** The window drawn whole: a page shorter than the one it replaced leaves the rest to the background, which with a still theme (Classic) never repaints it */
+    static void repaint(View v) {
+        View root = v.getRootView();
+        if (root != null) root.invalidate();
     }
 
     private static void piece(View v, int window, float rise, int[] n) {

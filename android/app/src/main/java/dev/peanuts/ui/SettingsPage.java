@@ -205,6 +205,7 @@ public final class SettingsPage {
         if (pane.getParent() instanceof ScrollView) ((ScrollView) pane.getParent()).scrollTo(0, 0);
         for (Runnable g : glances) g.run();   // a phone's cards: what a section's page changed in place
         if (animate) Motion.enterPage(hubPage, 1);
+        else Motion.repaint(pane);
         explained = null;
         if (owner != null) BottomScreen.explain(owner, null);
         if (animate && !pane.isInTouchMode()) pane.post(() -> {   // a controller: on the tile of the section it came from
@@ -739,6 +740,7 @@ public final class SettingsPage {
         for (View e : entries) style(e, e.getTag() instanceof Entry && key.equals(((Entry) e.getTag()).key));
         if (changed && pane.getParent() instanceof ScrollView) ((ScrollView) pane.getParent()).scrollTo(0, 0);
         if (animate) Motion.enterPage(p, 1);
+        else Motion.repaint(pane);
         if (changed) explainSection(key);
         dev.peanuts.ctl.Ctl.screen();
     }
