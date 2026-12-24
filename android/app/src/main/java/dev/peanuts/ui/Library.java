@@ -1665,6 +1665,7 @@ public final class Library {
             });
         }
         if (enter) Motion.enterRows(box, firstRow);
+        else Motion.repaint(box);   // a rebuild without an animation still draws the window whole: the grid may be shorter than it was
     }
 
     /** After a shoulder-button filter change the first cover (else the chosen chip) takes the focus, so the controller stays in the grid */

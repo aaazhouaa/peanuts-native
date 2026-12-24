@@ -164,6 +164,8 @@ final class Motion {
      * grid would need a layer taller than any texture, or blend every cover every frame).
      */
     static void enterRows(ViewGroup box, int first) {
+        repaint(box);
+        whole(box.getRootView(), introMs());
         if (!on() || first >= box.getChildCount()) return;
         box.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
@@ -194,6 +196,7 @@ final class Motion {
      */
     static void enterPage(ViewGroup column, int first) {
         repaint(column);
+        whole(column.getRootView(), introMs());
         if (!enabled || first >= column.getChildCount()) return;
         column.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
@@ -211,7 +214,43 @@ final class Motion {
     /** The window drawn whole: a page shorter than the one it replaced leaves the rest to the background, which with a still theme (Classic) never repaints it */
     static void repaint(View v) {
         View root = v.getRootView();
-        if (root != null) root.invalidate();
+        if (root == null) return;
+        root.invalidate();
+        whole(root, 120);
+    }
+
+    /** How long a page entering animates: its pieces wait up to MAX_ROWS STAGGER between them, then take their own time (time(ENTER)) */
+    private static long introMs() { return STAGGER * (long) MAX_ROWS + time(ENTER) + 100; }
+
+    /**
+     * A rebuild that is not animated (a theme's background is a still colour, a page a different length) still needs its frames in every buffer: the
+     * window is drawn whole for ms from now. A piece of an entering page is animated in its alpha and translation, which are properties of its
+     * DisplayList: such a frame damages that piece alone, and the rest of the window keeps whatever the buffer had a few frames ago (the page before this
+     * one) until something touches it. The window drawn whole each frame leaves no buffer behind.
+     */
+    private static void whole(View root, long ms) {
+        if (root == null || !root.isAttachedToWindow()) return;
+        long until = SystemClock.uptimeMillis() + ms;
+        Whole w = WHOLE.get(root);
+        if (w != null) { w.until = Math.max(w.until, until); return; }
+        w = new Whole(root);
+        w.until = until;
+        WHOLE.put(root, w);
+        root.postOnAnimation(w);
+    }
+
+    private static final java.util.Map<View, Whole> WHOLE = new java.util.WeakHashMap<>();
+
+    /** A window drawn whole on each frame until its time (whole) */
+    private static final class Whole implements Runnable {
+        final View root;
+        long until;
+        Whole(View root) { this.root = root; }
+        @Override public void run() {
+            if (!root.isAttachedToWindow() || SystemClock.uptimeMillis() > until) { WHOLE.remove(root); return; }
+            root.invalidate();
+            root.postOnAnimation(this);
+        }
     }
 
     private static void piece(View v, int window, float rise, int[] n) {
