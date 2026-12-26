@@ -8,6 +8,7 @@ public final class NxApp extends Application {
         super.onCreate();
         PathUtil.app = this;   // a picked folder on an SD card or USB drive: its mount from StorageManager (PathUtil.listedMount)
         PickedNup.install(this);
+        TrAssets.install(this);   // the app's words in its chosen language (Tr)
         dev.peanuts.ui.AppScreens.install(this);   // the app's pages in other processes keep the second display's page (dev.peanuts.ui.AppScreens)
         dev.peanuts.build.Kits.attach(this);   // build kits: every process reads a fix release's game index (Kits.index), the packer's version check too
         dev.peanuts.build.PnkTrust.ensure(this);   // load bundled root_keys.toml and cached trust lists in every process (:pack included)

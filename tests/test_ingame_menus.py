@@ -16,7 +16,8 @@ INGAME = APP / 'main/java/dev/peanuts/ingame'
 RES = APP / 'main/res'
 UI_FILES = [LAUNCHER / 'InGamePanel.java', INGAME / 'GameMenu.java', INGAME / 'Rail.java', INGAME / 'Look.java', INGAME / 'GameRows.java', INGAME / 'BottomMenu.java', INGAME / 'BottomScreen.java', APP / 'main/java/dev/peanuts/ui/MenuFeel.java',
             APP / 'main/java/dev/peanuts/ui/LayoutChoice.java', APP / 'main/java/dev/peanuts/ui/QuickButton.java', INGAME / 'PlayersTab.java', INGAME / 'PlayersList.java',
-            LAUNCHER / 'SidePanel.java', LAUNCHER / 'PadMapUi.java', *(INGAME / f'{n}.java' for n in ('Bars', 'Cards', 'FilterPick', 'LiveCard', 'OverlayLook', 'Pop', 'Row'))]
+            LAUNCHER / 'SidePanel.java', LAUNCHER / 'PadMapUi.java', *(INGAME / f'{n}.java' for n in ('Bars', 'Cards', 'FilterPick', 'LiveCard', 'OverlayLook', 'Pop', 'Row')),
+            APP / 'main/java/dev/peanuts/app/TrainerPanel.java']
 
 
 def marked(src, call):
@@ -102,7 +103,7 @@ class Menus(unittest.TestCase):
         b = (LAUNCHER / 'InGamePanel.java').read_text(encoding='utf-8')
         rows = re.findall(r'new GameMenu\.Item\("([\w-]+)", "([^"]+)"', b)
         # Companion only on a device without a second screen of its own, for a game with one (#1013)
-        self.assertEqual([t for _, t in rows], ['Back to the game', 'Pause the game', 'Companion', 'Arrange screens', 'Quick menu', 'Back up the save', 'Controllers', 'Share log', 'Stop the game'])
+        self.assertEqual([t for _, t in rows], ['Back to the game', 'Pause the game', 'Companion', 'Arrange screens', 'Quick menu', 'Trainer', 'Back up the save', 'Controllers', 'Share log', 'Stop the game'])
         self.assertIn('if (dev.peanuts.companion.Companion.inMenu(a)) {', b)
         for icon, _ in rows:
             self.assertTrue((RES / 'drawable' / f'pis_{icon.replace("-", "_")}.xml').is_file(), f'the solid icon {icon}')
@@ -341,7 +342,9 @@ class ReviewFixes(unittest.TestCase):
         self.assertIn('layoutChanged();', self.body('static void layoutRow('), 'a layout picked in the menu')
 
     def test_the_menu_width_follows_the_screen(self):
-        self.assertIn('made.width(menuWidth(a, r - l))', self.panel)
+        self.assertIn('int mw = menuWidth(a, r - l);', self.panel)
+        self.assertIn('made.width(mw);', self.panel)
+        self.assertIn('if (trainer != null) trainer.width(mw);', self.panel, 'the Trainer page follows the menu width too')
         self.assertIn('public void width(int px)', (INGAME / 'GameMenu.java').read_text(encoding='utf-8'))
 
     def test_the_bottom_edge_passes_taps_on(self):

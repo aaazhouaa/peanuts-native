@@ -63,6 +63,10 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import dev.peanuts.app.TrEdit;
+import dev.peanuts.app.TrRadio;
+import dev.peanuts.app.TrSwitch;
+import dev.peanuts.app.TrImage;
 
 /**
  * Banana's Home is the library (SPEC.md, SPEC3.md): {@link #fill} is the one call MainActivity.refresh makes for its game box. It lays out the tabs (All,
@@ -535,7 +539,7 @@ public final class Library {
             drainAfterScan();
             return;
         }
-        CompanionPort.resetNames(); catalogFetched = false;
+        catalogFetched = false;
         if (current.scanning) {
             current.rescanQueued = true;
             return;
@@ -614,9 +618,10 @@ public final class Library {
         scanning = true;
         render();
         new Thread(() -> { try {
-            List<LibraryScanner.Title> t = new LibraryScanner(a).scan();
+            LibraryScanner sc = new LibraryScanner(a);
+            List<LibraryScanner.Title> t = sc.scan();
             // a scanned game that is ready and not in upstream's list goes into it: its card is then Banana's own
-            List<Upstream.Entry> list = Upstream.games(a);
+            List<Upstream.Entry> list = sc.entries != null ? sc.entries : Upstream.games(a);
             staleGames(list, a);
             for (LibraryScanner.Title x : t) {
                 if (x.status != LibraryScanner.Status.READY || x.launch == null || x.packDir == null || listedIn(list, x)) continue;
@@ -644,6 +649,20 @@ public final class Library {
                     drainAfterScan();
                 }
             });
+            // the catalog's names (network) refresh in the background: the scan itself only used the cached file
+            new Thread(() -> {
+                Map<String, String> fresh = CompanionPort.refreshNames(a);
+                if (fresh.isEmpty()) return;
+                UI.post(() -> {
+                    boolean renamed = false;
+                    for (LibraryScanner.Title x : t) {
+                        if (!x.nameFallback) continue;
+                        String n = fresh.get(x.titleId);
+                        if (n != null && !n.isEmpty() && !n.equals(x.name)) { x.name = n; renamed = true; }
+                    }
+                    if (renamed && current == this) { titles = t; gen++; render(); }
+                });
+            }, "peanuts-catalog-names").start();
             for (LibraryScanner.Title x : t) {   // the icons not kept yet (preloadIcons has the others), before anything slow: the catalog and the build ids below
                 if (icons.containsKey(x.titleId)) { LibraryScanner.keep(a, x); continue; }   // a .nup without an icon of its own gets this one beside it (issue #158)
                 File f = LibraryScanner.icon(a, x);
@@ -1703,6 +1722,7 @@ public final class Library {
             });
         }
         if (enter) Motion.enterRows(box, firstRow);
+        else Motion.repaint(box);   // a rebuild without an animation still draws the window whole: the grid may be shorter than it was
     }
 
     /** After a shoulder-button filter change the first cover (else the chosen chip) takes the focus, so the controller stays in the grid */
@@ -1830,7 +1850,7 @@ public final class Library {
         track(c, "access", null);
         Drawable icon = Icons.get(a, "lock", Icons.Ink.NORMAL);   // null in a build without the Peanuts icons
         if (icon != null) {
-            ImageView lock = new ImageView(a);
+            ImageView lock = new TrImage(a);
             lock.setImageDrawable(icon);
             LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22));
             ll.setMarginEnd(PUi.dp(a, 10));
@@ -2078,7 +2098,7 @@ public final class Library {
         Sheet.Body wrap = new Sheet.Body(a);
         android.widget.RadioGroup g = new android.widget.RadioGroup(a);
         for (int i = 0; i < LibrarySort.MODES.length; i++) {
-            android.widget.RadioButton rb = new android.widget.RadioButton(a);
+            android.widget.RadioButton rb = new TrRadio(a);
             rb.setId(View.generateViewId());
             rb.setText(LibrarySort.HINTS[i] == null ? LibrarySort.LABELS[i] : PUi.joined(LibrarySort.LABELS[i], LibrarySort.HINTS[i]));
             rb.setMinHeight(PUi.dp(a, 48));
@@ -2087,7 +2107,7 @@ public final class Library {
             if (i == LibrarySort.index(cur)) rb.setChecked(true);
         }
         wrap.group(g);
-        android.widget.Switch apart = new android.widget.Switch(a);
+        android.widget.Switch apart = new TrSwitch(a);
         apart.setText("Keep Ready, Build needed and Not supported yet apart");
         apart.setChecked(PeanutsPrefs.librarySortGrouped(a));
         apart.setMinHeight(PUi.dp(a, 48));
@@ -2104,7 +2124,7 @@ public final class Library {
     }
 
     private void findDialog() {
-        EditText e = new EditText(a);
+        EditText e = new TrEdit(a);
         e.setHint("A game's name");
         e.setText(find);
         e.setSingleLine(true);
@@ -2730,7 +2750,7 @@ public final class Library {
         time.setGravity(Gravity.CENTER_VERTICAL);
         Drawable clock = CoverMarks.icon(a, "clock", PUi.col(a, R.color.pn_text_2));
         if (clock != null) {
-            ImageView c = new ImageView(a);
+            ImageView c = new TrImage(a);
             c.setImageDrawable(clock);
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(PUi.dp(a, 16), PUi.dp(a, 16));
             clp.rightMargin = PUi.dp(a, 6);
@@ -2944,7 +2964,7 @@ public final class Library {
         LinearLayout h = PUi.row(a);
         h.setGravity(Gravity.CENTER_VERTICAL);
         h.setPadding(PUi.dp(a, 10), PUi.dp(a, 6), PUi.dp(a, 10), PUi.dp(a, 6));
-        ImageView g = new ImageView(a);
+        ImageView g = new TrImage(a);
         g.setImageDrawable(BottomScreen.keyGlyph(a, key, 22));
         h.addView(g, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));
         TextView t = PUi.text(a, word, 15, R.color.pn_text, 600);
@@ -3258,7 +3278,7 @@ public final class Library {
         Sheet.Body wrap = new Sheet.Body(a);
         android.widget.RadioGroup g = new android.widget.RadioGroup(a);
         for (int i = 0; i < HomeViews.COUNT; i++) {
-            android.widget.RadioButton rb = new android.widget.RadioButton(a);
+            android.widget.RadioButton rb = new TrRadio(a);
             rb.setId(View.generateViewId());
             rb.setText(HomeViews.NAMES[i]);
             rb.setMinHeight(PUi.dp(a, 48));

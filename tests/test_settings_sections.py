@@ -14,6 +14,7 @@ APP = REPO / 'app/src'
 UI = APP / 'main/java/dev/peanuts/ui'
 MAIN = APP / 'main/java/dev/peanuts/app/MainActivity.java'
 TABLE = UI / 'SettingsSections.java'
+TSV = APP / 'main/assets/i18n/zh.tsv'
 ROW = re.compile(r'new P?Ui\.Setting\((?:this|a), "[^"]*", "([^"]+)"')
 
 
@@ -72,6 +73,16 @@ class Jvm(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 
+    def test_in_chinese_the_titles_still_place_the_rows(self):
+        """The table's names are the app's English; a build in Chinese shows other text on the rows, so what names a row must be the English it was built
+        with (TrText.original), or every row of Settings lands in App › More (9787f780)"""
+        with tempfile.TemporaryDirectory(prefix='settingssections_zh_') as t:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(REPO / 'app/src/main/java/dev/peanuts/app/Tr.java'),
+                            str(TABLE), str(UI / 'DeviceScreens.java'), str(APP / 'jvmtest/java/dev/peanuts/ui/SettingsSectionsChineseJvmTest.java')], check=True)
+            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.SettingsSectionsChineseJvmTest', str(TSV)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertRegex(r.stdout, r'^ok \d+')
+
 
 class Mapping(unittest.TestCase):
     def test_every_built_row_has_a_place(self):
@@ -121,6 +132,27 @@ class Values(unittest.TestCase):
 
 
 class Wiring(unittest.TestCase):
+    def test_a_row_is_named_by_its_english(self):
+        """A row and a heading keep the name the app gave them (the tile's or heading's tag), so the sections' table places them by that name in every
+        language; a view without the tag falls back to the text the app wrote (TrText.original), never the chosen language's"""
+        page = (UI / 'SettingsPage.java').read_text(encoding='utf-8')
+        title = between(page, 'static String title(View v) {', '\n    }\n')
+        self.assertIn('name(', title)
+        self.assertNotIn('getText()', title)
+        collect = between(page, 'private static List<Item> collect(LinearLayout content) {', '\n    }\n')
+        self.assertIn('name(', collect)
+        self.assertNotIn('getText()', collect)
+        name = between(page, 'static String name(TextView t) {', '\n    }\n')
+        self.assertIn('getTag()', name)
+        self.assertIn('TrText.original(', name)
+        for f, row in ((APP / 'main/java/dev/peanuts/app/Ui.java', 'this.title.setTag(title);'),
+                       (UI / 'PUi.java', 't.setTag(title);'),
+                       (APP / 'main/java/dev/peanuts/app/Ui.java', 't.setTag(s.toString());'),
+                       (UI / 'PUi.java', 't.setTag(s.toString());')):
+            self.assertIn(row, f.read_text(encoding='utf-8'), f'{f.name} keeps the name the app wrote ({row})')
+        folders = (UI / 'LibraryFolders.java').read_text(encoding='utf-8')
+        self.assertIn('SettingsPage.name(', between(folders, 'private static String titleOf(View row) {', '\n    }\n'))
+
     def test_the_two_hooks(self):
         """One at the end of buildSettings (the rows into the sections), one in onBackPressed (a tablet or an upright phone: Back from a section to the
         sections), one in onResumeViews (a phone's cards count again: a controller paired in Android's settings meanwhile)"""
@@ -183,7 +215,10 @@ class Wiring(unittest.TestCase):
         self.assertIn('dev.peanuts.ui.BottomScreen.home(this, () -> page(true));', between(main, 'private void buildHome(LinearLayout content) {', '\n    }\n'))
         # Back from Advanced builds Settings again (closeAdvanced), and lay() then shows the section it left
         self.assertIn('if (advancedOpen) closeAdvanced();', main)
-        self.assertIn('if (!wide && hub) showHub(false);\n        else show(current, false);\n        atHub = hub;', page)
+        self.assertIn('if (!wide && hub) showHub(false);\n        else show(current, false);', page)
+        # lay builds the section that shows (and library's card, which keeps LibraryFolders' rows), not the other nine
+        self.assertIn('if (pages.get("library") == null) page("library");', page)
+        self.assertNotIn('pages.put(s.key, column(', page)
 
     def test_controls_card_counts_controllers(self):
         """The phone's Controls card: how many controllers are connected, in words that fit a card (the Controllers row names each one)"""

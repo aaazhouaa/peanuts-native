@@ -58,19 +58,19 @@ final class LinkPlay {
         String id = g.titleId;
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text("Join a world hosted in Recompia on a PC. Enter the host's IPv4 address and, for Internet / Tailscale, its room code.");
-        EditText addr = new EditText(a);
+        EditText addr = new TrEdit(a);
         addr.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         addr.setSingleLine(true);
         addr.setHint("Host IPv4 address (optional :port)");
         addr.setText(get(a, "addr", id));
         box.group(addr);
 
-        CheckBox inet = new CheckBox(a);
+        CheckBox inet = new TrCheck(a);
         inet.setText("Internet / Tailscale");
         inet.setChecked(internet(a, id));
         box.group(inet);
         box.note("Use the same Internet setting as the PC host. A room code is required when this is on.");
-        EditText code = new EditText(a);
+        EditText code = new TrEdit(a);
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         code.setSingleLine(true);
         code.setTypeface(android.graphics.Typeface.MONOSPACE);

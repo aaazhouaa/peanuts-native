@@ -12,6 +12,7 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -212,38 +213,57 @@ final class CompanionPort {
     // ---- The catalog's names (catalog.json), cached ----
 
     private static Map<String, String> names;
+    private static long namesFailedAt;
+    private static final long NAMES_RETRY_MS = 10L * 60 * 1000;
 
-    /** Title ID → game name from the catalog's catalog.json: the cache file when fresh, else fetched (network: off the main thread); empty when neither is at hand */
-    static synchronized Map<String, String> names(Context c) {
+    private static File namesFile(Context c) { return new File(c.getFilesDir(), "catalog-names.json"); }
+
+    /** Title ID → game name from the cache file alone (fresh or stale): never touches the network, so the library scan does not wait for GitHub */
+    static synchronized Map<String, String> namesCached(Context c) {
         if (names != null) return names;
-        File f = new File(c.getFilesDir(), "catalog-names.json");
-        Map<String, String> out = new HashMap<>();
-        boolean fresh = f.isFile() && System.currentTimeMillis() - f.lastModified() < NAMES_TTL;
-        String text = null;
-        if (fresh) text = read(f);
-        if (text == null) {
-            try {
-                Class<?> k = Class.forName(CATALOG);
-                String url = (String) k.getDeclaredField("NAMES").get(null);
-                Method get = k.getDeclaredMethod("get", String.class); get.setAccessible(true);
-                text = (String) get.invoke(null, url);
-                new JSONArray(text);   // well-formed before it is kept
-                f.getParentFile().mkdirs();
-                Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
-            } catch (Throwable t) { Log.w("peanuts", "catalog names: " + cause(t)); text = f.isFile() ? read(f) : null; }   // stale beats nothing
-        }
-        if (text != null) {
-            try {
-                JSONArray a = new JSONArray(text);
-                for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); out.put(o.optString("titleId").toUpperCase(Locale.ROOT), o.optString("name")); }
-            } catch (org.json.JSONException e) { Log.w("peanuts", "catalog names: " + e); }
-        }
+        String text = read(namesFile(c));
+        Map<String, String> out = text == null ? null : parseNames(text);
+        if (out == null) return Collections.emptyMap();
         names = out;
         return out;
     }
 
-    /** Forgets the in-memory names (Refresh): the file is re-read, or re-fetched when a day old */
-    static synchronized void resetNames() { names = null; }
+    /**
+     * Fetches the catalog's names when the cache file is missing or older than a day (network: off the main thread, never on the scan's blocking path).
+     * A failed fetch is retried at most every ten minutes so an offline phone does not stall a background thread on every Rescan.
+     */
+    static synchronized Map<String, String> refreshNames(Context c) {
+        File f = namesFile(c);
+        boolean fresh = f.isFile() && System.currentTimeMillis() - f.lastModified() < NAMES_TTL;
+        if (fresh) return namesCached(c);
+        if (System.currentTimeMillis() - namesFailedAt < NAMES_RETRY_MS) return namesCached(c);
+        String text = null;
+        try {
+            Class<?> k = Class.forName(CATALOG);
+            String url = (String) k.getDeclaredField("NAMES").get(null);
+            Method get = k.getDeclaredMethod("get", String.class); get.setAccessible(true);
+            text = (String) get.invoke(null, url);
+            new JSONArray(text);   // well-formed before it is kept
+            f.getParentFile().mkdirs();
+            Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
+        } catch (Throwable t) {
+            Log.w("peanuts", "catalog names: " + cause(t));
+            namesFailedAt = System.currentTimeMillis();
+            text = f.isFile() ? read(f) : null;   // stale beats nothing
+        }
+        Map<String, String> out = text == null ? null : parseNames(text);
+        if (out != null) names = out;
+        return names != null ? names : Collections.emptyMap();
+    }
+
+    private static Map<String, String> parseNames(String text) {
+        Map<String, String> out = new HashMap<>();
+        try {
+            JSONArray a = new JSONArray(text);
+            for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); out.put(o.optString("titleId").toUpperCase(Locale.ROOT), o.optString("name")); }
+        } catch (org.json.JSONException e) { Log.w("peanuts", "catalog names: " + e); return null; }
+        return out;
+    }
 
     private static String read(File f) { try { return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8); } catch (IOException e) { return null; } }
     private static String str(Class<?> k, Object o, String f) throws ReflectiveOperationException { java.lang.reflect.Field x = k.getDeclaredField(f); x.setAccessible(true); Object v = x.get(o); return v == null ? "" : v.toString(); }

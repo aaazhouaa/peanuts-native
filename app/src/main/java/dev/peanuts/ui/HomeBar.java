@@ -17,6 +17,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import dev.peanuts.app.R;
+import dev.peanuts.app.TrImage;
 
 /**
  * Home's top right: one bar for all of its buttons (Find, Sort, View, Build all, the app's update, FAQ, Settings and the user playing now), a capsule in the
@@ -125,7 +126,7 @@ public final class HomeBar extends LinearLayout {
 
     /** An icon's button; key: a controller key's glyph on the icon's corner (Settings' X), or null */
     public static Item item(Context c, int iconRes, CharSequence name, CharSequence description, Drawable key, View.OnClickListener l) {
-        ImageView i = new ImageView(c);
+        TrImage i = new TrImage(c);
         i.setScaleType(ImageView.ScaleType.CENTER);
         i.setImageDrawable(keyed(c, PUi.icon(c, iconRes, R.color.pn_text), key));
         return new Item(c, i, name, description, l);

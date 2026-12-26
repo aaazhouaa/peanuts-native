@@ -37,6 +37,7 @@ import dev.peanuts.build.KitNotes;
 import dev.peanuts.build.Kits;
 import dev.peanuts.build.ModKits;
 import dev.peanuts.local.LdnGames;
+import dev.peanuts.app.TrImage;
 
 /**
  * A game of Settings › About › Games as a page of its own: everything a player wants to know before they dump it, from what the app carries (no network).
@@ -241,7 +242,7 @@ public final class GameCatalogPage extends Activity {
         if (state == null) return PUi.tile(this, game.name, sizeDp);   // the player's own cover, only for a game they have
         Bitmap b = GameCatalog.cover(game.titleId);
         File kept = new File(dev.peanuts.PeanutsPrefs.iconsDir(this), game.titleId + ".png");
-        ImageView v = new ImageView(this);
+        ImageView v = new TrImage(this);
         v.setScaleType(ImageView.ScaleType.CENTER_CROP);
         v.setBackground(PUi.round(PUi.col(this, R.color.pn_tint), PUi.dp(this, 16), 0, 0));
         v.setOutlineProvider(new ViewOutlineProvider() {

@@ -25,6 +25,11 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+import dev.peanuts.app.TrText;
+import dev.peanuts.app.TrButton;
+import dev.peanuts.app.TrSwitch;
+import dev.peanuts.app.TrImage;
+import dev.peanuts.app.TrToast;
 
 /**
  * a verbatim copy of dev.peanuts.app.Ui (package-private upstream) on the same resources, so Peanuts screens look the same without an upstream edit.
@@ -78,7 +83,7 @@ public final class PUi {
     // ---- Text ----
 
     public static TextView text(Context c, CharSequence s, float sp, int colorRes, int weight) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(col(c, colorRes));
@@ -150,6 +155,7 @@ public final class PUi {
         t.setLetterSpacing(0.08f);
         t.setPadding(dp(c, 4), 0, 0, 0);
         t.setAccessibilityHeading(true);
+        t.setTag(s.toString());   // the heading as the app wrote it, whatever the chosen language shows (SettingsPage)
         return t;
     }
 
@@ -189,7 +195,7 @@ public final class PUi {
             copy = button(c, "Copy details", Kind.QUIET, v -> {
                 android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
                 if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Peanuts Native details", text.getText()));   // rebrand
-                android.widget.Toast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
+                TrToast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
             });
             copy.setPadding(dp(c, 4), 0, dp(c, 4), 0);
             copy.setVisibility(GONE);
@@ -428,7 +434,7 @@ public final class PUi {
      * PRIMARY banana yellow, TONAL the soft tint, SOFT an outline, DANGER red-orange on its tint, QUIET text only in the accent. Disabled ones fade
      */
     public static Button button(Context c, CharSequence s, Kind k, View.OnClickListener l) {
-        Button b = new Button(c) {
+        Button b = new TrButton(c) {
             @Override public void setEnabled(boolean on) { super.setEnabled(on); setAlpha(on ? 1f : 0.42f); }
         };
         b.setText(s);
@@ -469,7 +475,7 @@ public final class PUi {
             style(c, this, k, 16);
             setClickable(true);
             setFocusable(true);
-            icon = new ImageView(c);
+            icon = new TrImage(c);
             icon.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             addView(icon, new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
             label = text(c, s, 17, textColor(k), 700);
@@ -498,7 +504,7 @@ public final class PUi {
 
     /** A square icon button, 44 dp, 14 dp corners (a page's back and settings buttons, a card's ⋯) */
     public static ImageView iconButton(Context c, int drawable, String description, Kind k, View.OnClickListener l) {
-        ImageView v = new ImageView(c);
+        ImageView v = new TrImage(c);
         v.setImageDrawable(icon(c, drawable, R.color.pn_text));
         v.setScaleType(ImageView.ScaleType.CENTER);
         style(c, v, k, 14);
@@ -527,7 +533,7 @@ public final class PUi {
 
     /** The banana with a face in a leaf-green circle (Home's header) */
     public static ImageView badge(Context c, int sizeDp) {
-        ImageView v = new ImageView(c);
+        ImageView v = new TrImage(c);
         v.setImageDrawable(new android.graphics.drawable.InsetDrawable(c.getDrawable(R.drawable.ic_peanut_happy), -0.16f));   // the banana fills more of the circle
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
@@ -571,6 +577,7 @@ public final class PUi {
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(dp(c, 14), 0, dp(c, 8), 0);
             TextView t = text(c, title, 16, R.color.pn_text, 600);
+            t.setTag(title);   // the row's name as the app wrote it, whatever the chosen language shows (SettingsPage)
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(t);
@@ -583,7 +590,7 @@ public final class PUi {
         }
 
         public Setting chevron(Context c) {
-            ImageView ch = new ImageView(c);
+            ImageView ch = new TrImage(c);
             ch.setImageDrawable(icon(c, R.drawable.ic_chevron, R.color.pn_text_2));
             ch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             view.addView(ch, new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20)));
@@ -591,7 +598,7 @@ public final class PUi {
         }
 
         public Setting toggle(Context c, boolean on, android.widget.CompoundButton.OnCheckedChangeListener l) {
-            toggle = new Switch(c);
+            toggle = new TrSwitch(c);
             toggle.setChecked(on);
             toggle.setOnCheckedChangeListener(l);
             toggle.setFocusable(false);

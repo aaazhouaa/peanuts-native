@@ -192,6 +192,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 - [Where do I turn mod kit downloads on or off?](mods-and-cheats.md#where-do-i-turn-mod-kit-downloads-on-or-off)
 - [How do I use cheats?](mods-and-cheats.md#how-do-i-use-cheats)
 - [How do I use cheats while I play?](mods-and-cheats.md#how-do-i-use-cheats-while-i-play)
+- [How do I change a value no cheat file covers?](mods-and-cheats.md#how-do-i-change-a-value-no-cheat-file-covers)
 - [What happens to my cheats after a game update?](mods-and-cheats.md#what-happens-to-my-cheats-after-a-game-update)
 
 ## [Updates](updates.md)

@@ -7,6 +7,7 @@ import android.util.Log;
 
 import dev.peanuts.app.DumpLayout;
 import dev.peanuts.PeanutsPrefs;
+import dev.peanuts.app.GameTitle;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -63,10 +64,13 @@ final class LibraryScanner {
     private static final String PROBE_CACHE_VER = "|v2";   // bump when probe output changes so older cached entries re-probe once after an update
     private static final Pattern HEX16 = Pattern.compile("(?<![0-9A-Fa-f])([0-9A-Fa-f]{16})(?![0-9A-Fa-f])");
     private static final Set<String> EXT = new HashSet<>(Arrays.asList(".nsp", ".xci", ".nsz", ".xcz", ".nup"));   // .nsz / .xcz: compressed with nsz (issue #149)
+    /** Prefix of the probe cache keys: a new value when the importer's probe gives a different answer for the same file (the 64-title cap was removed;
+     *  an unreadable title is now left out instead of failing the file), so results kept by an older build are not used */
+    private static final String PROBE_CACHE = "p2|";
 
     /** One title inside a file or folder: a base, an update or a DLC */
     static final class Source {
-        final File file; final int kind; final String titleId, appId; final long version; final String name, publisher;
+        final File file; final int kind; final String titleId, appId; final long version; String name; final String publisher;
         Source(File file, int kind, String titleId, String appId, long version, String name, String publisher) {
             this.file = file; this.kind = kind; this.titleId = titleId; this.appId = appId; this.version = version; this.name = name == null ? "" : name; this.publisher = publisher == null ? "" : publisher;
         }
@@ -91,6 +95,8 @@ final class LibraryScanner {
     static final class Title {
         final String titleId;
         String name = "";
+        /** True when the name came from a fallback (catalog, profile, upstream list or the ID) rather than the game's own files: a background catalog refresh may name it */
+        boolean nameFallback;
         Source base;
         final List<Source> updates = new ArrayList<>(), dlcs = new ArrayList<>();
         /** The original base dumps (NSP/XCI) of a game whose base is a .nup made from them: the game no longer needs them to play or rebuild, only to take a
@@ -126,6 +132,8 @@ final class LibraryScanner {
     private final ImporterPort importer = ImporterPort.get();
     private final Map<String, JSONArray> cache = new HashMap<>();
     private boolean cacheDirty;
+    /** The upstream list the last scan read (with each entry's readiness), so its caller does not run Game.ready over every game a second time */
+    List<Upstream.Entry> entries;
 
     // Upstream's Add game has already identified these plaintext NSPs as usable in place.
     private final Set<String> directNsps = new HashSet<>();
@@ -134,16 +142,20 @@ final class LibraryScanner {
 
     /** The whole library, titles sorted by name (reads files and the network for names: off the main thread) */
     List<Title> scan() {
+        long t0 = System.currentTimeMillis();
         loadCache();
         List<Source> sources = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();   // a folder inside another of the lists (Switch and Switch/Updates): each file once
         List<Upstream.Entry> list = Upstream.games(ctx);
+        entries = list;
+        long tGames = System.currentTimeMillis();
         directNsps.clear();
         for (Upstream.Entry entry : list) {
             File game = new File(entry.gameDir);
             if (DumpLayout.plainNsp(game)) directNsps.add(canonical(game.getPath()));
         }
         for (File root : PeanutsPrefs.roots(ctx)) walk(root, sources, seen);
+        long tWalk = System.currentTimeMillis();
         // the user's own picks (the sheet's Choose… / Add…), probed like the scan's files
         for (Title t : groupPreview(sources)) {
             String up = PeanutsPrefs.chosenUpdate(ctx, t.titleId);
@@ -158,20 +170,21 @@ final class LibraryScanner {
             t.dlcs.removeIf(x -> !samePath(x.file.getPath(), t.base.file.getPath()));
         }
         Map<String, String> profiles = Upstream.profiles();
-        Map<String, String> catalogNames = CompanionPort.names(ctx);
+        Map<String, String> catalogNames = CompanionPort.namesCached(ctx);
         for (Title t : titles.values()) {
             // the home folder and what to launch
             if (t.base != null && t.base.isDirect()) { t.home = t.base.file.getParentFile(); t.launch = t.base.file; }
             else if (t.base != null && t.base.isDump()) { t.home = t.base.file; t.launch = t.base.file; }
             else if (t.base != null && t.base.isNup()) { t.home = t.base.file.getParentFile(); t.launch = t.base.file; }
             else {
-                String n = !t.base.name.isEmpty() ? t.base.name : catalogNames.getOrDefault(t.titleId, profiles.getOrDefault(t.titleId, t.titleId));
+                String n = profiles.getOrDefault(t.titleId, t.titleId);   // the folder keeps its stable English name, not the title in the phone's language
                 File home = PeanutsPrefs.homeFor(ctx, t.base.file);   // the game folder that holds the file, else the first (issue #546)
                 t.home = home == null ? null : new File(home, safeName(n));
             }
             // the name
             t.name = t.base != null && !t.base.name.isEmpty() ? t.base.name : null;
             if (t.name == null) for (Source u : t.updates) if (!u.name.isEmpty()) { t.name = u.name; break; }
+            t.nameFallback = t.name == null;
             if (t.name == null) t.name = catalogNames.get(t.titleId);
             if (t.name == null) t.name = profiles.get(t.titleId);
             if (t.name == null) for (Upstream.Entry e : list) if (e.titleId.equals(t.titleId) && !e.name.isEmpty()) { t.name = e.name; break; }
@@ -194,6 +207,7 @@ final class LibraryScanner {
         }
         List<Title> out = new ArrayList<>(titles.values());
         Collections.sort(out, (a, b) -> a.name.compareToIgnoreCase(b.name));
+        Log.i("peanuts", "scan: " + out.size() + " games; games list " + (tGames - t0) + " ms, folders " + (tWalk - tGames) + " ms, total " + (System.currentTimeMillis() - t0) + " ms");
         return out;
     }
 
@@ -416,6 +430,7 @@ final class LibraryScanner {
         boolean plainNsp = DumpLayout.plainNsp(f) && directNsps.contains(canonical(f.getPath()));
         if (l.endsWith(".nup") || plainNsp) {
             List<Source> out = new ArrayList<>();
+            String title = GameTitle.nup(f);
             String app = Upstream.titleIdOf(f);
             boolean hasBase = false;
             long standaloneVersion = -1;
@@ -435,7 +450,7 @@ final class LibraryScanner {
                 String owner = app != null ? app : baseOf(p.titleId, p.kind);
                 String member = profiles == null ? null : member(app, p);
                 if (member != null && profiles.containsKey(member)) owner = member;   // a game of the collection: a title of its own, played from this .nup (Pack.nupMembers)
-                out.add(new Source(f, p.kind, member != null && profiles.containsKey(member) && p.kind == BASE ? member : p.titleId, owner, p.version, "", ""));
+                out.add(new Source(f, p.kind, member != null && profiles.containsKey(member) && p.kind == BASE ? member : p.titleId, owner, p.version, p.kind == BASE && title != null ? title : "", ""));
                 // an update that holds its whole program (flag 1) stands for that game's base, as for one application below: the importer keeps no base then
                 if (member != null && profiles.containsKey(member) && p.kind == UPDATE && (p.flags & 1) != 0) memberStandalone.merge(member, p.version, Math::max);
             }
@@ -444,16 +459,17 @@ final class LibraryScanner {
             final String menu = app;   // a collection whose games have cards: its menu (program 0, no profile) gets none
             if (profiles != null && out.stream().anyMatch(x -> x.kind == BASE && !x.appId.equals(menu))) out.removeIf(x -> x.appId.equals(menu));
             if (app != null && !hasBase && standaloneVersion >= 0) {
-                out.add(new Source(f, BASE, app, app, standaloneVersion, "", ""));
+                out.add(new Source(f, BASE, app, app, standaloneVersion, title == null ? "" : title, ""));
             } else if (out.isEmpty() && app != null) {
-                out.add(new Source(f, BASE, app, app, 0, "", ""));
+                out.add(new Source(f, BASE, app, app, 0, title == null ? "" : title, ""));
             }
             for (Source source : out) source.plainNsp = plainNsp;
             return out;
         }
-        String key = f.getPath() + "|" + f.length() + "|" + f.lastModified() + PROBE_CACHE_VER;
+        String key = PROBE_CACHE + f.getPath() + "|" + f.length() + "|" + f.lastModified() + "|" + GameTitle.languageTag() + PROBE_CACHE_VER;
         JSONArray a = cache.get(key);
         if (a == null && importer.available() && ImporterPort.ensureKeys(ctx)) {
+            importer.nameLanguage(GameTitle.languageIndex());
             String json = importer.probe(f.getPath());
             if (json != null) {
                 try { a = new JSONArray(json); cache.put(key, a); cacheDirty = true; } catch (org.json.JSONException e) { Log.w("peanuts", "probe " + f + ": " + e); }
@@ -634,7 +650,7 @@ final class LibraryScanner {
             JSONObject o = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
             for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) {
                 String k = it.next();
-                if (!k.endsWith(PROBE_CACHE_VER)) { cacheDirty = true; continue; }
+                if (!k.startsWith(PROBE_CACHE) || !k.endsWith(PROBE_CACHE_VER)) { cacheDirty = true; continue; }
                 JSONArray a = o.optJSONArray(k);
                 if (a != null) cache.put(k, a);
             }
@@ -645,7 +661,7 @@ final class LibraryScanner {
         if (!cacheDirty) return;
         try {
             JSONObject o = new JSONObject();
-            for (Map.Entry<String, JSONArray> e : cache.entrySet()) if (new File(e.getKey().substring(0, e.getKey().indexOf('|'))).isFile()) o.put(e.getKey(), e.getValue());   // entries of files that are gone fall out
+            for (Map.Entry<String, JSONArray> e : cache.entrySet()) { String k = e.getKey().substring(PROBE_CACHE.length()); if (new File(k.substring(0, k.indexOf('|'))).isFile()) o.put(e.getKey(), e.getValue()); }   // entries of files that are gone fall out
             // a temp file of its own, then a rename over the cache: a scanner reading at the same time, another one saving, or a kill mid-write never sees half a file
             File tmp = File.createTempFile("library-cache", ".tmp", ctx.getFilesDir());
             try {

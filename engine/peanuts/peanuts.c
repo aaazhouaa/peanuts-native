@@ -48,6 +48,7 @@ static int audio_clock_own(void) { static int v = -1; if (v < 0) { const char *e
 __attribute__((weak)) int dm_fps_lock_unreal(void);   // engine/host/hle_fpslock.c: an Unreal main, which steps by elapsed time; absent in this file's PC test
 __attribute__((weak)) int dm_fps_plan_step_take(uint64_t *ns);   // engine/host/hle_fpslock.c: 1 while the FPS plan gives the game its frame step, with the time given since the last call
 __attribute__((weak)) int nxhost_fps_limit_get(void);   // engine/host/hle_fpslock.c: effective host frame limit (including FPSLocker cutscene caps)
+__attribute__((weak)) void pn_trainer_tick(void);   // engine/peanuts/peanuts_trainer.c: the in-game Trainer's frozen addresses
 static void rt_tick(void);   // the companion runtime, below
 static PnRt *_Atomic g_rt;   // set once (rt_start, on the presenting thread); read by the tick thread, the page's UI thread (touch, presence) and the lifecycle's thread
 static void rt_ui_publish(void *u, uint32_t w, uint32_t h, const uint32_t *px);
@@ -319,6 +320,7 @@ void peanuts_tick(void) {
         last = now;
     }
     g_frames++;
+    if (pn_trainer_tick) pn_trainer_tick();   // PEANUTS: the in-game Trainer's frozen values, written after this frame
     rt_tick();   // the companion runtime: started at the first presented frame after main is loaded; its ticks come from a timer of its own (rt_thread)
     if (g_frames % REFRESH_EVERY) return;
     pthread_mutex_lock(&g_mu);

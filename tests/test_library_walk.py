@@ -202,8 +202,8 @@ class Source(unittest.TestCase):
         """Probe cache keys carry a version suffix so stale pre-v2 (64-title truncated) caches re-probe once after an update"""
         s = (UI / 'LibraryScanner.java').read_text(encoding='utf-8')
         self.assertIn('private static final String PROBE_CACHE_VER = "|v2";', s)
-        self.assertIn('String key = f.getPath() + "|" + f.length() + "|" + f.lastModified() + PROBE_CACHE_VER;', s)
-        self.assertIn('if (!k.endsWith(PROBE_CACHE_VER)) { cacheDirty = true; continue; }', s)
+        self.assertIn('String key = PROBE_CACHE + f.getPath() + "|" + f.length() + "|" + f.lastModified() + "|" + GameTitle.languageTag() + PROBE_CACHE_VER;', s)
+        self.assertIn('!k.startsWith(PROBE_CACHE) || !k.endsWith(PROBE_CACHE_VER)', s)
 
 
 if __name__ == '__main__':

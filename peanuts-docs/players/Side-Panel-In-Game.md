@@ -37,10 +37,26 @@ While Preparing shaders shows, during a shader preparation and while the game's 
 - **Back to the game** closes the menu.
 - **Pause the game**: freezes the game until you tap the screen (or press A or Start on a gamepad). While paused, the game's clock, graphics, threads and audio are suspended.
 - **Quick menu** opens the quick menu; B there comes back to this row.
+- **Trainer** opens the in-game Trainer over the game; the game keeps running behind it. See [Trainer](#trainer).
 - **Back up the save**: copies the save the game runs on while it runs, to where **Back up saves** puts its copies ([Saves](faq/saves-and-users.md#where-are-my-saves-and-can-i-import-one)). The row shows when the newest copy was made. If the game saves during the copy, the copy is tried again; the save itself is only read.
 - **Button mapping**: the game's mapping; it applies at the next start.
 - **Share log**: this run's log so far.
 - **Stop the game**: asks once in the menu, **Keep playing** first. Unsaved progress is lost, and the log stays for **Share log**. A game that has not saved keeps its progress only in memory, also while paused or in the background, so stopping it then loses it.
+
+### Trainer
+
+**Trainer**, under **Quick menu**, opens a page over the game for changing a value the game shows. The page is as wide as this menu, the game keeps running and stays visible beside it, and B, Back, Home or the back arrow closes it.
+
+1. Tap the type chip beside the title to open its dropdown and choose the value's type, for example **u32** for a whole number or **f32** for a decimal one. The common types come first.
+2. Type the value the game shows and tap **Search**. The page counts what it finds as it searches; **Stop** keeps what it found so far. **Clear**, beside Search, empties both fields and starts over.
+3. Change the value in the game, type the new value in **Value after the change**, and tap **Search again**: only the addresses that now hold that value stay. **Changed**, **Unchanged**, **Increased** and **Decreased** narrow by how the value moved instead.
+4. A result row shows its address and value; a frozen one has a lock before the address. Tap the row for one dialog at the screen's left edge, as wide as the menu: its value, its address, its note, and **Freeze** at the bottom left. **Write** applies the value, the note and the freeze together.
+5. **Address table**, the chip at the header's right, or a left swipe opens the address table: every written, frozen or added address, with a note and a lock on a frozen one. Tapping a row opens the same dialog. A right swipe or Back returns; Home moves to the game.
+6. **Add address** watches an address you know, as `0x…`, `main+0x…` or `heap+0x…`, with the chosen type. **Unfreeze all** unfreezes every address and keeps them all in the list. Notes and addresses stay for this run only.
+
+Closing the page stops a search still running; what it found stays for the next opening.
+
+The Trainer reads and writes the game's data and heap only, never its code; code cheats stay in the **Cheats** tab's files. It searches the heap as it is when the search starts, so a value the game moves first can be found by **Clear** and a new **Search**. Up to 200,000 results are kept, the result list shows the first 50, and up to 128 addresses watched. The engine's rules are in [the Trainer reference](../reference/trainer.md).
 
 ## The quick menu's tabs
 

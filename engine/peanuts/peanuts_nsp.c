@@ -202,7 +202,7 @@ romfs_img *pn_nsp_open(const char *spec, uint64_t title_id, const char *main_bui
         a->nc++;
         for (int k = 0; k < c->n; k++) { size_t l = strlen(c->e[k].name); if (l > 4 && !strcasecmp(c->e[k].name + l - 4, ".ncz"))
             BAD("%s is a compressed dump (NSZ / XCZ: it holds %s), which is not read where it is: import it to a .nup, or use the NSP / XCI", leaf(p), c->e[k].name); }
-        if (nx_container_titles(c, &a->ts[a->nc - 1], &a->nts[a->nc - 1])) BAD("%s: %s", leaf(p), nximport_last_error());
+        if (nx_container_titles_lenient(c, &a->ts[a->nc - 1], &a->nts[a->nc - 1])) BAD("%s: %s", leaf(p), nximport_last_error());
     }
     if (!a->nc) BAD("no file in the dump spec");
 

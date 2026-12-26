@@ -100,7 +100,11 @@ public final class ControlsDocJvmTest {
 
         // ---- defaults: SPEC's places, Home and Capture hidden, a button presses itself
         ControlsDoc.Control a1 = Defaults.control("a", true), a2 = Defaults.control("a", false);
-        check(a1.x == 0.962f && a1.y == 0.556f && a2.x == 0.885f && a2.y == 0.634f, "A's places in P1 and P2");
+        check(a1.x == 0.905f && a1.y == 0.658f && a2.x == 0.784f && a2.y == 0.691f, "A's places in P1 and P2");
+        check(Defaults.control("b", true).x == 0.962f && Defaults.control("b", true).y == 0.556f
+                && Defaults.control("x", true).x == 0.848f && Defaults.control("x", true).y == 0.556f
+                && Defaults.control("y", true).x == 0.905f && Defaults.control("y", true).y == 0.455f,
+                "B on the right, X on the left, Y on top");
         check(Defaults.control("stick_r", true).x == 0.755f && Defaults.control("r3", false).y == 0.889f, "the right stick and R3");
         check(!Defaults.control("home", true).shown && !Defaults.control("capture", false).shown, "Home and Capture hidden");
         check(Defaults.controls(true).size() == ControlsDoc.IDS.length, "every id once");

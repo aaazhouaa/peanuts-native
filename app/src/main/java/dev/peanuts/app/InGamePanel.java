@@ -55,6 +55,7 @@ public final class InGamePanel {
     private static GameMenu menu;
     private static SidePanel panelOf;
     private static GameMenu.Item backupRow, companionRow, arrangeRow, controllersRow;   // companionRow and arrangeRow, the game's companion on one screen
+    private static TrainerPanel trainer;   // the in-game Trainer's page, opened from the game menu's Trainer row
     private static boolean fromGame;     // the quick menu was opened from the game menu: B goes back there
     private static boolean padOpened;    // ... with a controller
     private static final java.util.Map<SidePanel, Rail> rails = new java.util.WeakHashMap<>();
@@ -107,6 +108,11 @@ public final class InGamePanel {
         rows.add(quickRow);
         int qk = dev.peanuts.PeanutsPrefs.quickKey(a);
         if (qk != 0) quickRow.value(dev.peanuts.ui.QuickButton.name(qk), false);   // the player's own button for it
+        rows.add(new GameMenu.Item("cheats", "Trainer", true, () -> {   // the in-game Trainer, under Quick menu
+            SidePanel p = panel(a);
+            if (p != null && p.onOpen != null) p.onOpen.run();   // the game's held buttons released
+            menu.close(() -> { if (trainer != null) trainer.open(padOpened); });
+        }));
         backupRow = new GameMenu.Item("save-up", "Back up the save", false, () -> backup(a));
         rows.add(backupRow);
         // The game's players as tabs, Settings' Button mapping under each controller's; a change applies when the game is back on screen. The menu closes
@@ -152,7 +158,7 @@ public final class InGamePanel {
         InGamePeanuts.attach(a);   // the quick menu's Peanuts tab: this session measured, Battery target, Save guard
         // amiibo (#582): the stand watched while the game is in front; its card and the quick menu's amiibo tab (dev.peanuts.amiibo.AmiiboWatch)
         dev.peanuts.amiibo.AmiiboWatch.attach(a, root, new dev.peanuts.amiibo.AmiiboWatch.Host() {
-            @Override public boolean menuOpen() { SidePanel p = panel(a); return one() != null || p != null && p.isOpen() || menu != null && menu.isOpen(); }
+            @Override public boolean menuOpen() { SidePanel p = panel(a); return one() != null || p != null && p.isOpen() || menu != null && menu.isOpen() || trainerOpen(); }
             @Override public void openTab() {
                 dev.peanuts.amiibo.AmiiboTab.openOnNext();
                 if (oneMode(a)) openOne(a, false, padAttached()); else quick(a, false, padAttached());
@@ -169,6 +175,9 @@ public final class InGamePanel {
         });
 
         root.addView(menu, root.indexOfChild(panel) + 1, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // the Trainer's page over the game, opened from the game menu's Trainer row; the game keeps running behind it
+        trainer = new TrainerPanel(a, w);
+        root.addView(trainer, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // The cover (the launcher's copy of the game's icon) and the version, read off the main thread
         new Thread(() -> {
@@ -198,7 +207,7 @@ public final class InGamePanel {
         GameMenu made = menu;
         root.addOnLayoutChangeListener((v, l, t, r, bo, ol, ot, or, ob) -> {
             left.setTranslationY((bo - t) * 0.3f - 70 * dp);
-            if (r - l != or - ol) { made.width(menuWidth(a, r - l)); layoutMode = -1; }   // the screen's size changed: the menu's width, the layout's display
+            if (r - l != or - ol) { int mw = menuWidth(a, r - l); made.width(mw); if (trainer != null) trainer.width(mw); layoutMode = -1; }   // the screen's size changed: the menus' width, the layout's display
         });
         root.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
             View right = rightHandle(root);
@@ -275,6 +284,7 @@ public final class InGamePanel {
     }
 
     private static SidePanel panel(Activity a) { return panelOf; }
+    private static boolean trainerOpen() { return trainer != null && trainer.isOpen(); }
     private static GameMenu.Item quickRow;   // the game menu's Quick menu row: B from the quick menu comes back to it
 
     /** The running game as the launcher's pages see it (GameActivity.game's fields, from the start's extras) */
@@ -315,6 +325,11 @@ public final class InGamePanel {
         SidePanel p = panel(a);
         boolean open = one() != null || p != null && p.isOpen() || menu != null && menu.isOpen();
         if (open && dev.peanuts.ui.QuickButton.moves(quickKey)) return false;   // a button the menus move with (the D-pad, A, B, L, R) keeps that job in them
+        if (trainerOpen()) {   // the player's quick menu button closes the Trainer's page
+            if (dev.peanuts.ui.QuickButton.moves(quickKey)) return false;
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) trainer.close();
+            return true;
+        }
         if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() > 0) return true;   // its release and repeats are the button's too
         if (one() != null) one().close();
         else if (p != null && p.isOpen()) { fromGame = false; p.close(); }
@@ -326,6 +341,7 @@ public final class InGamePanel {
 
     /** Home or the controller's Back held: the quick menu (from the game menu when that is open), unless it is open already */
     private static void held(Activity a) {
+        if (trainerOpen()) return;   // Home held while the Trainer's page is up opens no quick menu
         SidePanel p = panel(a);
         if (p != null && p.isOpen() || one() != null) return;
         if (oneMode(a)) { if (menu != null && menu.isOpen()) menu.close(null); openOne(a, false, true); return; }
@@ -345,6 +361,10 @@ public final class InGamePanel {
      */
     static boolean backKey(Activity a, KeyEvent e, boolean covered) {
         if (dev.peanuts.amiibo.AmiiboWatch.key(e)) return true;   // the amiibo card or show has the controller while it is up (#582)
+        if (trainerOpen() && BackAsMinus.back(e)) {   // the Trainer's page closes on the controller's Back
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) trainer.back();
+            return true;
+        }
         if (!BackAsMinus.back(e)) return false;
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             if (e.getRepeatCount() > 0) return backDown;
@@ -375,7 +395,7 @@ public final class InGamePanel {
     static KeyEvent minusKey(Activity a, KeyEvent e, boolean elsewhere) {
         if (!BackAsMinus.back(e)) return e;
         SidePanel p = panel(a);
-        boolean open = one() != null || p != null && p.isOpen() || menu != null && menu.isOpen();
+        boolean open = one() != null || p != null && p.isOpen() || menu != null && menu.isOpen() || trainerOpen();
         return MINUS.key(e, !open && !dev.peanuts.amiibo.AmiiboWatch.up() && !backBelongsElsewhere(a, elsewhere));
     }
 
@@ -396,6 +416,7 @@ public final class InGamePanel {
 
     /** Home pressed, − and + held, the controller's Back pressed: the game menu, or either menu closes */
     static void toggle(Activity a, boolean pad) {
+        if (trainerOpen()) { trainer.close(); return; }   // Home pressed closes the Trainer's page
         SidePanel o = one();
         if (o != null) { o.close(); return; }
         SidePanel p = panel(a);
@@ -411,6 +432,7 @@ public final class InGamePanel {
      * screen swap on Back held) hands the Back key on as Android's own, which no longer tells the controller's
      */
     static void back(Activity a) {
+        if (trainerOpen()) { trainer.back(); return; }   // Back closes the Trainer's page, or its addresses page first
         SidePanel o = one();
         if (o != null) { o.close(); return; }
         SidePanel p = panel(a);
@@ -425,6 +447,7 @@ public final class InGamePanel {
     private static boolean padAttached() { return dev.peanuts.ingame.Pop.padAttached(); }
 
     private static void openGame(Activity a, boolean pad) {
+        if (trainerOpen()) trainer.close();   // the Trainer's page gives the game menu its screen
         SidePanel p = panel(a);
         if (menu == null) return;
         if (one() != null) one().close();   // one menu at a time
@@ -436,6 +459,7 @@ public final class InGamePanel {
 
     /** The quick menu: from the game menu (it slides out to the left while the quick menu comes in), or on its own */
     private static void quick(Activity a, boolean fromGameMenu, boolean pad) {
+        if (trainerOpen()) trainer.close();   // the Trainer's page gives the quick menu its screen
         SidePanel p = panel(a);
         if (p == null) return;
         fromGame = fromGameMenu;
@@ -454,6 +478,12 @@ public final class InGamePanel {
         if (gamepad && dev.peanuts.amiibo.AmiiboWatch.key(e)) return true;   // the amiibo card or show has the controller while it is up (#582)
         int k = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN, up = e.getAction() == KeyEvent.ACTION_UP;
+        if (trainerOpen()) {   // the Trainer's page has the controller; the game gets none of it
+            if (!gamepad) return false;
+            int[] cb = keys(a, e.getDeviceId());
+            trainer.padKey(e, cb[0], cb[1]);
+            return true;
+        }
         SidePanel shown = shownPanel(a);
         if (shown != null && gamepad && down && e.getRepeatCount() == 0 && k == keys(a, e.getDeviceId())[0]) dev.peanuts.ui.MenuFeel.select(shown.findFocus());   // A in the quick menu
         SidePanel o = one();
@@ -482,6 +512,10 @@ public final class InGamePanel {
 
     /** GameActivity.onGenericMotionEvent: the stick and the hat move the game menu's selection; the game gets none of it */
     static boolean menuMotion(Activity a, MotionEvent e) {
+        if (trainerOpen()) {   // the left stick moves the Trainer's page; the game gets none of it
+            if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) trainer.padMotion(e);
+            return true;
+        }
         SidePanel o = one();
         if (o != null && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) return o.padMotion(e);
         if (menu == null || !menu.isOpen() || (e.getSource() & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK) return false;

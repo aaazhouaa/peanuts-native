@@ -95,7 +95,7 @@ pages and dialogs only fade, and nothing dips or grows.
 
 The **Glass** switch at the top of the Theme page gives every theme with a background the glass look: glass cards and a glass strip under the status
 bar, frosted controls, capsule buttons, a gliding ring of glass as the controller's focus, covers with a rim of light, the spring, glass notes and
-glass dialogs. Classic (its peanuts are drawn apart from the field) and Black have no background for glass to bend, so the switch is off there. It is
+glass dialogs. Classic (its flat colour) and Black have no background for glass to bend, so the switch is off there. It is
 off until the player sets it; choosing Lens turns it on until then. Custom keeps its own corners and focus under it.
 
 A glass card is clear at its rim, where the picture bends the most and splits into its colours, and has the card's colour laid over its middle,

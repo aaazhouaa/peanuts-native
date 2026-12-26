@@ -142,7 +142,7 @@ public final class TouchColors extends Activity {
     }
 
     private void saveDesign() {
-        EditText name = new EditText(this);
+        EditText name = new TrEdit(this);
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         name.setHint("Name");
         name.setSingleLine();
@@ -179,7 +179,7 @@ public final class TouchColors extends Activity {
             grid.addView(sw, lp);
         }
         box.addView(grid);
-        EditText hex = new EditText(ctx);
+        EditText hex = new TrEdit(ctx);
         hex.setSingleLine();
         hex.setHint("#RRGGBB");
         if (now != null) hex.setText(now);

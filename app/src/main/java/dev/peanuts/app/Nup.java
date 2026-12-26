@@ -235,7 +235,8 @@ final class Nup {
 
     // ---- Opening ----
 
-    private static final Map<String, Nup> cache = new LinkedHashMap<>(16, 0.75f, true);   // least recently used first: an NSP's companions are opened beside it
+    private static final int CACHE_MAX = 64;   // a library of more .nup files re-read and re-hashed every TOC on each scan when this was 8
+    private static final Map<String, Nup> cache = new LinkedHashMap<>(CACHE_MAX, 0.75f, true);   // least recently used first: an NSP's companions are opened beside it
 
     /** The .nup checked (superblock, TOC SHA-256); cached by path (or picked document), size and time, so a card's checks do not hash the TOC again */
     static Nup open(File f) throws IOException {
@@ -251,7 +252,7 @@ final class Nup {
         }
         synchronized (cache) {
             cache.put(key, n);
-            while (cache.size() > 8) cache.remove(cache.keySet().iterator().next());
+            while (cache.size() > CACHE_MAX) cache.remove(cache.keySet().iterator().next());
         }
         return n;
     }
@@ -601,7 +602,7 @@ final class Nup {
     static final int META_MAX = 8 << 20;
     /** The parts of a meta block the cards use. The icon is the image file's bytes (a JPEG or PNG, 256x256 like on the console). Anything missing is null */
     static final class Meta {
-        byte[] icon;
+        byte[] icon, nacp;   // the control.nacp record (type 2): its titles in every language
         String version, title, publisher;
         int languages;   // the control.nacp record's (type 2) SupportedLanguageFlag, 0 without one   // #639
 
@@ -632,7 +633,7 @@ final class Nup {
                 if (n > b.length - o - 8) break;
                 int at = o + 8, len = (int) n;
                 switch (t) {
-                    case 2: m.languages = nacpLanguages(b, at, len); break;   // #639
+                    case 2: m.languages = nacpLanguages(b, at, len); if (len > 0) m.nacp = Arrays.copyOfRange(b, at, at + len); break;   // #639
                     case 3: if (len > 4 && (b[at] & 0xff) == 0xFF && (b[at + 1] & 0xff) == 0xD8 || len > 8 && (b[at] & 0xff) == 0x89 && b[at + 1] == 'P') m.icon = Arrays.copyOfRange(b, at, at + len); break;   // the spec asks to check the image's first bytes rather than trust the type
                     case 4: m.version = text(b, at, len); break;
                     case 5: m.title = text(b, at, len); break;
@@ -642,6 +643,15 @@ final class Nup {
                 o = at + len;
             }
             return m;
+        }
+
+        /** The title in a language: the NACP's entry for it, else the record's own title (the packer's, in English) */
+        String title(String langTag) {
+            if (nacp != null) {
+                String s = Nacp.title(nacp, langTag);
+                if (s != null) return s;
+            }
+            return title;
         }
 
         private static String text(byte[] b, int at, int len) {
@@ -676,6 +686,7 @@ final class Nup {
         for (Meta m : new Meta[] {a, u}) {
             if (m == null) continue;
             if (out.icon == null) out.icon = m.icon;
+            if (out.nacp == null) out.nacp = m.nacp;
             if (out.title == null) out.title = m.title;
             if (out.publisher == null) out.publisher = m.publisher;
         }

@@ -82,6 +82,13 @@ final class Nacp {
         return -1;
     }
 
+    /** The title in a language (a tag): that entry, else the first that has a name; null when none has */
+    static String title(byte[] nacp, String langTag) {
+        byte[] t = titles(nacp);
+        int e = entry(t, language(langTag));
+        return e < 0 ? null : text(t, e * 0x300, 0x200);
+    }
+
     /** A control folder's details in a language (a tag: the phone's, or the game's language setting); null when it has no control.nacp or it cannot be read */
     static Control read(File control, String langTag) {
         File f = new File(control, "control.nacp");

@@ -253,6 +253,17 @@ the buttons it waits for, **Not possible here** or **Next start**. A cheat that 
 file itself is never changed. Settings › App › **Mods tab** turns the tabs off for every game, and a game's **Show in the game**
 for that game. The cheats you turned on still run. See [the in-game menus](../Side-Panel-In-Game.md#cheats).
 
+### How do I change a value no cheat file covers?
+
+Use the in-game **Trainer**. It is opened from the game menu, not from a cheat file:
+
+1. With the game running, open the game menu (swipe in from the left edge, a controller's Home pressed, or the phone's Back).
+2. Tap **Trainer**, directly under **Quick menu**. The game keeps running behind it.
+3. Choose the type, type the value the game shows and tap **Search**. If the game changes the value, tap **Changed**, **Unchanged**, **Increased** or **Decreased** to narrow the list.
+4. Tap **Write** on a result to set a value once, or **Freeze** to keep it at its value. **Add address** watches one you know.
+
+It searches the game's data and heap, never its code, so a code cheat still needs a cheat file. The steps and the limits are in [the in-game menus](../Side-Panel-In-Game.md#trainer); the engine is in [the Trainer reference](../../reference/trainer.md).
+
 ### What happens to my cheats after a game update?
 
 A cheat file is for one version of the game. While **Mods & Cheats** is open on that version, Peanuts notes the code around each

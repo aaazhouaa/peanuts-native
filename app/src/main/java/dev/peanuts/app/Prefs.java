@@ -21,9 +21,8 @@ public final class Prefs {
     static boolean overlay(Context c) { return of(c).getBoolean("overlay", true); }
     static void overlay(Context c, boolean on) { of(c).edit().putBoolean("overlay", on).commit(); }
 
-    /** The bananas popped on the launcher's background (PeanutBackgroundView), all time; shown in Settings › About */
+    /** The bananas popped on the launcher's background before it became a flat colour, all time; part of Peanuts cracked (Cracked) */
     static long peanutsPopped(Context c) { return of(c).getLong("bananas_popped", 0); }
-    static long addBananaPopped(Context c) { long n = peanutsPopped(c) + 1; of(c).edit().putLong("bananas_popped", n).commit(); return n; }
 
     /** One item of the overlay (HudSettings.ITEMS); all on by default, shown only while the overlay is on */
     static boolean overlayItem(Context c, String key) { return of(c).getBoolean("overlay_" + key, true); }
@@ -104,6 +103,15 @@ public final class Prefs {
     static int rotation(Context c) { return of(c).getInt("rotation", of(c).getBoolean("rotation_auto", false) ? ROTATION_AUTO : ROTATION_LANDSCAPE); }
     static void rotation(Context c, int r) { of(c).edit().putInt("rotation", r).remove("rotation_auto").commit(); }
     static boolean rotationAuto(Context c) { return rotation(c) == ROTATION_AUTO; }
+
+    /** Settings › Language: the words the app shows (Tr), "auto" following the phone's language; the change shows at the next start */
+    static final String[] LANGUAGE_VALUES = {"auto", "en", "zh"}, LANGUAGE_NAMES = {"The phone's language", "English", "Chinese"};
+    static String language(Context c) { return of(c).getString("language", "auto"); }
+    static void language(Context c, String v) { of(c).edit().putString("language", v).commit(); }
+    static int languageIndex(String v) {
+        int i = java.util.Arrays.asList(LANGUAGE_VALUES).indexOf(v);
+        return i < 0 ? 0 : i;
+    }
     static final String[] DISPLAY_NAMES = {"Fit (keep aspect)", "Stretch to screen"};
     static boolean stretch(Context c, String titleId) { return of(c).getBoolean(gameKey("stretch", titleId), false); }
     static void stretch(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("stretch", titleId), on).commit(); }

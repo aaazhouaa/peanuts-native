@@ -44,7 +44,7 @@ final class UsersUi {
     }
 
     private static void name(Activity a, String title, String initial, java.util.function.Consumer<String> done) {
-        EditText f = new EditText(a);
+        EditText f = new TrEdit(a);
         f.setSingleLine(true); f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         f.setText(initial); f.setSelection(f.getText().length()); f.setHint("Name");
         FrameLayout box = new FrameLayout(a);

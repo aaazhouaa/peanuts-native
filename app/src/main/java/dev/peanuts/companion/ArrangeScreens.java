@@ -21,6 +21,7 @@ import android.widget.TextView;
 
 import dev.peanuts.ingame.Look;
 import dev.peanuts.PeanutsPrefs;
+import dev.peanuts.app.TrText;
 
 /**
  * Arrange screens (the in-game menu, #1013; Settings › Screens): where the game's picture sits, and its companion while they share the screen. With the
@@ -134,7 +135,7 @@ public final class ArrangeScreens extends Dialog {
     }
 
     private static TextView label(Context c, String s, int color, int bg) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextColor(color);
         t.setTextSize(15);

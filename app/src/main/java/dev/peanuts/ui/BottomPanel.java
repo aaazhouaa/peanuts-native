@@ -17,7 +17,6 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Display;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -38,6 +37,7 @@ import java.util.Locale;
 import dev.peanuts.app.PeanutBackgroundView;
 import dev.peanuts.app.BuildConfig;
 import dev.peanuts.app.R;
+import dev.peanuts.app.TrImage;
 
 /**
  * The bottom screen's window: logo, game card, build and start pages, built once and updated in place.
@@ -53,6 +53,7 @@ public final class BottomPanel extends Presentation {
     private boolean dimmed, active = true, pad = true;
     private Button settingsBtn;
     private int page = -1;
+    private boolean cut;   // the next page replaces the one showing at once, no fade (BottomScreen: the page a Home build gives way to)
     private View[] pages;
     private boolean hintOn;
     private boolean wide, tall, small;   // small: not wide, and no room for a card's second row of buttons
@@ -117,7 +118,6 @@ public final class BottomPanel extends Presentation {
         root.setBackgroundColor(PUi.col(c, R.color.pn_bg));
         bg = new PeanutBackgroundView(c);
         bg.stopWhenIdle();   // stands still with Home's while nobody uses the app (Ambient)
-        bg.setOnPop(() -> { bg.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); BottomScreen.popped(); });   // counted as on the top screen
         root.addView(bg, fill());
         stage = new FrameLayout(c);
         root.addView(stage, fill());
@@ -136,7 +136,7 @@ public final class BottomPanel extends Presentation {
 
     @Override protected void onStart() { super.onStart(); setActive(active); }
 
-    /** A tap where no card, button or bar is pops the peanut under it, as on the top screen (MainActivity.peanutTaps). Never takes the touch */
+    /** A tap where no card, button or bar is goes to the background, as on the top screen (MainActivity.backgroundTaps). Never takes the touch */
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
         Ambient.poke(android.os.SystemClock.uptimeMillis());   // a touch here moves both screens' backgrounds again
         if (bg != null && root != null) {
@@ -145,14 +145,14 @@ public final class BottomPanel extends Presentation {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN: tap.down(x, y, page != LAUNCH && emptyAt(root, x, y)); break;
                 case MotionEvent.ACTION_MOVE: tap.move(x, y, slop); break;
-                case MotionEvent.ACTION_UP: if (tap.up(x, y, slop, e.getEventTime() - e.getDownTime(), ViewConfiguration.getLongPressTimeout())) bg.popAt(x, y); break;
+                case MotionEvent.ACTION_UP: if (tap.up(x, y, slop, e.getEventTime() - e.getDownTime(), ViewConfiguration.getLongPressTimeout())) bg.tapAt(x, y); break;
                 default: tap.cancel();
             }
         }
         return super.dispatchTouchEvent(e);
     }
 
-    /** No view with a background (a card, a button, the bar, the dimming scrim) at this point: the peanuts show there */
+    /** No view with a background (a card, a button, the bar, the dimming scrim) at this point: the background shows there */
     private static boolean emptyAt(ViewGroup g, float x, float y) {
         for (int i = g.getChildCount() - 1; i >= 0; i--) {
             View v = g.getChildAt(i);
@@ -360,7 +360,7 @@ public final class BottomPanel extends Presentation {
         LinearLayout top = PUi.row(c);
         FrameLayout box = new FrameLayout(c);
         box.setBackground(ThemeParts.surface(c, ThemeParts.Part.TILE, PUi.col(c, R.color.pn_tint), PUi.dp(c, 14), 0, 0));
-        exIcon = new ImageView(c);
+        exIcon = new TrImage(c);
         exIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         box.addView(exIcon, new FrameLayout.LayoutParams(PUi.dp(c, 28), PUi.dp(c, 28), Gravity.CENTER));
         top.addView(box, new LinearLayout.LayoutParams(PUi.dp(c, 48), PUi.dp(c, 48)));
@@ -417,7 +417,7 @@ public final class BottomPanel extends Presentation {
         int glyph = PUi.dp(c, 22);
         boolean joined = false;   // the key before has no words of its own: this one is beside it (L R Areas)
         for (String[] k : e.keys) {
-            ImageView g = new ImageView(c);
+            ImageView g = new TrImage(c);
             g.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             g.setImageDrawable(BottomScreen.keyGlyph(c, k[0], 22));
             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(glyph, glyph);
@@ -849,6 +849,15 @@ public final class BottomPanel extends Presentation {
         });
     }
 
+    /** The next page replaces the one showing at once: the page on screen is the previous one, not a page this one fades in over */
+    void cutNext() { cut = true; }
+
+    /** Nothing switched meanwhile (the same page shows): the next switch is its own fade again */
+    void clearCut() { cut = false; }
+
+    /** The page showing (LOGO, CARD, …) */
+    int pageShown() { return page; }
+
     /** Crossfade (cut under reduced motion); the incoming page rises a little */
     private void switchTo(int next) {
         if (pages == null || next == page) return;
@@ -858,10 +867,13 @@ public final class BottomPanel extends Presentation {
         View out = page >= 0 ? pages[page] : null;
         if (page == LAUNCH && next != LAUNCH) start.setAnimating(false);
         page = next;
-        boolean fade = (Motion.on() || next == LAUNCH && Motion.fades()) && stage.isShown();   // a game's start page fades in under reduced motion too
+        boolean cutNow = cut;
+        cut = cut && next == LOGO;   // the logo is the page a change gives way through: what follows it is cut too (no logo frame, no fade from the old page)
+        boolean fade = !cutNow && (Motion.on() || next == LAUNCH && Motion.fades()) && stage.isShown();   // a game's start page fades in under reduced motion too
         in.animate().cancel();
         in.setVisibility(View.VISIBLE);
-        if (out != null) {
+        if (cutNow) for (View v : pages) if (v != in) { v.animate().cancel(); v.setAlpha(1f); v.setVisibility(View.GONE); }   // a page a fade left half shown goes too
+        else if (out != null) {
             out.animate().cancel();
             if (fade) out.animate().alpha(0f).setDuration(Motion.EXIT).withLayer().withEndAction(() -> { if (pages != null && pages[page] != out) { out.setVisibility(View.GONE); out.setAlpha(1f); } });
             else { out.setAlpha(1f); out.setVisibility(View.GONE); }
