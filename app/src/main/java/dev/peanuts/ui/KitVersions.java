@@ -20,6 +20,7 @@ import dev.peanuts.build.KitStage;
 import dev.peanuts.build.Kits;
 import dev.peanuts.build.PnkFeedClient;
 import dev.peanuts.build.PnkStore;
+import dev.peanuts.app.TrImage;
 
 /**
  * The versions of a game's build kit or companion, newest first: what each changed, the app it needs, and the one thing to do with it. The same sheet for both.
@@ -245,7 +246,7 @@ final class KitVersions {
         if (e.app != null && !e.app.isEmpty()) {
             LinearLayout r = PUi.row(a);
             r.setGravity(Gravity.CENTER_VERTICAL);
-            ImageView m = new ImageView(a);
+            ImageView m = new TrImage(a);
             m.setImageDrawable(Icons.get(a, e.usable ? "check" : "warning", Icons.Ink.NORMAL));
             r.addView(m, new LinearLayout.LayoutParams(PUi.dp(a, 16), PUi.dp(a, 16)));
             TextView t = PUi.text(a, "App " + e.app + " or newer", 13, e.usable ? R.color.pn_text_2 : R.color.pn_accent, 400);
@@ -296,7 +297,7 @@ final class KitVersions {
         r.setBackground(ThemeParts.pressable(a, ThemeParts.Part.INNER, PUi.col(a, R.color.pn_tint), PUi.dp(a, 14), 0, 0));
         r.setFocusable(true);
         r.addView(PUi.text(a, n == 0 ? "Tests by game version" : n == 1 ? "All tests (1)" : "All tests (" + n + ")", 14, R.color.pn_text, 600), PUi.weight());
-        ImageView way = new ImageView(a);
+        ImageView way = new TrImage(a);
         way.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.pn_text_2));
         r.addView(way, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
         r.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> KitTests.open(a, item.name, KitShelf.number(e.version), e.stages, e.runs, e.mine, e.me)));

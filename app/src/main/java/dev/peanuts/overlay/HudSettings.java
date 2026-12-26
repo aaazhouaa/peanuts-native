@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.Set;
 import dev.peanuts.app.TrText;
 import dev.peanuts.app.TrRadio;
+import dev.peanuts.app.TrCheck;
 
 /**
  * The overlay's style, preset, lines, place, size and bottom-stats choice: what the in-game menu's rows and dialogs (dev.peanuts.ingame.OverlayLook) and Settings'
@@ -185,7 +186,7 @@ public final class HudSettings {
             boxes[s] = new CheckBox[all[s].length];
             for (int i = 0; i < all[s].length; i++) {
                 String key = all[s][i][0];
-                CheckBox b = boxes[s][i] = new CheckBox(c);
+                CheckBox b = boxes[s][i] = new TrCheck(c);
                 b.setText(all[s][i][1]);
                 b.setOnClickListener(v -> { line(c, key, b.isChecked()); sync[0].run(); });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);

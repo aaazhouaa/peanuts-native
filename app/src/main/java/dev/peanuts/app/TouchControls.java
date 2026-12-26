@@ -638,7 +638,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
     /** Turbo's presses and the seconds they are spread over, typed (a number outside its range is the nearest one inside, an empty field changes nothing), and whether it runs from one tap to the next rather than while held */
     private void turboDialog(int s, int times, int seconds, boolean toggle) {
         android.widget.EditText n = number(times, 4, EditorInfo.IME_ACTION_NEXT), sec = number(seconds, 2, EditorInfo.IME_ACTION_DONE);
-        android.widget.CheckBox tap = new android.widget.CheckBox(getContext());
+        android.widget.CheckBox tap = new TrCheck(getContext());
         tap.setText("Tap to start, tap again to stop (no need to hold)");
         tap.setTextSize(16);
         tap.setChecked(toggle);
@@ -646,7 +646,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
             int a = typed(n), b = typed(sec);
             if (a >= 0 && b >= 0) timing(() -> editor.setTurbo(s, Math.max(1, a), b, tap.isChecked()));
         };
-        android.widget.Button ok = new android.widget.Button(getContext(), null, android.R.attr.buttonBarButtonStyle);
+        android.widget.Button ok = new TrButton(getContext(), null, android.R.attr.buttonBarButtonStyle);
         ok.setText("OK");
         LinearLayout row = new LinearLayout(getContext());   // one row and the box under it, no title and no buttons below: in landscape the keyboard leaves room for no more
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -677,7 +677,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
 
     /** A field for a whole number of at most digits digits; typing replaces what it has */
     private android.widget.EditText number(int v, int digits, int action) {
-        android.widget.EditText e = new android.widget.EditText(getContext());
+        android.widget.EditText e = new TrEdit(getContext());
         e.setId(View.generateViewId());
         e.setGravity(android.view.Gravity.CENTER);
         e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
@@ -697,7 +697,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
 
     /** Words in the turbo row, the label of the field after them */
     private TextView words(String s, View of) {
-        TextView t = new TextView(getContext());
+        TextView t = new TrText(getContext());
         t.setText(s);
         t.setTextSize(16);
         t.setSingleLine(true);
@@ -714,7 +714,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
         relayout(); saveEdits();
     }
 
-    private void full() { android.widget.Toast.makeText(getContext(), "No room for this: a screen takes at most " + ControlsDoc.HOST_MAX + " buttons, sticks and D-pads, and each button that a turbo or macro presses counts too", android.widget.Toast.LENGTH_LONG).show(); }
+    private void full() { android.widget.TrToast.makeText(getContext(), "No room for this: a screen takes at most " + ControlsDoc.HOST_MAX + " buttons, sticks and D-pads, and each button that a turbo or macro presses counts too", android.widget.Toast.LENGTH_LONG).show(); }
 
     /** A macro's steps: tap one to change it, add one at the end; OK runs done. Without any the first step is asked for at once */
     private void macroDialog(List<ControlsDoc.Step> steps, Runnable done) {
@@ -973,7 +973,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
 
     /** Save as…: the layout this game draws now (its own, or what the screen draws from the layout for all games) under a new name, then edited */
     private void saveAsDialog() {
-        android.widget.EditText name = new android.widget.EditText(getContext());
+        android.widget.EditText name = new TrEdit(getContext());
         name.setSingleLine();
         name.setHint("For example Racing");
         new dev.peanuts.ui.Sheet(getContext()).setTitle("Save this game's layout as").setView(name)
@@ -1242,7 +1242,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
             body.row(dev.peanuts.ui.Sheet.slider(getContext(), rows[k], SHAPE_NAMES, Math.round((v[k] - ControlsDoc.SHAPE_MIN) * 10), "50 %", "150 %",
                     i -> { v[at] = ControlsDoc.SHAPE_MIN + i / 10f; apply.run(); }));
         }
-        android.widget.CheckBox centre = new android.widget.CheckBox(getContext());
+        android.widget.CheckBox centre = new TrCheck(getContext());
         centre.setText("The middle presses too (no dead spot: each direction reaches the centre)");
         centre.setChecked(c.centre);
         centre.setOnCheckedChangeListener((b, on) -> { mid[0] = on; apply.run(); });

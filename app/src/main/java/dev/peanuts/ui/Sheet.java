@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.IntConsumer;
 import dev.peanuts.app.TrText;
+import dev.peanuts.app.TrImage;
 
 /**
  * Every dialog of the app: one panel with the same spacing everywhere. A dialog is built as with Android's AlertDialog.Builder (title, message, a view, a list,
@@ -237,7 +238,7 @@ public class Sheet extends AlertDialog.Builder {
         row.setPadding(t.getPaddingLeft(), t.getPaddingTop(), dp(c, closes ? 12 : SIDE), t.getPaddingBottom());
         t.setPadding(0, 0, 0, 0);
         if (icon != null) {
-            ImageView i = new ImageView(c);
+            ImageView i = new TrImage(c);
             i.setImageDrawable(icon);
             i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(dp(c, 24), dp(c, 24));
@@ -246,7 +247,7 @@ public class Sheet extends AlertDialog.Builder {
         }
         row.addView(t, PUi.weight());
         if (closes) {
-            ImageView x = new ImageView(c);
+            ImageView x = new TrImage(c);
             Drawable d = c.getDrawable(R.drawable.ic_close);
             if (d != null) { d = d.mutate(); d.setTint(attr(c, android.R.attr.textColorSecondary)); x.setImageDrawable(d); }
             x.setScaleType(ImageView.ScaleType.CENTER);

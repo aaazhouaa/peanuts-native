@@ -173,7 +173,7 @@ public final class Rail {
         foot.setGravity(Gravity.CENTER_VERTICAL);
         foot.setBackgroundColor(FOOT);
         foot.setPadding(Look.dp(c, 16), Look.dp(c, 5), Look.dp(c, 14), Look.dp(c, 5));
-        help = new TextView(c);
+        help = new TrText(c);
         help.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         help.setTextColor(0xFFD0D3D8);
         help.setLineSpacing(0, 1.1f);

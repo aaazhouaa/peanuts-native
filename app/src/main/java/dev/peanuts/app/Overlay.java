@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 final class Overlay {
     /** The master switch (Settings' Overlay sheet); the rest of the sheet is dev.peanuts.overlay.HudSettings.rows */
     static void rows(Context c, LinearLayout box, String masterNote) {
-        CheckBox master = new CheckBox(c);
+        CheckBox master = new TrCheck(c);
         master.setText("Show the overlay over the game" + (masterNote != null ? masterNote : ""));
         master.setChecked(Prefs.overlay(c));
         master.setOnCheckedChangeListener((v, on) -> Prefs.overlay(c, on));

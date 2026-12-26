@@ -25,6 +25,8 @@ import java.util.function.IntFunction;
 
 import dev.peanuts.ui.MenuFeel;
 import dev.peanuts.ui.Sheet;
+import dev.peanuts.app.TrImage;
+import dev.peanuts.app.TrText;
 
 /**
  * The dialogs over a running game: the app's one dialog (dev.peanuts.ui.Sheet) in the in-game menu's look, in the middle of the screen, its icon before its title.
@@ -178,7 +180,7 @@ public final class Pop {
         if (note != null && note.length() > 0) { TextView t = text(c, note, 12, on ? 0xFFD9C8A6 : Look.QUIET); t.setPadding(0, Look.dp(c, 2), 0, 0); words.addView(t); }
         o.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         if (on) {
-            ImageView check = new ImageView(c);
+            ImageView check = new TrImage(c);
             check.setImageDrawable(Look.line(c, "check"));
             check.setContentDescription("Chosen");
             o.addView(check, new LinearLayout.LayoutParams(Look.dp(c, 22), Look.dp(c, 22)));
@@ -187,7 +189,7 @@ public final class Pop {
     }
 
     static TextView text(Context c, CharSequence s, float sp, int color) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

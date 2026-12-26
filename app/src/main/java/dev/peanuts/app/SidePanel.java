@@ -272,7 +272,7 @@ final class SidePanel extends FrameLayout {
         for (int i = 0; i < TAB_NAMES.length; i++) {
             int k = i;
             boolean on = i == tab;
-            TextView t = new TextView(act);
+            TextView t = new TrText(act);
             t.setText(TAB_NAMES[i]);
             t.setGravity(Gravity.CENTER);
             t.setMaxLines(1);
@@ -288,7 +288,7 @@ final class SidePanel extends FrameLayout {
             t.setContentDescription(TAB_NAMES[i] + " tab, " + (i + 1) + " of " + TAB_NAMES.length + (on ? ", selected" : ""));
             tabs.addView(t, new LinearLayout.LayoutParams(0, h, 1f));
         }
-        TextView x = new TextView(act);
+        TextView x = new TrText(act);
         x.setText("×");
         x.setGravity(Gravity.CENTER);
         x.setTextSize(18);

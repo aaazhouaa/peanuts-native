@@ -93,7 +93,6 @@
 %s has the same cheats. Nothing was added.	%s 有相同的金手指。没有添加任何内容。
 %s installs with its mod kit. Version %s is on this device. Allow downloads to install with the newest one.	%s 会连同它的 Mod 套件一起安装。本设备上已有版本 %s。允许下载即可用最新版安装。
 %s is a button games use	%s 是游戏使用的按键
-%s is active	%s 已启用
 %s is active. It loads at the game's next start.	%s 已启用。它会在游戏下次启动时加载。
 %s is already in the list	%s 已在列表中
 %s is available, %s	%s 可用，大小 %s
@@ -161,7 +160,6 @@
 %s, in use	%s，使用中
 %s, number %s	%s，数值 %s
 %s, number %s, the file has %s	%s，数值 %s，文件里是 %s
-%s, on Wi-Fi	%s，在 Wi-Fi 下
 %s, on Wi-Fi or mobile data	%s，在 Wi-Fi 或移动数据下
 %s, opens the browser	%s，会打开浏览器
 %s, paused at %s	%s，暂停于 %s
@@ -554,7 +552,6 @@ By %s.	作者 %s。
 By %s. Recommended for this phone.	作者 %s。推荐用于这台手机。
 CPU	处理器
 CPU cap %d%	CPU 上限 %d%
-CPU clock caps	CPU 频率上限
 CRT filter	CRT 滤镜
 CRT filter on the bottom screen	下屏的 CRT 滤镜
 CRT filter · %s	CRT 滤镜 · %s
@@ -619,7 +616,6 @@ Checking…	检查中…
 Checks	检查
 Checks for this device, the log, and answers to common questions.	检查本设备、查看日志，以及常见问题的解答。
 Checks whether this device can run your games: Android, memory, file access, the GPU and its driver, and each game's needs.	检查这台设备能否运行你的游戏：Android 版本、内存、文件访问、GPU 及其驱动，以及每个游戏的需求。
-Checksum	校验和
 Chinese	中文
 Chip temperature; ▲ is this run's highest.	芯片温度；▲ 是本次运行的最高值。
 Choose	选择
@@ -1178,7 +1174,6 @@ Install failed	安装失败
 Install from file	从文件安装
 Install it anyway? The installed version stays on this device, and Versions can switch back to it.	仍然安装吗？已安装的版本会留在本设备上，「版本」可以切换回去。
 Install mod	安装 Mod
-Install older	安装旧版
 Install the companion	安装伴侣屏
 Install, the switches and Build with mods wait for it.	安装、开关和「用 Mod 构建」都会等待它。
 Installed %s %s into %s	已安装 %s %s 到 %s
@@ -1282,7 +1277,6 @@ Keep Ready, Build needed and Not supported yet apart	把「就绪」「需要构
 Keep both	两者都保留
 Keep editing	继续编辑
 Keep playing	继续游玩
-Keep running	保持运行
 Keep the screen on while preparing	准备时保持屏幕常亮
 Keep the screens on while others play. The room ends for everyone when this game stops.	其他人游玩时请保持屏幕常亮。此游戏停止时，房间会对所有人结束。
 Keep them anyway	仍然保留
@@ -1607,7 +1601,6 @@ Nothing to set here. Experimental shows the rest.	这里没有可设置的内容
 Nothing to show.	没有可显示的内容。
 Nothing was taken from there. The Wi-Fi may want a sign-in: open a page in the browser, then try again.	没有从那里获取任何内容。这个 Wi-Fi 可能需要登录：请在浏览器中打开一个网页，然后重试。
 Now	现在
-Now %s fps, capped at %s.	当前 %s 帧，上限 %s 帧。
 Now %s fps, the game's own.	当前 %s 帧，游戏自身帧率。
 Now: %s	当前：%s
 OK	确定
@@ -1906,7 +1899,6 @@ Recommended: %s	推荐：%s
 Red	红色
 Reduced: fades and progress only. Tap to follow the system's animation setting again.	减弱：仅保留淡入淡出和进度。点按可重新跟随系统的动画设置。
 Refresh	刷新
-Released	发布于
 Remakes what does not fit	重新生成放不下的部分
 Remove	移除
 Remove %d items?	移除 %d 项？
@@ -1915,7 +1907,6 @@ Remove %s data…	移除 %s 数据…
 Remove %s?	移除 %s？
 Remove companion	移除伴侣屏
 Remove driver	移除驱动
-Remove failed: %s	移除失败：%s
 Remove from list	从列表移除
 Remove from queue	从队列移除
 Remove from the queue?	从队列移除？
@@ -1975,7 +1966,6 @@ Retry. If it stops again, share the build log with a bug report.	请重试。如
 Rewriting the game's code	正在重写游戏代码
 Right	右
 Right stick press	右摇杆按下
-Roll back	回退
 Rose	玫瑰色
 Rounder	更圆
 Row	行
@@ -2182,7 +2172,6 @@ Temporal sharpness	时域锐度
 Tested	已测试
 Tester settings	测试者设置
 Testing	测试
-Text size	文字大小
 Texture data in a file: needs GBs free	纹理数据放在文件中：需要数 GB 可用空间
 Texture data in compressed RAM	纹理数据放在压缩内存中
 Thanks to everyone who tested a game on their device and wrote what they saw.	感谢每一位在自己的设备上测试游戏并记录所见的人。
@@ -2582,8 +2571,6 @@ Users, Miis and amiibo	用户、Mii 与 amiibo
 VRAM %sGB	显存 %sGB
 Value	数值
 Verified	已校验
-Verifying %s %s…	正在校验 %s %s…
-Verifying %s…	正在校验 %s…
 Version %s	版本 %s
 Version %s is available	版本 %s 可用
 Version %s is available, but its page could not be shown. Get it from the project's releases page.	版本 %s 可用，但无法显示其页面。请从项目的发布页获取。
@@ -2595,7 +2582,6 @@ Version %s.	版本 %s。
 Version %s. %s	版本 %s。%s
 Version %s. Recommended for this phone.	版本 %s。推荐用于这台手机。
 Versions	版本
-Versions…	版本…
 Vibrate on each step	每步都振动
 Vibrate on press	按下时振动
 Violet	紫罗兰色
@@ -4176,7 +4162,6 @@ update %s	更新 %s
 %s. On: the shaders this game uses are made before its next start, so it stutters less.	%s。开启：此游戏使用的着色器会在下次启动前生成，从而减少卡顿。
 %s. What's new	%s。新内容
 1 game has one	1 个游戏使用它
-1 stutter	1 次卡顿
 A game's save folder is gone	某个游戏的存档文件夹已丢失
 Allow all files access to read it	允许所有文件访问以读取它
 Allow unsigned build kits	允许未签名构建套件
@@ -4214,14 +4199,12 @@ Pick the folder for your saves	选择存放存档的文件夹
 Pick your frontend's downloaded_media folder	选择前端的 downloaded_media 文件夹
 Play for	游玩时长
 Remove unsigned kits	移除未签名套件
-Save guard	存档保护
 Saves of %s games	%s 个游戏的存档
 Saves of 1 game	1 个游戏的存档
 Session report	会话报告
 Share the session report	分享会话报告
 Site	站点
 Smoother next start	下次启动更流畅
-THIS SESSION	本次会话
 Tested in Peanuts Native	已在 Peanuts Native 中测试
 The app needs All files access to keep the saves in %s. Allow it, then pick the folder again.	应用需要「所有文件访问」权限才能将存档保存在 %s。请允许该权限，然后重新选择文件夹。
 The app needs All files access to write the games' files into %s	应用需要「所有文件访问」权限才能把游戏文件写入 %s
@@ -5091,7 +5074,6 @@ POWER	功耗
 Playing for %s h	已游玩 %s 小时
 Playing for %s h %s min	已游玩 %s 小时 %s 分钟
 Playing for %s min	已游玩 %s 分钟
-Power draw (W)	功耗（W）
 SOC	SoC 温度
 Settings: %s	设置：%s
 Still loading	仍在加载

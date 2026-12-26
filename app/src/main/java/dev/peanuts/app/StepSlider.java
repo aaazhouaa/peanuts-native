@@ -28,7 +28,7 @@ final class StepSlider {
         });
         CheckBox def = null;
         if (dflt != null) {
-            def = new CheckBox(c);
+            def = new TrCheck(c);
             def.setText("Default (" + dflt + ")");
             def.setChecked(!own);
             slider.setAlpha(own ? 1f : 0.4f);

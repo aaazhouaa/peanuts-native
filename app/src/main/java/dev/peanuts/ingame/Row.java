@@ -18,6 +18,8 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 import dev.peanuts.ui.MenuFeel;
+import dev.peanuts.app.TrImage;
+import dev.peanuts.app.TrText;
 
 /**
  * One setting in the in-game menu ({@link Cards}): an icon, its name, and at the end a switch, a short choice, a value that opens a dialog, or a value over a slider.
@@ -62,7 +64,7 @@ public final class Row extends LinearLayout {
         top.setMinimumHeight(Look.dp(c, 38));
         Drawable d = Look.line(c, icon);
         if (d != null) {
-            ImageView ic = new ImageView(c);
+            ImageView ic = new TrImage(c);
             ic.setImageDrawable(d);
             ic.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             LayoutParams il = new LayoutParams(Look.dp(c, 20), Look.dp(c, 20));
@@ -89,7 +91,7 @@ public final class Row extends LinearLayout {
     }
 
     private TextView say(int sp, int color) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * text);
         t.setTextColor(color);
         return t;
@@ -151,7 +153,7 @@ public final class Row extends LinearLayout {
         value.setMaxWidth(Look.dp(c, 150));
         end(value, 8);
         value.setText(now);
-        ImageView go = new ImageView(c);
+        ImageView go = new TrImage(c);
         Drawable d = c.getDrawable(dev.peanuts.app.R.drawable.ic_chevron);
         if (d != null) { d = d.mutate(); d.setTint(Look.QUIET); go.setImageDrawable(d); }
         LayoutParams gl = new LayoutParams(Look.dp(c, 20), Look.dp(c, 20));

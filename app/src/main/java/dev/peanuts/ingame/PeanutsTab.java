@@ -19,6 +19,8 @@ import java.util.Locale;
 
 import dev.peanuts.shaders.ShaderWatch;
 import dev.peanuts.ui.GameStats;
+import dev.peanuts.app.TrEdit;
+import dev.peanuts.app.TrText;
 
 /**
  * The quick menu's Peanuts tab: what only Peanuts does, for the running game. From the top: where the player left off (the last picture and their note), this session
@@ -236,7 +238,7 @@ public final class PeanutsTab extends LinearLayout {
         Row[] r = new Row[1];
         java.util.function.Supplier<String> says = () -> h.note().isEmpty() ? "Write a note for next time" : h.note();
         r[0] = k.open(ID + 7, "edit", says.get(), "Your note for this game. You see it when you come back.", "", () -> {
-            android.widget.EditText e = new android.widget.EditText(a);
+            android.widget.EditText e = new TrEdit(a);
             e.setText(h.note());
             e.setHint("Where do you want to go next?");
             e.setTextColor(Look.TEXT);
@@ -577,7 +579,7 @@ public final class PeanutsTab extends LinearLayout {
     }
 
     private static TextView text(Context c, float sp, int color, boolean bold) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);

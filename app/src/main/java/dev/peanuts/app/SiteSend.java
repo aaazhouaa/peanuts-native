@@ -145,7 +145,7 @@ public final class SiteSend {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.note("To peanuts-native.dev, as " + SiteLink.rowText(a, d.uid).replaceFirst("^Linked as ", "") + ". About " + (d.game == null ? d.titleId : d.game) + ".");
         int[] rating = {Math.max(1, Math.min(3, d.rating))};
-        CheckBox attach = new CheckBox(a);
+        CheckBox attach = new TrCheck(a);
         attach.setText("Attach the log");
         Runnable lock = () -> {
             boolean need = rating[0] == 1 || rating[0] == 2;   // the site needs the log for these
@@ -156,7 +156,7 @@ public final class SiteSend {
         box.under(dev.peanuts.ui.Sheet.tabs(a, o[4], rating[0] - 1, i -> { rating[0] = i + 1; lock.run(); }));
         Spinner kind = choice(a, box, "What is wrong", kinds, d.kind), when = choice(a, box, "When", whens, d.when),
                 often = choice(a, box, "How often", oftens, null), regression = choice(a, box, "Did it work before?", regressions, null);
-        EditText notes = new EditText(a);
+        EditText notes = new TrEdit(a);
         notes.setHint("Notes: what you did, what you saw");
         notes.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         notes.setMinLines(2);

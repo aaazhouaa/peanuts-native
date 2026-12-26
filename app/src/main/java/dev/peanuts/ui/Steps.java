@@ -12,6 +12,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import dev.peanuts.app.R;
+import dev.peanuts.app.TrImage;
 
 /** A dialog of a few short steps that run one after the other (a kit file read, checked and put in place): what is done, what runs and what comes. Main thread */
 final class Steps {
@@ -34,7 +35,7 @@ final class Steps {
             LinearLayout r = PUi.row(a);
             r.setGravity(Gravity.CENTER_VERTICAL);
             r.setMinimumHeight(PUi.dp(a, 38));
-            ImageView done = new ImageView(a);
+            ImageView done = new TrImage(a);
             done.setImageDrawable(Icons.get(a, "check", Icons.Ink.NORMAL));
             View dot = new View(a);
             dot.setBackground(PUi.round(PUi.col(a, R.color.pn_text_2), PUi.dp(a, 4), 0, 0));

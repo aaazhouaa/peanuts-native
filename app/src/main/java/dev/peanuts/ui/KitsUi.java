@@ -39,6 +39,7 @@ import dev.peanuts.build.PnkFeedClient;
 import dev.peanuts.build.PnkMigration;
 import dev.peanuts.build.PnkStore;
 import dev.peanuts.build.PnkTrust;
+import dev.peanuts.app.TrSwitch;
 
 /**
  * Settings › App › Updates › Build kits (peanuts-docs/development/BUILD-KITS.md): remote .pnk kit feed controls, trust status,
@@ -652,7 +653,7 @@ final class KitsUi {
         Sheet.Body wrap = new Sheet.Body(a);
         wrap.text("A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded "
                 + "only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.");
-        android.widget.Switch allow = new android.widget.Switch(a);
+        android.widget.Switch allow = new TrSwitch(a);
         allow.setText(PUi.joined("Download mod kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded"));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
@@ -751,7 +752,7 @@ final class KitsUi {
      * unused. Remove unsigned kits when there are any. Only here and in Use a kit file…'s question: the control interface has no way to either
      */
     private static void unsignedRows(Activity a, Sheet.Body wrap, Runnable changed) {
-        android.widget.Switch sw = new android.widget.Switch(a);
+        android.widget.Switch sw = new TrSwitch(a);
         sw.setText(PUi.joined("Allow unsigned build kits", "Off: only kits a release names. " + UNSIGNED_WARNING));
         sw.setChecked(Kits.unsignedAllowed(a));
         sw.setMinHeight(PUi.dp(a, 48));

@@ -80,7 +80,7 @@ final class PadMapUi {
             Map<Integer, String> keys = new HashMap<>();
             for (Map.Entry<String, String> e : parts.entrySet()) { int k = KeyEvent.keyCodeFromString("KEYCODE_" + e.getKey()); if (k > 0) keys.put(k, e.getValue()); }
             view.parts(keys);
-            says = new TextView(a);
+            says = new TrText(a);
         }
 
         void show() {
@@ -239,7 +239,7 @@ final class PadMapUi {
                 from = chip(c, letter ? PadMap.SWITCH_NAMES[sw] : stick ? sign.substring(0, 1) : sign.equals("UP") ? "↑" : sign.equals("DOWN") ? "↓" : sign.equals("LEFT") ? "←" : "→");
                 from.setBackground(edge(0xFF4A4B50, stick ? 0xFF8E9196 : 0));
                 addView(from, new LayoutParams(LayoutParams.WRAP_CONTENT, Look.dp(c, 24)));
-                TextView what = new TextView(c);
+                TextView what = new TrText(c);
                 what.setText(stick ? "Stick press" : letter ? "" : "D-pad");
                 what.setTextSize(12);
                 what.setSingleLine(true);
@@ -251,7 +251,7 @@ final class PadMapUi {
             }
 
             private TextView chip(Context c, String s) {
-                TextView t = new TextView(c);
+                TextView t = new TrText(c);
                 t.setText(s);
                 t.setTextSize(12);
                 t.setTypeface(Typeface.DEFAULT_BOLD);

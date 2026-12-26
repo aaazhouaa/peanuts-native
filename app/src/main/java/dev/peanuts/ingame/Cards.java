@@ -11,6 +11,8 @@ import android.widget.TextView;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
+import dev.peanuts.app.TrImage;
+import dev.peanuts.app.TrText;
 
 /**
  * A tab of the in-game menu as cards: a heading in peanut tan over a rounded card of rows ({@link Row}). dev.peanuts.app.SidePanel builds its tabs with it. text is the
@@ -37,7 +39,7 @@ public final class Cards {
         group.setOrientation(LinearLayout.VERTICAL);
         group.setTag(TAG);
         if (name != null) {
-            TextView h = new TextView(c);
+            TextView h = new TrText(c);
             h.setText(name);
             h.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12 * text);
             h.setTypeface(Typeface.DEFAULT_BOLD);
@@ -87,7 +89,7 @@ public final class Cards {
 
     /** Text in the card, as far in as the rows' names */
     public TextView note(CharSequence s) {
-        TextView t = new TextView(c);
+        TextView t = new TrText(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12 * text);
         t.setTextColor(Look.QUIET);
@@ -104,7 +106,7 @@ public final class Cards {
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(android.view.Gravity.CENTER);
         l.setPadding(0, Look.dp(c, 20), 0, Look.dp(c, 8));
-        android.widget.ImageView nut = new android.widget.ImageView(c);
+        android.widget.ImageView nut = new TrImage(c);
         nut.setImageDrawable(Look.icon(c, "peanut", Look.Ink.REST));
         nut.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         l.addView(nut, new LinearLayout.LayoutParams(Look.dp(c, 18), Look.dp(c, 18)));
@@ -117,7 +119,7 @@ public final class Cards {
 
     /** A picture's place, rounded, dark while there is none */
     static android.widget.ImageView picture(Context c, int radiusDp) {
-        android.widget.ImageView v = new android.widget.ImageView(c);
+        android.widget.ImageView v = new TrImage(c);
         v.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
         v.setBackgroundColor(0xFF151618);
         v.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View x, android.graphics.Outline o) { o.setRoundRect(0, 0, x.getWidth(), x.getHeight(), Look.dp(c, radiusDp)); } });

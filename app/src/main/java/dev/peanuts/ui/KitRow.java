@@ -13,6 +13,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import dev.peanuts.app.R;
+import dev.peanuts.app.TrImage;
 
 /**
  * A row of a build kit or a companion, the same on Settings' two pages and on a game's page: its name, where it stands, the app version it needs, its own
@@ -100,7 +101,7 @@ final class KitRow extends LinearLayout {
     private static View cover(Activity a, KitShelf.Item i) {
         Bitmap b = i.mine ? Library.iconNow(i.titleId) : null;
         if (b == null) return PUi.tile(a, i.name, 40);
-        ImageView v = new ImageView(a);
+        ImageView v = new TrImage(a);
         v.setImageBitmap(b);
         v.setScaleType(ImageView.ScaleType.CENTER_CROP);
         v.setBackground(PUi.round(PUi.col(a, R.color.pn_tint), PUi.dp(a, 12), 0, 0));

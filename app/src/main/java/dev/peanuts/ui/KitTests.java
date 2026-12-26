@@ -13,6 +13,7 @@ import java.util.Map;
 import dev.peanuts.app.R;
 import dev.peanuts.build.KitRun;
 import dev.peanuts.build.KitStage;
+import dev.peanuts.app.TrImage;
 
 /**
  * Every test of one version of a build kit, over the kit's own sheet: the game versions, the player's first, and under each a line for every GPU family with how
@@ -69,7 +70,7 @@ final class KitTests {
         words.addView(n);
         r.addView(words, PUi.weight());
         r.addView(PUi.text(a, best.stage.word, 13, KitRow.ink(best.stage), 700));
-        ImageView way = new ImageView(a);
+        ImageView way = new TrImage(a);
         way.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.pn_text_2));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18));
         lp.setMarginStart(PUi.dp(a, 8));

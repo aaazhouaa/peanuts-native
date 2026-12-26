@@ -36,6 +36,8 @@ import dev.peanuts.build.BuildLogBundle;
 import dev.peanuts.build.Kits;
 import dev.peanuts.build.KitsAhead;
 import dev.peanuts.build.PnkFeedClient;
+import dev.peanuts.app.TrEdit;
+import dev.peanuts.app.TrRadio;
 
 /**
  * Settings, App, Build kits, and Settings, App, Companions: two pages of the same parts. On top, always in sight, what can be done: Check now, Download, Import a
@@ -325,7 +327,7 @@ public final class KitsPage extends Activity {
                         {"build", "Only when I build", "A game gets its kit when you build it"}, {"off", "Off", "Nothing is looked for or downloaded by itself"}};
         String now = companions ? PeanutsPrefs.companionsAuto(this) ? "mine" : "ask" : !PnkFeedClient.feedAllowed(this) ? "off" : PeanutsPrefs.kitsAhead(this);
         for (String[] x : m) {
-            android.widget.RadioButton rb = new android.widget.RadioButton(this);
+            android.widget.RadioButton rb = new TrRadio(this);
             rb.setId(View.generateViewId());
             android.text.SpannableString s = new android.text.SpannableString(x[1] + "\n" + x[2]);
             s.setSpan(new android.text.style.AbsoluteSizeSpan(13, true), x[1].length(), s.length(), 0);
@@ -437,7 +439,7 @@ public final class KitsPage extends Activity {
         boolean focused = had != null && had.getParent() instanceof View && isIn(had, filters);
         filters.removeAllViews();
         if (searching) {
-            EditText e = new EditText(this);
+            EditText e = new TrEdit(this);
             e.setHint("Search for a game");
             e.setSingleLine(true);
             e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);   // held sideways: the keyboard below the list, not over it
