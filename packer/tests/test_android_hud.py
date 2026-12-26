@@ -100,7 +100,7 @@ class Wiring(unittest.TestCase):
 
     def test_pill(self):
         h = (OV / 'Hud.java').read_text()
-        self.assertIn('return p.getString(STYLE, "table");', h)
+        self.assertIn('return p.getString(STYLE, "pill");', h)
         self.assertIn('return p.getString(CORNER, "pill".equals(style(p)) ? "tc" : "tr");', h)
         self.assertIn('return p.getString(PRESET, "pill".equals(style(p)) ? "normal" : HudSettings.DEFAULT_PRESET);', h)
         self.assertIn('if ("pill".equals(style)) return fit(c, pill(', h)
@@ -126,7 +126,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('(solid ? 0xFFD54F : plain ? 0xBDBDBD : 0x4CAF50)', (REPO / 'engine' / 'peanuts' / 'peanuts_graph.c').read_text())   # the pill in the in-game menu's look (#1201)
         s = (OV / 'HudSettings.java').read_text()
         self.assertIn('PILL_MINIMAL = {"fps"}', s)
-        self.assertIn('PILL_NORMAL = {"fps", "soc"}', s)   # the pill in the in-game menu's look (#1201)
+        self.assertIn('PILL_NORMAL = {"fps", "power", "soc"}', s)   # the default: frame rate, power draw and temperature
         self.assertIn('PILL_FULL = {"fps", "graph", "low", "soc", "battery", "power", "memory"}', s)
         self.assertIn('STYLES = {"pill", "table", "classic"}, STYLE_NAMES = {"Pill", "Table", "Classic"}', s)
         self.assertIn('new String[] {"t", "b"}, () -> Hud.corner(p).substring(0, 1)', s)
@@ -161,6 +161,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('TABLE_NORMAL = {"fps", "graph", "low", "frame", "soc", "power", "battery"}', s)
         self.assertNotIn('noPower', s)
         self.assertIn('float w = has.test("power") ? power(c, charging) : Float.NaN;', h)
+        self.assertIn('else if (has.test("power")) {', h)   # the Normal pill's power draw without the battery line
         self.assertIn('Prefs.overlayItem(ctx, "power") && classic', (NX / 'Overlay.java').read_text())
         labels = set(re.findall(r'"(\w+)"', re.search(r'String\[\] ITEMS = \{(.*?)\};', s)[1]))
         for name in ('TABLE_MINIMAL', 'TABLE_NORMAL', 'TABLE_FULL', 'NORMAL'):

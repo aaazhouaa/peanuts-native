@@ -4,7 +4,7 @@ Find what you see below, then try the steps in order, cheapest first. What each 
 
 ## First, see what the game does
 
-The overlay shows the numbers over the game. It is on unless you turned it off: Settings › Graphics › **Overlay**, "Show the overlay over the game". Tap the row to pick its **Style** (**Table**, the default, **Pill** or **Classic**) and its **Preset** (**Full**, the default, shows the most).
+The overlay shows the numbers over the game. It is on unless you turned it off: Settings › Graphics › **Overlay**, "Show the overlay over the game". Tap the row to pick its **Style** (**Pill**, the default, **Table** or **Classic**) and its **Preset** (**Normal**, the default, or **Full**, which shows the most).
 
 - The frame rate and the frame time, with a frame time graph and the 1% low.
 - The GPU's time a frame, and the CPU clock: how much of its top clock the processor may use now. A lower figure means the phone holds its processor back, as a hot phone does.

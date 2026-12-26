@@ -28,8 +28,8 @@ import java.util.Locale;
  * the frame-time histogram a ReplacementSpan over a placeholder whose chars encode the bars (so a new frame changes the key). The table is in the pill's look
  * (its background, colours and icons), its rows in groups set apart by room: the frames (fps, graph, 1% low, frame time, GPU, CPU clock), the phone (temperature,
  * power, battery, memory) and the driver.
- * The style ("table", the default, "pill" or "classic") and the preset are in the launcher's preferences file, the one Prefs uses. The pill is one line: the dot,
- * the fps, a short histogram, 1%L and the temperature (an icon, IconSpan; Normal), with the preset's own items (HudSettings.pillItems) and any value that turns yellow or red.
+ * The style ("pill", the default, "table" or "classic") and the preset are in the launcher's preferences file, the one Prefs uses. The pill is one line:
+ * the fps, a short histogram, 1%L, the temperature and the power draw (icons, IconSpan; Normal has the fps, the power draw and the temperature), with the preset's own items (HudSettings.pillItems) and any value that turns yellow or red.
  */
 public final class Hud {
     private Hud() {}
@@ -80,8 +80,8 @@ public final class Hud {
         return p.contains("overlay_tag") ? p.getBoolean("overlay_tag", true) : !"pill".equals(style(p));
     }
 
-    /** The style: "table" until the player picked one */
-    static String style(SharedPreferences p) { return p.getString(STYLE, "table"); }   // Table stays the default; the pill is a choice (#538)
+    /** The style: "pill" until the player picked one */
+    static String style(SharedPreferences p) { return p.getString(STYLE, "pill"); }
 
     /** Whether the overlay style is "classic" */
     public static boolean classic(Context c) { return "classic".equals(style(prefs(c))); }
@@ -457,7 +457,7 @@ public final class Hud {
             icon(d, IconSpan.BATTERY, lv);
             float w = has.test("power") ? power(c, charging) : Float.NaN;
             put(d, battery + FrameStats.powerText(w, charging), secondary(lv), SECONDARY_SIZE, false);
-        } else if (on == null && has.test("power")) {   // Custom: the power without the battery
+        } else if (has.test("power")) {   // the power without the battery line (Normal's)
             float w = power(c, charging);
             if (!Float.isNaN(w)) { icon(d, IconSpan.POWER, 0); put(d, (charging ? "+" : "") + fmt("%.1f W", w), SECONDARY, SECONDARY_SIZE, false); }
         }

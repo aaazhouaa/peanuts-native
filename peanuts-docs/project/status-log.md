@@ -315,6 +315,7 @@ Peanuts Native is: [PEANUTS.md](../../PEANUTS.md). Where its code hooked into th
   bottom stats page; hidden when the current reads 0, e.g. on AC at a full battery). Presets (`HudSettings.tableItems`): Minimal FPS and graph; Normal adds 1% low,
   Frame, Temp, Power and Battery; Full adds GPU, CPU clock, Game, RAM and Driver. A table taller than 90 % of the window is made smaller (`Hud.tableFitTo`).
   Tests: `t_peanuts_graph`, `packer/tests/test_android_hud.py` (`test_table`).
+- 2026-12-26 (the overlay's default): the overlay starts in the Pill style at the top centre with the Normal preset, now the frame rate, the temperature and the power draw (`Hud.style` default "pill"; `HudSettings.PILL_NORMAL` adds `power`; `Hud.pill` shows the power draw without the battery line). Table and Classic keep the Full preset and the top right; the build tag stays off by default under the pill. Tests: `packer/tests/test_android_hud.py`.
 - 2026-11-26 (Switch 1 only, owner): the 19 Switch 2 profiles (`games/04*`) and the host gates only they used (`dkb_wide.c`, `mkw_wide.c`,
   `oot_wide.c`, `mtf_size.c`, `pkp_aspect.c`, their tests and `OBS_*` rows) are removed; `nxGames` (the default APK's games) is
   `release/release-titles.txt` with Breath of the Wild first. `scripts/dropped.py` lists them. Tests that read those profiles use Switch 1 profiles or

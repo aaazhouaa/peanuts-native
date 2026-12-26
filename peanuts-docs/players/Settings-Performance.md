@@ -123,9 +123,9 @@ Folded on a phone; tap **Show**. These are for testers; the defaults are the tes
 
 ## Overlay
 
-- **What it does:** a text block over the game: top left the build tag, top right the frame rate and frame time, a **throttle dot** (green, yellow or red), GPU load, clock and time per frame, CPU clock caps, battery temperature and level, and memory. A master switch and one switch per item (Frame rate and frame time, Throttle dot, GPU load, clock and time a frame, CPU clock caps, Battery temperature and level, Build tag, Memory).
+- **What it does:** numbers over the game. The default is the **Pill** style at the top centre with the **Normal** preset: one line with the frame rate, the chip temperature and the power draw. The **Table** style is a column of rows with the frame rate, a frame-time graph, 1% low, frame time, GPU load and clock, CPU clock caps, temperature, power, battery, memory and the GPU driver; **Classic** is the older text block (top left the build tag, the frame rate and frame time, a **throttle dot** (green, yellow or red), GPU, CPU clocks, temperature, battery and power, memory). Each style has the **Minimal**, **Normal**, **Full** and **Custom** presets (Custom picks each line).
 - **When to toggle:** leave it on while you tune; turn it off for recordings or if it distracts. The text is drawn by the game's own present step rather than by Android views, to keep its cost low (what it costs is not measured here).
-- **Default:** on, every item on.
+- **Default:** on, the Pill style with the Normal preset (the frame rate, temperature and power draw); Table and Classic start with Full, and the build tag is off by default under the pill.
 
 The dot is red when the system reports thermal status moderate or worse, or severe headroom, or the main CPU cluster is capped below 65 % of its top clock; yellow for light status or a cap below 85 %; green otherwise; grey when nothing could be read. More in [Heat and battery](troubleshooting/performance-and-audio.md#the-phone-gets-hot-and-the-frame-rate-drops-after-a-while).
 

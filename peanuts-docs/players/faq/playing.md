@@ -216,10 +216,10 @@ later; not on a companion beside the game). The quick menu's **Display** tab cha
 
 Yes. The switch on Settings › Graphics › **Overlay** turns it on; tap the row for its settings:
 
-- **Style**: **Table** (the default), **Pill** or **Classic**. The table is a column of rows: the frame rate, a graph of the newest frames,
-  then the phone (temperature, power, battery, memory) and the GPU driver. The pill is one line: the frame rate and the temperature, with
-  more beside them in the fuller presets.
-- **Preset**: **Minimal**, **Normal**, **Full** or **Custom**. With **Custom**, tap **Items** to pick each one.
+- **Style**: **Pill** (the default), **Table** or **Classic**. The pill is one line: the frame rate, the temperature and the power draw, with
+  more beside them in the fuller presets. The table is a column of rows: the frame rate, a graph of the newest frames, then the phone
+  (temperature, power, battery, memory) and the GPU driver.
+- **Preset**: **Minimal**, **Normal** (the default), **Full** or **Custom**. The pill's Normal shows the frame rate, the temperature and the power draw. With **Custom**, tap **Items** to pick each one.
 - **Position**: **Top** or **Bottom**, and **Left**, **Centre** or **Right**.
 - **Size**: a slider from 75% to 200%.
 - **With bottom stats**: **Hide** (the default) hides the overlay while the second screen shows the game's stats; **Show** keeps both.

@@ -53,11 +53,11 @@ public final class HudSettings {
 
     /**
      * The pill's items for each preset: one line, so GPU, CPU, the driver and the game's memory stay in the table (Hud.pill). Normal is what players ask about
-     * (the frame rate and the temperature); the graph, "low" (1%L, no switch of its own), the battery, the power draw and RAM are Full's. The pill has no throttle dot (a capped
+     * (the frame rate, the power draw and the temperature); the graph, "low" (1%L, no switch of its own), the battery and RAM are Full's. The pill has no throttle dot (a capped
      * clock is not heat): its temperature turns orange at 70 °C and red when hot, and the table and the bottom stats page keep the clock caps
      */
     static final String[] PILL_MINIMAL = {"fps"};
-    static final String[] PILL_NORMAL = {"fps", "soc"};
+    static final String[] PILL_NORMAL = {"fps", "power", "soc"};
     static final String[] PILL_FULL = {"fps", "graph", "low", "soc", "battery", "power", "memory"};
 
     /** The pill's items for a preset (null: "custom", the item switches) */
