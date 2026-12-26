@@ -202,7 +202,7 @@ final class KitShelf {
             String id = t.titleId.toUpperCase(Locale.ROOT);
             if (seen.add(id)) out.add(companionOf(c, all == null ? null : all.get(id), id, t.name.isEmpty() ? id : t.name, t));
         }
-        Map<String, String> names = all == null ? new HashMap<>() : CompanionPort.names(c);
+        Map<String, String> names = all == null ? new HashMap<>() : CompanionPort.namesCached(c);
         if (all != null) for (Map.Entry<String, List<CompanionPort.Item>> e : all.entrySet()) {
             String id = e.getKey(), known = names.get(id);
             if (!e.getValue().isEmpty() && seen.add(id)) out.add(companionOf(c, e.getValue(), id, known != null ? known : e.getValue().get(0).gameName, null));

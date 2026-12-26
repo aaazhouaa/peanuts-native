@@ -1,12 +1,14 @@
 package dev.peanuts.app;
 
 import android.content.Context;
+import android.util.AttributeSet;
 
 /** A Button that shows the app's words in the chosen language (Tr) */
 public class TrButton extends android.widget.Button {
     private CharSequence original;   // the text the app wrote, before the lookup: a button is still known by its English (GamePage)
 
     public TrButton(Context c) { super(c); }
+    public TrButton(Context c, AttributeSet a, int defStyle) { super(c, a, defStyle); }
 
     @Override public void setText(CharSequence text, BufferType type) {
         original = text;

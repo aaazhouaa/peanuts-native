@@ -714,7 +714,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
         relayout(); saveEdits();
     }
 
-    private void full() { android.widget.TrToast.makeText(getContext(), "No room for this: a screen takes at most " + ControlsDoc.HOST_MAX + " buttons, sticks and D-pads, and each button that a turbo or macro presses counts too", android.widget.Toast.LENGTH_LONG).show(); }
+    private void full() { TrToast.makeText(getContext(), "No room for this: a screen takes at most " + ControlsDoc.HOST_MAX + " buttons, sticks and D-pads, and each button that a turbo or macro presses counts too", android.widget.Toast.LENGTH_LONG).show(); }
 
     /** A macro's steps: tap one to change it, add one at the end; OK runs done. Without any the first step is asked for at once */
     private void macroDialog(List<ControlsDoc.Step> steps, Runnable done) {
